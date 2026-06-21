@@ -1,0 +1,50 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      pr: ${{ steps.release.outputs.pr }}
+    steps:
+      - name: release-please
+        id: release
+        uses: google-github-actions/release-please-action@v4
+        with:
+          release-type: simple
+          token: ${{ secrets.PAT }}
+
+  approve-and-merge-pr:
+    runs-on: ubuntu-latest
+    needs: release
+    env:
+      releases_created: ${{ needs.release.outputs.releases_created }}
+      prs_created: ${{ needs.release.outputs.prs_created }}
+      number: ${{ fromJSON(needs.release.outputs.pr).number }}
+    if: ${{ needs.release.outputs.pr }}
+    steps:
+      - name: feedback
+        run: |
+          echo "Pull request ${{ env.releases_created }} merging!"
+          echo "Pull request ${{ env.prs_created }} merging!"
+          echo "Pull request number = ${{ env.number }}"
+
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: automerge release-please
+        id: automerge
+        uses: peter-evans/enable-pull-request-automerge@v3
+        with:
+          token: ${{ secrets.PAT }}
+          pull-request-number: ${{ env.number }}
