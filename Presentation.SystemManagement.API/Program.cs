@@ -20,6 +20,8 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<AutoMapperConfiguration>());
 
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(build =>
 {
@@ -38,6 +40,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+var localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture("vi")
+    .AddSupportedCultures("vi", "en")
+    .AddSupportedUICultures("vi", "en");
+
+app.UseRequestLocalization(localizationOptions);
 
 app.UseAuthorization();
 
