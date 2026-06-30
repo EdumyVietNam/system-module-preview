@@ -1,8 +1,33 @@
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
+using Presentation.Extensions.AutofacDependencies;
+using Presentation.Extensions.AutoMapper;
+using Presentation.Extensions.Middlewares;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add(typeof(ApiExceptionFilterAttribute));
+    options.Filters.Add(typeof(ReturnResponseAttribute));
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<AutoMapperConfiguration>());
+
+builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+builder.Host.ConfigureContainer<ContainerBuilder>(build =>
+{
+    build.RegisterModule(new EFModule());
+    build.RegisterModule(new DbContextModule());
+    build.RegisterModule(new RepositoryModule());
+    build.RegisterModule(new ServicesModule());
+});
 
 var app = builder.Build();
 

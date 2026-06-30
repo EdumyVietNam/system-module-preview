@@ -19,7 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Presentation.Extensions\Presentation.Extensions.csproj" />
     <ProjectReference Include="..\Presentation.Services\Presentation.Services.csproj" />
+    <ProjectReference Include="..\Presentation.Context\Presentation.Context.csproj" />
+    <ProjectReference Include="..\Presentation.Repository\Presentation.Repository.csproj" />
     <ProjectReference Include="..\Presentation.Models\Presentation.Models.csproj" />
     <ProjectReference Include="..\Presentation.Common\Presentation.Common.csproj" />
   </ItemGroup>
