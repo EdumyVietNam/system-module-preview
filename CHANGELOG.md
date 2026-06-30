@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.0.0...v1.1.0) (2026-06-30)
+
+
+### Features
+
+* configure localization with vi and en support ([7660810](https://github.com/EdumyVietNam/SystemManagementModule/commit/76608104141f8dddb9162ea20454d7eb895a67a8))
+
 ## 1.0.0 (2026-06-30)
 
 
