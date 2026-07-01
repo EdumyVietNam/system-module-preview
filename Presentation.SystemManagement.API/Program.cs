@@ -32,7 +32,10 @@ builder.Services.AddHttpContextAccessor();
 
 #region AutoMapper Configuration
 
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<AutoMapperConfiguration>());
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddMaps(typeof(AutoMapperConfiguration).Assembly);
+});
 
 #endregion AutoMapper Configuration
 
