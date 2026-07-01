@@ -1,23 +1,22 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace Presentation.Extensions.Middlewares
+namespace Presentation.Extensions
 {
-    public class ReturnResponseAttribute : ActionFilterAttribute
+    public class ReturnResponseAttribute : ResultFilterAttribute
     {
-        public override void OnActionExecuted(ActionExecutedContext context)
+        public override void OnResultExecuting(ResultExecutingContext context)
         {
-            if (context.Result is ObjectResult objectResult)
+            if (context.Result is ObjectResult originResult)
             {
-                context.Result = new ObjectResult(new
-                {
-                    statusCode = objectResult.StatusCode ?? 200,
-                    data = objectResult.Value,
-                    message = "Success"
-                })
-                {
-                    StatusCode = objectResult.StatusCode ?? 200
-                };
+                context.HttpContext.Response.ContentType = "application/json";
+                int statusCode = originResult.StatusCode ?? StatusCodes.Status200OK;
+                context.Result = MiddlewareContext.ModifyContentResult(statusCode, originResult.Value);
+            }
+            else
+            {
+                base.OnResultExecuting(context);
             }
         }
     }

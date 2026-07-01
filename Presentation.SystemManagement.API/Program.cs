@@ -4,7 +4,7 @@ using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
-using Presentation.Extensions.Middlewares;
+using Presentation.Extensions;
 
 #endregion Using
 
@@ -68,15 +68,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
 var localizationOptions = new RequestLocalizationOptions()
     .SetDefaultCulture("vi")
     .AddSupportedCultures("vi", "en")
     .AddSupportedUICultures("vi", "en");
 
 app.UseRequestLocalization(localizationOptions);
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
