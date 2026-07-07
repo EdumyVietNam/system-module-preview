@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.1.0...v1.2.0) (2026-07-07)
+
+
+### Features
+
+* them ApplicationDbContext (IdentityDbContext) ([665b835](https://github.com/EdumyVietNam/SystemManagementModule/commit/665b83505ebc9da2496d0270376b8485b7981236))
+* them Constants, BaseEntity, Configurations (Jwt, Security, Smtp, GoogleOAuth) ([dd6585d](https://github.com/EdumyVietNam/SystemManagementModule/commit/dd6585db5a38cdebb03e336905f8e64c7bae464c))
+* them Entities (ApplicationUser, UserActionToken) ([165379f](https://github.com/EdumyVietNam/SystemManagementModule/commit/165379fde54a172b739230c787e103e45cdd5769))
+* them Repository base (IRepository, Repository) va Service base (IEntityServices, EntityServices) ([92553a8](https://github.com/EdumyVietNam/SystemManagementModule/commit/92553a83c71242bf599c63fae41d0bcc05cd5268))
+
+
+### Bug Fixes
+
+* dong bo csproj (packages, references, versions) ([7af5c5c](https://github.com/EdumyVietNam/SystemManagementModule/commit/7af5c5c60b6072b87a01e0a0d8e4b0342c1fb522))
+* dong bo Program.cs, appsettings (JWT, Identity, Autofac, Swagger pipeline) ([7a02e03](https://github.com/EdumyVietNam/SystemManagementModule/commit/7a02e033cacd6372eb091d40113280f8dd022bb6))
+
 ## [1.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.0.0...v1.1.0) (2026-06-30)
 
 
