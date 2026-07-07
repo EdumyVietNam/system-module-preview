@@ -1,14 +1,29 @@
-#region Using
-
+using System.Text;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Presentation.Extensions;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
-using Presentation.Extensions;
-
-#endregion Using
+using Presentation.Models.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
+
+#region AppSettings Configuration
+
+builder.Services.Configure<JwtConfiguration>(
+    builder.Configuration.GetSection("Jwt"));
+
+builder.Services.Configure<GoogleOAuthConfiguration>(
+    builder.Configuration.GetSection("GoogleOAuth"));
+
+#endregion AppSettings Configuration
 
 #region Controller & API Configuration
 
@@ -16,19 +31,105 @@ builder.Services.AddControllers(options =>
 {
     options.Filters.Add(typeof(ApiExceptionFilterAttribute));
     options.Filters.Add(typeof(ReturnResponseAttribute));
+    options.Filters.Add(new AuthorizeFilter());
 });
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Edumy SystemManagement API",
+        Version = "v1",
+        Description = "API quản lý hệ thống cho nền tảng Edumy"
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Nhập JWT Bearer token"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 #endregion Controller & API Configuration
+
+#region Authentication Configuration
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    var jwtConfig = builder.Configuration.GetSection("Jwt").Get<JwtConfiguration>();
+
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtConfig!.Issuer,
+        ValidAudience = jwtConfig.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtConfig.SecretKey)),
+        ClockSkew = TimeSpan.FromMinutes(jwtConfig.ClockSkewMinutes)
+    };
+});
+
+#endregion Authentication Configuration
 
 #region Caching & Context Configuration
 
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
 
 #endregion Caching & Context Configuration
+
+#region Database & Identity Configuration
+
+var connectionString = builder.Configuration.GetConnectionString("DbConnection");
+
+builder.Services.AddDbContext<Presentation.Context.CoreDBModelContext.ApplicationDbContext>(options =>
+{
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+});
+
+builder.Services.AddDataProtection();
+
+builder.Services.AddIdentityCore<Presentation.Models.ApplicationUser>(options =>
+{
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.User.RequireUniqueEmail = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<Presentation.Context.CoreDBModelContext.ApplicationDbContext>()
+.AddSignInManager()
+.AddDefaultTokenProviders();
+
+#endregion Database & Identity Configuration
 
 #region AutoMapper Configuration
 
@@ -51,7 +152,6 @@ builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(build =>
 {
     build.RegisterModule(new EFModule());
-    build.RegisterModule(new DbContextModule());
     build.RegisterModule(new RepositoryModule());
     build.RegisterModule(new ServicesModule());
 });
