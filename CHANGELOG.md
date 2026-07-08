@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.2.0...v1.3.0) (2026-07-08)
+
+
+### Features
+
+* **ai-context:** add AI agent configuration files ([d866f4d](https://github.com/EdumyVietNam/SystemManagementModule/commit/d866f4dc7647450601f496244dd4234336c5a773))
+
 ## [1.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.1.0...v1.2.0) (2026-07-07)
 
 
