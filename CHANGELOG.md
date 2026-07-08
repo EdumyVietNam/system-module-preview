@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.0...v1.3.1) (2026-07-08)
+
+
+### Bug Fixes
+
+* ai ocntext ([7a7533e](https://github.com/EdumyVietNam/SystemManagementModule/commit/7a7533e138a8ae95c8b3d90b814298b62220be81))
+
 ## [1.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.2.0...v1.3.0) (2026-07-08)
 
 
