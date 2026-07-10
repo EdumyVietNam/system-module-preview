@@ -4,22 +4,41 @@ using Presentation.Common.Constants;
 
 namespace Presentation.Model.Interfaces
 {
+    /// <summary>
+    /// Base entity cho tất cả entity trong hệ thống
+    /// Cung cấp các trường audit (CreatedAt, CreatedBy) và soft delete (Status)
+    /// </summary>
     public class BaseEntity : IBaseEntity
     {
+        /// <summary>
+        /// Khóa chính, tự động tăng
+        /// </summary>
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        /// <summary>
+        /// Mã duy nhất của bản ghi
+        /// </summary>
         [Required]
         [Column(TypeName = "varchar(50)")]
         public string? Code { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Thời gian tạo bản ghi
+        /// </summary>
         [Column(TypeName = "datetime(6)")]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+        /// <summary>
+        /// Người tạo bản ghi (UserId hoặc Email)
+        /// </summary>
         [Column(TypeName = "varchar(255)")]
         public string? CreatedBy { get; set; } = "";
 
+        /// <summary>
+        /// Trạng thái bản ghi: Deleted = -1, InActive = 0, Active = 1
+        /// </summary>
         public GeneralStatus Status { get; set; } = GeneralStatus.Active;
     }
 }
