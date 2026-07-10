@@ -13,19 +13,19 @@ namespace Presentation.Models
         /// <summary>
         /// FK đến địa bàn cha (null = Tỉnh, cấp 2 = Huyện, cấp 3 = Xã)
         /// </summary>
-        public int? CAT_ProvinceId { get; set; }
+        public int? ParentId { get; set; }
 
         /// <summary>
         /// Địa bàn cha
         /// </summary>
-        [ForeignKey(nameof(CAT_ProvinceId))]
-        public virtual CAT_Province? Province { get; set; }
+        [ForeignKey(nameof(ParentId))]
+        public virtual CAT_Province? Parent { get; set; }
 
         /// <summary>
         /// Danh sách địa bàn con
         /// </summary>
-        [InverseProperty(nameof(Province))]
-        public virtual ICollection<CAT_Province> ListProvince { get; set; }
+        [InverseProperty(nameof(Parent))]
+        public virtual ICollection<CAT_Province> Children { get; set; }
             = new List<CAT_Province>();
     }
 }

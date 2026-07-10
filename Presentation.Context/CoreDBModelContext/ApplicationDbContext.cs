@@ -70,12 +70,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_SubjectCategoryId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.SubjectCategory)
-                    .WithMany(e => e.ListSubjectCategory)
-                    .HasForeignKey(e => e.CAT_SubjectCategoryId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
@@ -84,12 +84,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_ProvinceId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.Province)
-                    .WithMany(e => e.ListProvince)
-                    .HasForeignKey(e => e.CAT_ProvinceId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
@@ -98,12 +98,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_OccupationId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.Occupation)
-                    .WithMany(e => e.ListOccupation)
-                    .HasForeignKey(e => e.CAT_OccupationId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
@@ -112,12 +112,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_DocumentCategoryId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.DocumentCategory)
-                    .WithMany(e => e.ListDocumentCategory)
-                    .HasForeignKey(e => e.CAT_DocumentCategoryId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
@@ -126,12 +126,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_CourseCategoryId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.CourseCategory)
-                    .WithMany(e => e.ListCourseCategory)
-                    .HasForeignKey(e => e.CAT_CourseCategoryId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
@@ -140,12 +140,12 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.CAT_ExamCategoryId);
+                entity.HasIndex(e => e.ParentId);
                 entity.HasIndex(e => e.Status);
 
-                entity.HasOne(e => e.ExamCategory)
-                    .WithMany(e => e.ListExamCategory)
-                    .HasForeignKey(e => e.CAT_ExamCategoryId)
+                entity.HasOne(e => e.Parent)
+                    .WithMany(e => e.Children)
+                    .HasForeignKey(e => e.ParentId)
                     .OnDelete(DeleteBehavior.NoAction);
             });
 

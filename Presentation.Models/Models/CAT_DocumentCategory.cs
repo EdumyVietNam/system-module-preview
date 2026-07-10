@@ -13,19 +13,19 @@ namespace Presentation.Models
         /// <summary>
         /// FK đến danh mục cha
         /// </summary>
-        public int? CAT_DocumentCategoryId { get; set; }
+        public int? ParentId { get; set; }
 
         /// <summary>
         /// Danh mục cha
         /// </summary>
-        [ForeignKey(nameof(CAT_DocumentCategoryId))]
-        public virtual CAT_DocumentCategory? DocumentCategory { get; set; }
+        [ForeignKey(nameof(ParentId))]
+        public virtual CAT_DocumentCategory? Parent { get; set; }
 
         /// <summary>
         /// Danh sách danh mục con
         /// </summary>
-        [InverseProperty(nameof(DocumentCategory))]
-        public virtual ICollection<CAT_DocumentCategory> ListDocumentCategory { get; set; }
+        [InverseProperty(nameof(Parent))]
+        public virtual ICollection<CAT_DocumentCategory> Children { get; set; }
             = new List<CAT_DocumentCategory>();
     }
 }
