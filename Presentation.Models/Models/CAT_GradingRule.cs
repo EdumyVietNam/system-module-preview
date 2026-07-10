@@ -12,19 +12,6 @@ namespace Presentation.Models
     public class CAT_GradingRule : BaseEntity
     {
         /// <summary>
-        /// Tên thang điểm
-        /// </summary>
-        [Required]
-        [Column(TypeName = "varchar(255)")]
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Mô tả thang điểm
-        /// </summary>
-        [Column(TypeName = "longtext")]
-        public string? Description { get; set; }
-
-        /// <summary>
         /// Điểm tối thiểu
         /// </summary>
         [Column(TypeName = "decimal(5,2)")]
@@ -41,16 +28,5 @@ namespace Presentation.Models
         /// </summary>
         [Column(TypeName = "tinyint(1)")]
         public bool IsPass { get; set; } = false;
-
-        /// <summary>
-        /// Là thang điểm mặc định
-        /// </summary>
-        [Column(TypeName = "tinyint(1)")]
-        public bool IsDefault { get; set; } = false;
-
-        /// <summary>
-        /// Thứ tự sắp xếp
-        /// </summary>
-        public int SortOrder { get; set; } = 0;
     }
 }

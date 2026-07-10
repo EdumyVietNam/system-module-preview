@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Presentation.Model.Interfaces;
 
@@ -12,30 +11,6 @@ namespace Presentation.Models
     public class CAT_Occupation : BaseEntity
     {
         /// <summary>
-        /// Tên ngành nghề
-        /// </summary>
-        [Required]
-        [Column(TypeName = "varchar(255)")]
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Mô tả ngành nghề
-        /// </summary>
-        [Column(TypeName = "longtext")]
-        public string? Description { get; set; }
-
-        /// <summary>
-        /// Là ngành nghề mặc định
-        /// </summary>
-        [Column(TypeName = "tinyint(1)")]
-        public bool IsDefault { get; set; } = false;
-
-        /// <summary>
-        /// Thứ tự sắp xếp
-        /// </summary>
-        public int SortOrder { get; set; } = 0;
-
-        /// <summary>
         /// FK đến ngành nghề cha (null nếu là cấp 1)
         /// </summary>
         public int? CAT_OccupationId { get; set; }
@@ -43,14 +18,14 @@ namespace Presentation.Models
         /// <summary>
         /// Ngành nghề cha
         /// </summary>
-        [ForeignKey("CAT_OccupationId")]
-        public virtual CAT_Occupation? CAT_Occupatio { get; set; }
+        [ForeignKey(nameof(CAT_OccupationId))]
+        public virtual CAT_Occupation? Occupation { get; set; }
 
         /// <summary>
         /// Danh sách ngành nghề con
         /// </summary>
-        [InverseProperty("CAT_Occupatio")]
-        public virtual ICollection<CAT_Occupation> ListCAT_Occupation { get; set; }
+        [InverseProperty(nameof(Occupation))]
+        public virtual ICollection<CAT_Occupation> ListOccupation { get; set; }
             = new List<CAT_Occupation>();
     }
 }

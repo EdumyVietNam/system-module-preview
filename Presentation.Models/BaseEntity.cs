@@ -6,7 +6,8 @@ namespace Presentation.Model.Interfaces
 {
     /// <summary>
     /// Base entity cho tất cả entity trong hệ thống
-    /// Cung cấp các trường audit (CreatedAt, CreatedBy) và soft delete (Status)
+    /// Cung cấp các trường audit (CreatedAt, CreatedBy), soft delete (Status)
+    /// và các trường danh mục dùng chung (Name, Description, SortOrder, IsDefault)
     /// </summary>
     public class BaseEntity : IBaseEntity
     {
@@ -23,6 +24,30 @@ namespace Presentation.Model.Interfaces
         [Required]
         [Column(TypeName = "varchar(50)")]
         public string? Code { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Tên hiển thị của danh mục
+        /// </summary>
+        [Required]
+        [Column(TypeName = "varchar(255)")]
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Mô tả chi tiết danh mục
+        /// </summary>
+        [Column(TypeName = "longtext")]
+        public string? Description { get; set; }
+
+        /// <summary>
+        /// Là danh mục mặc định (chỉ 1 bản ghi được set mặc định trong mỗi catalog)
+        /// </summary>
+        [Column(TypeName = "tinyint(1)")]
+        public bool IsDefault { get; set; } = false;
+
+        /// <summary>
+        /// Thứ tự sắp xếp (tăng dần)
+        /// </summary>
+        public int SortOrder { get; set; } = 0;
 
         /// <summary>
         /// Thời gian tạo bản ghi
