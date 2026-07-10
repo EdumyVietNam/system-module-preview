@@ -22,10 +22,10 @@ namespace Presentation.Models
         public int? CatalogDocumentCategoryId { get; set; }
 
         [ForeignKey("CatalogDocumentCategoryId")]
-        public virtual CatalogDocumentCategory? Parent { get; set; }
+        public virtual CatalogDocumentCategory? CatalogDocumentCategor { get; set; }
 
-        [InverseProperty("Parent")]
-        public virtual ICollection<CatalogDocumentCategory> Children { get; set; }
+        [InverseProperty("CatalogDocumentCategor")]
+        public virtual ICollection<CatalogDocumentCategory> ListCatalogDocumentCategory { get; set; }
             = new List<CatalogDocumentCategory>();
     }
 }

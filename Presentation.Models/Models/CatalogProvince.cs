@@ -19,10 +19,10 @@ namespace Presentation.Models
         public int? CatalogProvinceId { get; set; }
 
         [ForeignKey("CatalogProvinceId")]
-        public virtual CatalogProvince? Parent { get; set; }
+        public virtual CatalogProvince? CatalogProvinc { get; set; }
 
-        [InverseProperty("Parent")]
-        public virtual ICollection<CatalogProvince> Children { get; set; }
+        [InverseProperty("CatalogProvinc")]
+        public virtual ICollection<CatalogProvince> ListCatalogProvince { get; set; }
             = new List<CatalogProvince>();
     }
 }
