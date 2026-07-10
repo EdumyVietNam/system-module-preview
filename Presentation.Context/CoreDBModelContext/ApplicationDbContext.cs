@@ -20,43 +20,43 @@ namespace Presentation.Context.CoreDBModelContext
         public DbSet<UserActionToken> UserActionTokens { get; set; }
 
         /// <summary>Danh mục loại môn học (cấu trúc cây)</summary>
-        public DbSet<CatalogSubjectCategory> CatalogSubjectCategories { get; set; }
+        public DbSet<CAT_SubjectCategory> CatalogSubjectCategories { get; set; }
 
         /// <summary>Danh mục địa bàn hành chính Tỉnh/Huyện/Xã</summary>
-        public DbSet<CatalogProvince> CatalogProvinces { get; set; }
+        public DbSet<CAT_Province> CAT_Provinces { get; set; }
 
         /// <summary>Danh mục ngành nghề (cấu trúc cây)</summary>
-        public DbSet<CatalogOccupation> CatalogOccupations { get; set; }
+        public DbSet<CAT_Occupation> CAT_Occupations { get; set; }
 
         /// <summary>Danh mục loại tài liệu (cấu trúc cây)</summary>
-        public DbSet<CatalogDocumentCategory> CatalogDocumentCategories { get; set; }
+        public DbSet<CAT_DocumentCategory> CatalogDocumentCategories { get; set; }
 
         /// <summary>Danh mục loại khóa học (cấu trúc cây)</summary>
-        public DbSet<CatalogCourseCategory> CatalogCourseCategories { get; set; }
+        public DbSet<CAT_CourseCategory> CatalogCourseCategories { get; set; }
 
         /// <summary>Danh mục loại kỳ thi (cấu trúc cây)</summary>
-        public DbSet<CatalogExamCategory> CatalogExamCategories { get; set; }
+        public DbSet<CAT_ExamCategory> CatalogExamCategories { get; set; }
 
         /// <summary>Danh mục loại tài liệu (danh sách phẳng)</summary>
-        public DbSet<CatalogDocumentType> CatalogDocumentTypes { get; set; }
+        public DbSet<CAT_DocumentType> CAT_DocumentTypes { get; set; }
 
         /// <summary>Danh mục hình thức khóa học (danh sách phẳng)</summary>
-        public DbSet<CatalogCourseType> CatalogCourseTypes { get; set; }
+        public DbSet<CAT_CourseType> CAT_CourseTypes { get; set; }
 
         /// <summary>Danh mục loại voucher (danh sách phẳng)</summary>
-        public DbSet<CatalogVoucherType> CatalogVoucherTypes { get; set; }
+        public DbSet<CAT_VoucherType> CAT_VoucherTypes { get; set; }
 
         /// <summary>Danh mục yêu cầu đăng ký giảng viên (danh sách phẳng)</summary>
-        public DbSet<CatalogInstructorApplicationRequirement> CatalogInstructorApplicationRequirements { get; set; }
+        public DbSet<CAT_InstructorApplicationRequirement> CAT_InstructorApplicationRequirements { get; set; }
 
         /// <summary>Danh mục trình độ/cấp độ (danh sách phẳng)</summary>
-        public DbSet<CatalogLevel> CatalogLevels { get; set; }
+        public DbSet<CAT_Level> CAT_Levels { get; set; }
 
         /// <summary>Danh mục thẻ tag (danh sách phẳng)</summary>
-        public DbSet<CatalogTag> CatalogTags { get; set; }
+        public DbSet<CAT_Tag> CAT_Tags { get; set; }
 
         /// <summary>Danh mục thang điểm đánh giá</summary>
-        public DbSet<CatalogGradingRule> CatalogGradingRules { get; set; }
+        public DbSet<CAT_GradingRule> CAT_GradingRules { get; set; }
 
         /// <summary>
         /// Cấu hình model relationships và indexes

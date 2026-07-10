@@ -9,7 +9,7 @@ namespace Presentation.Models
     /// CAT_DocumentTypes
     /// </summary>
     [Table("CAT_DocumentTypes")]
-    public class CatalogDocumentType : BaseEntity
+    public class CAT_DocumentType : BaseEntity
     {
         /// <summary>
         /// Tên loại tài liệu

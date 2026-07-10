@@ -9,7 +9,7 @@ namespace Presentation.Models
     /// CAT_CourseTypes
     /// </summary>
     [Table("CAT_CourseTypes")]
-    public class CatalogCourseType : BaseEntity
+    public class CAT_CourseType : BaseEntity
     {
         /// <summary>
         /// Tên hình thức khóa học

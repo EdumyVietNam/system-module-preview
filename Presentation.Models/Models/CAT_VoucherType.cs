@@ -5,27 +5,27 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục trình độ/cấp độ, danh sách phẳng, hỗ trợ mặc định
-    /// CAT_Levels
+    /// Danh mục loại voucher, danh sách phẳng, hỗ trợ mặc định
+    /// CAT_VoucherTypes
     /// </summary>
-    [Table("CAT_Levels")]
-    public class CatalogLevel : BaseEntity
+    [Table("CAT_VoucherTypes")]
+    public class CAT_VoucherType : BaseEntity
     {
         /// <summary>
-        /// Tên trình độ
+        /// Tên loại voucher
         /// </summary>
         [Required]
         [Column(TypeName = "varchar(255)")]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Mô tả trình độ
+        /// Mô tả loại voucher
         /// </summary>
         [Column(TypeName = "longtext")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// Là trình độ mặc định
+        /// Là loại voucher mặc định
         /// </summary>
         [Column(TypeName = "tinyint(1)")]
         public bool IsDefault { get; set; } = false;

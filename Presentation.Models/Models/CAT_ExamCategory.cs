@@ -5,27 +5,27 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục ngành nghề, cấu trúc cây và hỗ trợ mặc định
-    /// CAT_Occupations
+    /// Danh mục loại kỳ thi, cấu trúc cây và hỗ trợ mặc định
+    /// CAT_ExamCategories
     /// </summary>
-    [Table("CAT_Occupations")]
-    public class CatalogOccupation : BaseEntity
+    [Table("CAT_ExamCategories")]
+    public class CAT_ExamCategory : BaseEntity
     {
         /// <summary>
-        /// Tên ngành nghề
+        /// Tên danh mục kỳ thi
         /// </summary>
         [Required]
         [Column(TypeName = "varchar(255)")]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Mô tả ngành nghề
+        /// Mô tả danh mục kỳ thi
         /// </summary>
         [Column(TypeName = "longtext")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// Là ngành nghề mặc định
+        /// Là danh mục mặc định
         /// </summary>
         [Column(TypeName = "tinyint(1)")]
         public bool IsDefault { get; set; } = false;
@@ -36,21 +36,21 @@ namespace Presentation.Models
         public int SortOrder { get; set; } = 0;
 
         /// <summary>
-        /// FK đến ngành nghề cha (null nếu là cấp 1)
+        /// FK đến danh mục cha
         /// </summary>
-        public int? CatalogOccupationId { get; set; }
+        public int? CAT_ExamCategoryId { get; set; }
 
         /// <summary>
-        /// Ngành nghề cha
+        /// Danh mục cha
         /// </summary>
-        [ForeignKey("CatalogOccupationId")]
-        public virtual CatalogOccupation? CatalogOccupatio { get; set; }
+        [ForeignKey("CAT_ExamCategoryId")]
+        public virtual CAT_ExamCategory? CAT_ExamCategor { get; set; }
 
         /// <summary>
-        /// Danh sách ngành nghề con
+        /// Danh sách danh mục con
         /// </summary>
-        [InverseProperty("CatalogOccupatio")]
-        public virtual ICollection<CatalogOccupation> ListCatalogOccupation { get; set; }
-            = new List<CatalogOccupation>();
+        [InverseProperty("CAT_ExamCategor")]
+        public virtual ICollection<CAT_ExamCategory> ListCAT_ExamCategory { get; set; }
+            = new List<CAT_ExamCategory>();
     }
 }

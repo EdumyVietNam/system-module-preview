@@ -12,7 +12,7 @@ using Presentation.Context.CoreDBModelContext;
 namespace Presentation.Context.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260710033621_InitialSystemModule")]
+    [Migration("20260710084044_InitialSystemModule")]
     partial class InitialSystemModule
     {
         /// <inheritdoc />
@@ -257,7 +257,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogCourseCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -265,7 +265,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogCourseCategoryId")
+                    b.Property<int?>("CAT_CourseCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -296,12 +296,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogCourseCategoryId");
+                    b.HasIndex("CAT_CourseCategoryId");
 
                     b.ToTable("CAT_CourseCategories");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogCourseType", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_CourseType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -340,7 +340,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_CourseTypes");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogDocumentCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -348,7 +348,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogDocumentCategoryId")
+                    b.Property<int?>("CAT_DocumentCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -379,12 +379,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogDocumentCategoryId");
+                    b.HasIndex("CAT_DocumentCategoryId");
 
                     b.ToTable("CAT_DocumentCategories");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogDocumentType", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_DocumentType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -423,7 +423,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_DocumentTypes");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogExamCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -431,7 +431,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogExamCategoryId")
+                    b.Property<int?>("CAT_ExamCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -462,12 +462,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogExamCategoryId");
+                    b.HasIndex("CAT_ExamCategoryId");
 
                     b.ToTable("CAT_ExamCategories");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogGradingRule", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_GradingRule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -515,7 +515,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_GradingRules");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogInstructorApplicationRequirement", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_InstructorApplicationRequirement", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -554,7 +554,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_InstructorApplicationRequirements");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogLevel", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Level", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -593,7 +593,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_Levels");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogOccupation", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -601,7 +601,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogOccupationId")
+                    b.Property<int?>("CAT_OccupationId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -632,12 +632,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogOccupationId");
+                    b.HasIndex("CAT_OccupationId");
 
                     b.ToTable("CAT_Occupations");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogProvince", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Province", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -645,7 +645,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogProvinceId")
+                    b.Property<int?>("CAT_ProvinceId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -673,12 +673,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogProvinceId");
+                    b.HasIndex("CAT_ProvinceId");
 
                     b.ToTable("CAT_Provinces");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogSubjectCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_SubjectCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -686,7 +686,7 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CatalogSubjectCategoryId")
+                    b.Property<int?>("CAT_SubjectCategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Code")
@@ -717,12 +717,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CatalogSubjectCategoryId");
+                    b.HasIndex("CAT_SubjectCategoryId");
 
                     b.ToTable("CAT_SubjectCategories");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogTag", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Tag", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -758,7 +758,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_Tags");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogVoucherType", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_VoucherType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -900,58 +900,58 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogCourseCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogCourseCategory", "CatalogCourseCategor")
-                        .WithMany("ListCatalogCourseCategory")
-                        .HasForeignKey("CatalogCourseCategoryId");
+                    b.HasOne("Presentation.Models.CAT_CourseCategory", "CAT_CourseCategor")
+                        .WithMany("ListCAT_CourseCategory")
+                        .HasForeignKey("CAT_CourseCategoryId");
 
-                    b.Navigation("CatalogCourseCategor");
+                    b.Navigation("CAT_CourseCategor");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogDocumentCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogDocumentCategory", "CatalogDocumentCategor")
-                        .WithMany("ListCatalogDocumentCategory")
-                        .HasForeignKey("CatalogDocumentCategoryId");
+                    b.HasOne("Presentation.Models.CAT_DocumentCategory", "CAT_DocumentCategor")
+                        .WithMany("ListCAT_DocumentCategory")
+                        .HasForeignKey("CAT_DocumentCategoryId");
 
-                    b.Navigation("CatalogDocumentCategor");
+                    b.Navigation("CAT_DocumentCategor");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogExamCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogExamCategory", "CatalogExamCategor")
-                        .WithMany("ListCatalogExamCategory")
-                        .HasForeignKey("CatalogExamCategoryId");
+                    b.HasOne("Presentation.Models.CAT_ExamCategory", "CAT_ExamCategor")
+                        .WithMany("ListCAT_ExamCategory")
+                        .HasForeignKey("CAT_ExamCategoryId");
 
-                    b.Navigation("CatalogExamCategor");
+                    b.Navigation("CAT_ExamCategor");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogOccupation", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogOccupation", "CatalogOccupatio")
-                        .WithMany("ListCatalogOccupation")
-                        .HasForeignKey("CatalogOccupationId");
+                    b.HasOne("Presentation.Models.CAT_Occupation", "CAT_Occupatio")
+                        .WithMany("ListCAT_Occupation")
+                        .HasForeignKey("CAT_OccupationId");
 
-                    b.Navigation("CatalogOccupatio");
+                    b.Navigation("CAT_Occupatio");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogProvince", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Province", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogProvince", "CatalogProvinc")
-                        .WithMany("ListCatalogProvince")
-                        .HasForeignKey("CatalogProvinceId");
+                    b.HasOne("Presentation.Models.CAT_Province", "CAT_Provinc")
+                        .WithMany("ListCAT_Province")
+                        .HasForeignKey("CAT_ProvinceId");
 
-                    b.Navigation("CatalogProvinc");
+                    b.Navigation("CAT_Provinc");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogSubjectCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_SubjectCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CatalogSubjectCategory", "CatalogSubjectCategor")
-                        .WithMany("ListCatalogSubjectCategory")
-                        .HasForeignKey("CatalogSubjectCategoryId");
+                    b.HasOne("Presentation.Models.CAT_SubjectCategory", "CAT_SubjectCategor")
+                        .WithMany("ListCAT_SubjectCategory")
+                        .HasForeignKey("CAT_SubjectCategoryId");
 
-                    b.Navigation("CatalogSubjectCategor");
+                    b.Navigation("CAT_SubjectCategor");
                 });
 
             modelBuilder.Entity("Presentation.Models.UserActionToken", b =>
@@ -970,34 +970,34 @@ namespace Presentation.Context.Migrations
                     b.Navigation("ListUserActionToken");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogCourseCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
                 {
-                    b.Navigation("ListCatalogCourseCategory");
+                    b.Navigation("ListCAT_CourseCategory");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogDocumentCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
                 {
-                    b.Navigation("ListCatalogDocumentCategory");
+                    b.Navigation("ListCAT_DocumentCategory");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogExamCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
-                    b.Navigation("ListCatalogExamCategory");
+                    b.Navigation("ListCAT_ExamCategory");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogOccupation", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
                 {
-                    b.Navigation("ListCatalogOccupation");
+                    b.Navigation("ListCAT_Occupation");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogProvince", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_Province", b =>
                 {
-                    b.Navigation("ListCatalogProvince");
+                    b.Navigation("ListCAT_Province");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CatalogSubjectCategory", b =>
+            modelBuilder.Entity("Presentation.Models.CAT_SubjectCategory", b =>
                 {
-                    b.Navigation("ListCatalogSubjectCategory");
+                    b.Navigation("ListCAT_SubjectCategory");
                 });
 #pragma warning restore 612, 618
         }

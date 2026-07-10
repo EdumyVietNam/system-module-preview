@@ -5,24 +5,30 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục thẻ tag, danh sách phẳng, không có cấu trúc cây và không hỗ trợ mặc định
-    /// CAT_Tags
+    /// Danh mục trình độ/cấp độ, danh sách phẳng, hỗ trợ mặc định
+    /// CAT_Levels
     /// </summary>
-    [Table("CAT_Tags")]
-    public class CatalogTag : BaseEntity
+    [Table("CAT_Levels")]
+    public class CAT_Level : BaseEntity
     {
         /// <summary>
-        /// Tên thẻ
+        /// Tên trình độ
         /// </summary>
         [Required]
         [Column(TypeName = "varchar(255)")]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Mô tả thẻ
+        /// Mô tả trình độ
         /// </summary>
         [Column(TypeName = "longtext")]
         public string? Description { get; set; }
+
+        /// <summary>
+        /// Là trình độ mặc định
+        /// </summary>
+        [Column(TypeName = "tinyint(1)")]
+        public bool IsDefault { get; set; } = false;
 
         /// <summary>
         /// Thứ tự sắp xếp

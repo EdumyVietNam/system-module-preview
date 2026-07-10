@@ -9,7 +9,7 @@ namespace Presentation.Models
     /// CAT_GradingRules
     /// </summary>
     [Table("CAT_GradingRules")]
-    public class CatalogGradingRule : BaseEntity
+    public class CAT_GradingRule : BaseEntity
     {
         /// <summary>
         /// Tên thang điểm

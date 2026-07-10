@@ -5,27 +5,27 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục loại môn học, cấu trúc cây (tối đa 3 cấp)
-    /// CAT_SubjectCategories
+    /// Danh mục loại khóa học, cấu trúc cây và hỗ trợ mặc định
+    /// CAT_CourseCategories
     /// </summary>
-    [Table("CAT_SubjectCategories")]
-    public class CatalogSubjectCategory : BaseEntity
+    [Table("CAT_CourseCategories")]
+    public class CAT_CourseCategory : BaseEntity
     {
         /// <summary>
-        /// Tên danh mục môn học
+        /// Tên danh mục khóa học
         /// </summary>
         [Required]
         [Column(TypeName = "varchar(255)")]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Mô tả danh mục môn học
+        /// Mô tả danh mục khóa học
         /// </summary>
         [Column(TypeName = "longtext")]
         public string? Description { get; set; }
 
         /// <summary>
-        /// Là danh mục mặc định (chỉ 1 bản ghi được set mặc định)
+        /// Là danh mục mặc định
         /// </summary>
         [Column(TypeName = "tinyint(1)")]
         public bool IsDefault { get; set; } = false;
@@ -36,21 +36,21 @@ namespace Presentation.Models
         public int SortOrder { get; set; } = 0;
 
         /// <summary>
-        /// FK đến danh mục cha (null nếu là cấp 1)
+        /// FK đến danh mục cha
         /// </summary>
-        public int? CatalogSubjectCategoryId { get; set; }
+        public int? CAT_CourseCategoryId { get; set; }
 
         /// <summary>
         /// Danh mục cha
         /// </summary>
-        [ForeignKey("CatalogSubjectCategoryId")]
-        public virtual CatalogSubjectCategory? CatalogSubjectCategor { get; set; }
+        [ForeignKey("CAT_CourseCategoryId")]
+        public virtual CAT_CourseCategory? CAT_CourseCategor { get; set; }
 
         /// <summary>
         /// Danh sách danh mục con
         /// </summary>
-        [InverseProperty("CatalogSubjectCategor")]
-        public virtual ICollection<CatalogSubjectCategory> ListCatalogSubjectCategory { get; set; }
-            = new List<CatalogSubjectCategory>();
+        [InverseProperty("CAT_CourseCategor")]
+        public virtual ICollection<CAT_CourseCategory> ListCAT_CourseCategory { get; set; }
+            = new List<CAT_CourseCategory>();
     }
 }

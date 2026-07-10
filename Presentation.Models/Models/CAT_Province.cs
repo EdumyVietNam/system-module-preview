@@ -9,7 +9,7 @@ namespace Presentation.Models
     /// CAT_Provinces
     /// </summary>
     [Table("CAT_Provinces")]
-    public class CatalogProvince : BaseEntity
+    public class CAT_Province : BaseEntity
     {
         /// <summary>
         /// Tên địa bàn (Tỉnh/Huyện/Xã)
@@ -32,19 +32,19 @@ namespace Presentation.Models
         /// <summary>
         /// FK đến địa bàn cha (null = Tỉnh, cấp 2 = Huyện, cấp 3 = Xã)
         /// </summary>
-        public int? CatalogProvinceId { get; set; }
+        public int? CAT_ProvinceId { get; set; }
 
         /// <summary>
         /// Địa bàn cha
         /// </summary>
-        [ForeignKey("CatalogProvinceId")]
-        public virtual CatalogProvince? CatalogProvinc { get; set; }
+        [ForeignKey("CAT_ProvinceId")]
+        public virtual CAT_Province? CAT_Provinc { get; set; }
 
         /// <summary>
         /// Danh sách địa bàn con
         /// </summary>
-        [InverseProperty("CatalogProvinc")]
-        public virtual ICollection<CatalogProvince> ListCatalogProvince { get; set; }
-            = new List<CatalogProvince>();
+        [InverseProperty("CAT_Provinc")]
+        public virtual ICollection<CAT_Province> ListCAT_Province { get; set; }
+            = new List<CAT_Province>();
     }
 }

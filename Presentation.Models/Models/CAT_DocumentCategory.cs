@@ -5,21 +5,21 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục loại kỳ thi, cấu trúc cây và hỗ trợ mặc định
-    /// CAT_ExamCategories
+    /// Danh mục loại tài liệu, cấu trúc cây và hỗ trợ mặc định
+    /// CAT_DocumentCategories
     /// </summary>
-    [Table("CAT_ExamCategories")]
-    public class CatalogExamCategory : BaseEntity
+    [Table("CAT_DocumentCategories")]
+    public class CAT_DocumentCategory : BaseEntity
     {
         /// <summary>
-        /// Tên danh mục kỳ thi
+        /// Tên danh mục tài liệu
         /// </summary>
         [Required]
         [Column(TypeName = "varchar(255)")]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Mô tả danh mục kỳ thi
+        /// Mô tả danh mục tài liệu
         /// </summary>
         [Column(TypeName = "longtext")]
         public string? Description { get; set; }
@@ -38,19 +38,19 @@ namespace Presentation.Models
         /// <summary>
         /// FK đến danh mục cha
         /// </summary>
-        public int? CatalogExamCategoryId { get; set; }
+        public int? CAT_DocumentCategoryId { get; set; }
 
         /// <summary>
         /// Danh mục cha
         /// </summary>
-        [ForeignKey("CatalogExamCategoryId")]
-        public virtual CatalogExamCategory? CatalogExamCategor { get; set; }
+        [ForeignKey("CAT_DocumentCategoryId")]
+        public virtual CAT_DocumentCategory? CAT_DocumentCategor { get; set; }
 
         /// <summary>
         /// Danh sách danh mục con
         /// </summary>
-        [InverseProperty("CatalogExamCategor")]
-        public virtual ICollection<CatalogExamCategory> ListCatalogExamCategory { get; set; }
-            = new List<CatalogExamCategory>();
+        [InverseProperty("CAT_DocumentCategor")]
+        public virtual ICollection<CAT_DocumentCategory> ListCAT_DocumentCategory { get; set; }
+            = new List<CAT_DocumentCategory>();
     }
 }
