@@ -1,10 +1,10 @@
 # Thiet ke Module System Management
 
-> **Phien ban:** 2.0.0  
+> **Phien ban:** 2.1.0  
 > **Trang thai:** Ban nhap  
-> **Cap nhat lan cuoi:** 2026-07-08  
+> **Cap nhat lan cuoi:** 2026-07-10  
 > **Nguoi phu trach:** Doi kien truc  
-> **Thay doi:** Tai cau truc theo chuan BA Enterprise
+> **Thay doi:** Audit database thuc te (MySQL), cap nhat column types, phat hien chua co bang catalog nao
 
 ---
 
@@ -35,10 +35,11 @@
 
 ### 1.1 Lịch sử thay đổi
 
-| Version | Ngày       | Tác giả       | Mô tả thay đổi                                                                                                                                                                            |
-| ------- | ---------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.0   | 2026-07-08 | Senior BA     | Tạo tài liệu BA cho System Management Module — 13 Shared Catalogs                                                                                                                         |
-| 2.0.0   | 2026-07-08 | Đội kiến trúc | Tái cấu trúc tài liệu: bổ sung kiến trúc, công nghệ, thiết kế thư mục/service/repository, nâng cấp Business Rules, Validation, Permission Matrix. Chuyển format theo chuẩn BA Enterprise. |
+| Version | Ngày       | Tác giả       | Mô tả thay đổi                                                                                                                                                                                                                 |
+| ------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.0.0   | 2026-07-08 | Senior BA     | Tạo tài liệu BA cho System Management Module — 13 Shared Catalogs                                                                                                                                                              |
+| 2.0.0   | 2026-07-08 | Đội kiến trúc | Tái cấu trúc tài liệu: bổ sung kiến trúc, công nghệ, thiết kế thư mục/service/repository, nâng cấp Business Rules, Validation, Permission Matrix. Chuyển format theo chuẩn BA Enterprise.                                      |
+| 2.1.0   | 2026-07-10 | Senior BA     | Audit database thực tế: phát hiện DB = MySQL (không phải SQL Server), sửa column types (text→longtext, bit→tinyint(1), datetime→datetime(6)), ghi nhận chưa có bảng catalog nào tồn tại, bổ sung mục 7.3 Actual Database Audit |
 
 ### 1.2 Người review
 
@@ -153,16 +154,16 @@
 
 ### 3.1 Công nghệ nền tảng
 
-| Công nghệ             | Phiên bản | Mục đích                                    |
-| --------------------- | --------- | ------------------------------------------- |
-| .NET                  | 8.0       | Runtime nền tảng                            |
-| ASP.NET Core          | 8.0       | Web framework                               |
-| Entity Framework Core | 8.0.x     | ORM                                         |
-| SQL Server            | 2022+     | Database                                    |
-| AutoMapper            | 12.x      | Object mapping                              |
-| FluentValidation      | 11.x      | Input validation                            |
-| Autofac               | 8.x       | Dependency Injection (thay thế built-in DI) |
-| Swagger / NSwag       | —         | API documentation                           |
+| Công nghệ             | Phiên bản | Mục đích                                        |
+| --------------------- | --------- | ----------------------------------------------- |
+| .NET                  | 8.0       | Runtime nền tảng                                |
+| ASP.NET Core          | 8.0       | Web framework                                   |
+| Entity Framework Core | 8.0.x     | ORM                                             |
+| MySQL                 | 8.0+      | Database (qua Pomelo.EntityFrameworkCore.MySql) |
+| AutoMapper            | 16.x      | Object mapping                                  |
+| FluentValidation      | 11.x      | Input validation                                |
+| Autofac               | 8.x       | Dependency Injection (thay thế built-in DI)     |
+| Swashbuckle           | 6.x       | API documentation (Swagger)                     |
 
 ### 3.2 Kiến trúc dự án
 
@@ -176,9 +177,9 @@
 | ----------------------------------------------------- | -------------------------------------------------------- |
 | `Microsoft.AspNetCore.Authentication.JwtBearer`       | JWT authentication (dùng chung từ Authentication Module) |
 | `Microsoft.EntityFrameworkCore`                       | ORM framework                                            |
-| `Microsoft.EntityFrameworkCore.SqlServer`             | SQL Server provider                                      |
+| `Pomelo.EntityFrameworkCore.MySql`                    | MySQL provider (v8.0.2)                                  |
 | `AutoMapper.Extensions.Microsoft.DependencyInjection` | AutoMapper DI integration                                |
-| `FluentValidation.AspNetCore`                         | Input validation                                         |
+| `FluentValidation.AspNetCore`                         | Input validation (chưa cấu hình active)                  |
 | `Autofac.Extensions.DependencyInjection`              | DI container                                             |
 | `Swashbuckle.AspNetCore`                              | Swagger generation                                       |
 
@@ -246,7 +247,7 @@
     │       ├── Business validation
     │       ├── Repository (generic CRUD)
     │       │       ↓ Entity Framework Core DbContext
-    │       │       ↓ SQL Server
+    │       │       ↓ MySQL (Pomelo)
     │       └── AutoMapper mapping
     └── Return ResultModel (Success/Error)
     ↓
@@ -264,7 +265,7 @@ AuthenticationModule                   SystemManagementModule
                                                   │
                                                   ▼
                                    ┌──────────────────────────┐
-                                   │     Database (SQL Server) │
+                                    │     Database (MySQL)      │
                                    │  ┌────────────────────┐  │
                                    │  │  CAT_* (13 tables) │  │
                                    │  └────────────────────┘  │
@@ -412,12 +413,12 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto       | Khóa chính           | 1                                         |
 | Code        | varchar(50)  | No       | —          | Mã danh mục môn học  | "SUBJ-CS"                                 |
 | Name        | varchar(255) | No       | —          | Tên danh mục môn học | "Khoa học máy tính"                       |
-| Description | text         | Yes      | null       | Mô tả chi tiết       | "Các môn học về lập trình, thuật toán..." |
+| Description | longtext     | Yes      | null       | Mô tả chi tiết       | "Các môn học về lập trình, thuật toán..." |
 | ParentId    | int          | Yes      | null       | ID cha (cấp trên)    | null (cấp 1)                              |
-| IsDefault   | bit          | No       | false      | Mặc định?            | false                                     |
+| IsDefault   | tinyint(1)   | No       | 0          | Mặc định?            | false                                     |
 | SortOrder   | int          | No       | 0          | Thứ tự               | 1                                         |
 | Status      | int          | No       | 1 (Active) | Trạng thái           | 1                                         |
-| CreatedAt   | datetime     | No       | now        | Thời gian tạo        | 2026-07-08 10:00:00                       |
+| CreatedAt   | datetime(6)  | No       | now        | Thời gian tạo        | 2026-07-08 10:00:00                       |
 | CreatedBy   | varchar(255) | Yes      | ""         | Người tạo            | "admin@edumy.vn"                          |
 
 #### 6.6.2 CatalogDocumentType
@@ -427,11 +428,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính        | 1                        |
 | Code        | varchar(50)  | No       | —       | Mã loại tài liệu  | "DOC-PDF"                |
 | Name        | varchar(255) | No       | —       | Tên loại tài liệu | "PDF Document"           |
-| Description | text         | Yes      | null    | Mô tả             | "Tài liệu định dạng PDF" |
-| IsDefault   | bit          | No       | false   | Mặc định?         | true                     |
+| Description | longtext     | Yes      | null    | Mô tả             | "Tài liệu định dạng PDF" |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?         | true                     |
 | SortOrder   | int          | No       | 0       | Thứ tự            | 1                        |
 | Status      | int          | No       | 1       | Trạng thái        | 1                        |
-| CreatedAt   | datetime     | No       | now     | Thời gian tạo     | —                        |
+| CreatedAt   | datetime(6)  | No       | now     | Thời gian tạo     | —                        |
 | CreatedBy   | varchar(255) | Yes      | ""      | Người tạo         | —                        |
 
 #### 6.6.3 CatalogProvince
@@ -441,11 +442,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1               |
 | Code        | varchar(50)  | No       | —       | Mã tỉnh/huyện/xã | "VN-HN"         |
 | Name        | varchar(255) | No       | —       | Tên              | "Hà Nội"        |
-| Description | text         | Yes      | null    | Mô tả            | "Thủ đô Hà Nội" |
+| Description | longtext     | Yes      | null    | Mô tả            | "Thủ đô Hà Nội" |
 | ParentId    | int          | Yes      | null    | ID cha           | null (Tỉnh)     |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1               |
 | Status      | int          | No       | 1       | Trạng thái       | 1               |
-| CreatedAt   | datetime     | No       | now     | —                | —               |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —               |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —               |
 
 #### 6.6.4 CatalogOccupation
@@ -455,12 +456,12 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                     |
 | Code        | varchar(50)  | No       | —       | Mã ngành nghề    | "OCC-IT"              |
 | Name        | varchar(255) | No       | —       | Tên ngành nghề   | "Công nghệ thông tin" |
-| Description | text         | Yes      | null    | Mô tả            | "Lĩnh vực CNTT"       |
+| Description | longtext     | Yes      | null    | Mô tả            | "Lĩnh vực CNTT"       |
 | ParentId    | int          | Yes      | null    | ID cha           | null (cấp 1)          |
-| IsDefault   | bit          | No       | false   | Mặc định?        | false                 |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | false                 |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                     |
 | Status      | int          | No       | 1       | Trạng thái       | 1                     |
-| CreatedAt   | datetime     | No       | now     | —                | —                     |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                     |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                     |
 
 #### 6.6.5 CatalogDocumentCategory
@@ -470,12 +471,12 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính           | 1                   |
 | Code        | varchar(50)  | No       | —       | Mã thể loại tài liệu | "DC-TECH"           |
 | Name        | varchar(255) | No       | —       | Tên thể loại         | "Tài liệu kỹ thuật" |
-| Description | text         | Yes      | null    | Mô tả                | —                   |
+| Description | longtext     | Yes      | null    | Mô tả                | —                   |
 | ParentId    | int          | Yes      | null    | ID cha               | null (cấp 1)        |
-| IsDefault   | bit          | No       | false   | Mặc định?            | false               |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?            | false               |
 | SortOrder   | int          | No       | 0       | Thứ tự               | 2                   |
 | Status      | int          | No       | 1       | Trạng thái           | 1                   |
-| CreatedAt   | datetime     | No       | now     | —                    | —                   |
+| CreatedAt   | datetime(6)  | No       | now     | —                    | —                   |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                    | —                   |
 
 #### 6.6.6 CatalogCourseCategory
@@ -485,12 +486,12 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính           | 1                           |
 | Code        | varchar(50)  | No       | —       | Mã thể loại khóa học | "CC-PROG"                   |
 | Name        | varchar(255) | No       | —       | Tên thể loại         | "Lập trình"                 |
-| Description | text         | Yes      | null    | Mô tả                | "Các khóa học về lập trình" |
+| Description | longtext     | Yes      | null    | Mô tả                | "Các khóa học về lập trình" |
 | ParentId    | int          | Yes      | null    | ID cha               | null (cấp 1)                |
-| IsDefault   | bit          | No       | false   | Mặc định?            | false                       |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?            | false                       |
 | SortOrder   | int          | No       | 0       | Thứ tự               | 1                           |
 | Status      | int          | No       | 1       | Trạng thái           | 1                           |
-| CreatedAt   | datetime     | No       | now     | —                    | —                           |
+| CreatedAt   | datetime(6)  | No       | now     | —                    | —                           |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                    | —                           |
 
 #### 6.6.7 CatalogCourseType
@@ -500,11 +501,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                     |
 | Code        | varchar(50)  | No       | —       | Mã loại khóa học | "CT-ONLINE"           |
 | Name        | varchar(255) | No       | —       | Tên loại         | "Online"              |
-| Description | text         | Yes      | null    | Mô tả            | "Khóa học trực tuyến" |
-| IsDefault   | bit          | No       | false   | Mặc định?        | true                  |
+| Description | longtext     | Yes      | null    | Mô tả            | "Khóa học trực tuyến" |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | true                  |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                     |
 | Status      | int          | No       | 1       | Trạng thái       | 1                     |
-| CreatedAt   | datetime     | No       | now     | —                | —                     |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                     |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                     |
 
 #### 6.6.8 CatalogExamCategory
@@ -514,12 +515,12 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1             |
 | Code        | varchar(50)  | No       | —       | Mã loại bài thi  | "EX-MID"      |
 | Name        | varchar(255) | No       | —       | Tên loại         | "Thi giữa kỳ" |
-| Description | text         | Yes      | null    | Mô tả            | —             |
+| Description | longtext     | Yes      | null    | Mô tả            | —             |
 | ParentId    | int          | Yes      | null    | ID cha           | null          |
-| IsDefault   | bit          | No       | false   | Mặc định?        | false         |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | false         |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1             |
 | Status      | int          | No       | 1       | Trạng thái       | 1             |
-| CreatedAt   | datetime     | No       | now     | —                | —             |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —             |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —             |
 
 #### 6.6.9 CatalogVoucherType
@@ -529,11 +530,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                         |
 | Code        | varchar(50)  | No       | —       | Mã loại voucher  | "VT-PERCENT"              |
 | Name        | varchar(255) | No       | —       | Tên loại         | "Giảm theo %"             |
-| Description | text         | Yes      | null    | Mô tả            | "Giảm giá theo phần trăm" |
-| IsDefault   | bit          | No       | false   | Mặc định?        | true                      |
+| Description | longtext     | Yes      | null    | Mô tả            | "Giảm giá theo phần trăm" |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | true                      |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                         |
 | Status      | int          | No       | 1       | Trạng thái       | 1                         |
-| CreatedAt   | datetime     | No       | now     | —                | —                         |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                         |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                         |
 
 #### 6.6.10 CatalogTag
@@ -543,10 +544,10 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                  |
 | Code        | varchar(50)  | No       | —       | Mã tag           | "TAG-PYTHON"       |
 | Name        | varchar(255) | No       | —       | Tên tag          | "Python"           |
-| Description | text         | Yes      | null    | Mô tả            | "Lập trình Python" |
+| Description | longtext     | Yes      | null    | Mô tả            | "Lập trình Python" |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 0                  |
 | Status      | int          | No       | 1       | Trạng thái       | 1                  |
-| CreatedAt   | datetime     | No       | now     | —                | —                  |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                  |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                  |
 
 #### 6.6.11 CatalogInstructorApplicationRequirement
@@ -556,11 +557,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                              |
 | Code        | varchar(50)  | No       | —       | Mã yêu cầu       | "REQ-CERT"                     |
 | Name        | varchar(255) | No       | —       | Tên yêu cầu      | "Chứng chỉ giảng dạy"          |
-| Description | text         | Yes      | null    | Mô tả            | "Yêu cầu có chứng chỉ sư phạm" |
-| IsDefault   | bit          | No       | false   | Mặc định?        | true                           |
+| Description | longtext     | Yes      | null    | Mô tả            | "Yêu cầu có chứng chỉ sư phạm" |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | true                           |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                              |
 | Status      | int          | No       | 1       | Trạng thái       | 1                              |
-| CreatedAt   | datetime     | No       | now     | —                | —                              |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                              |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                              |
 
 #### 6.6.12 CatalogLevel
@@ -570,11 +571,11 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                            |
 | Code        | varchar(50)  | No       | —       | Mã cấp độ        | "LVL-BEGIN"                  |
 | Name        | varchar(255) | No       | —       | Tên cấp độ       | "Cơ bản"                     |
-| Description | text         | Yes      | null    | Mô tả            | "Dành cho người mới bắt đầu" |
-| IsDefault   | bit          | No       | false   | Mặc định?        | true                         |
+| Description | longtext     | Yes      | null    | Mô tả            | "Dành cho người mới bắt đầu" |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | true                         |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                            |
 | Status      | int          | No       | 1       | Trạng thái       | 1                            |
-| CreatedAt   | datetime     | No       | now     | —                | —                            |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                            |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                            |
 
 #### 6.6.13 CatalogGradingRule
@@ -584,14 +585,14 @@ public abstract class BaseTreeDefaultCatalog : BaseTreeCatalog
 | Id          | int          | No       | Auto    | Khóa chính       | 1                          |
 | Code        | varchar(50)  | No       | —       | Mã thang điểm    | "GR-4POINT"                |
 | Name        | varchar(255) | No       | —       | Tên thang điểm   | "Thang điểm 4"             |
-| Description | text         | Yes      | null    | Mô tả            | "Thang điểm đại học 4 bậc" |
+| Description | longtext     | Yes      | null    | Mô tả            | "Thang điểm đại học 4 bậc" |
 | MinScore    | decimal(5,2) | No       | 0       | Điểm tối thiểu   | 0.00                       |
 | MaxScore    | decimal(5,2) | No       | 10      | Điểm tối đa      | 10.00                      |
-| IsPass      | bit          | No       | false   | Là điểm đạt?     | true                       |
-| IsDefault   | bit          | No       | false   | Mặc định?        | true                       |
+| IsPass      | tinyint(1)   | No       | 0       | Là điểm đạt?     | true                       |
+| IsDefault   | tinyint(1)   | No       | 0       | Mặc định?        | true                       |
 | SortOrder   | int          | No       | 0       | Thứ tự           | 1                          |
 | Status      | int          | No       | 1       | Trạng thái       | 1                          |
-| CreatedAt   | datetime     | No       | now     | —                | —                          |
+| CreatedAt   | datetime(6)  | No       | now     | —                | —                          |
 | CreatedBy   | varchar(255) | Yes      | ""      | —                | —                          |
 
 ### 6.7 DTO Design
@@ -813,150 +814,150 @@ CAT_SubjectCategories
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_SubjectCategories.Id, int, NULL)
-├── IsDefault (bit, NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_DocumentTypes
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
-├── IsDefault (bit, NN, default 0)
+├── Description (longtext, NULL)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_Provinces
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_Provinces.Id, int, NULL)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_Occupations
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_Occupations.Id, int, NULL)
-├── IsDefault (bit, NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_DocumentCategories
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_DocumentCategories.Id, int, NULL)
-├── IsDefault (bit, NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_CourseCategories
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_CourseCategories.Id, int, NULL)
-├── IsDefault (bit, NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_CourseTypes
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
-├── IsDefault (bit, NN, default 0)
+├── Description (longtext, NULL)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_ExamCategories
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── ParentId (FK → CAT_ExamCategories.Id, int, NULL)
-├── IsDefault (bit, NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_VoucherTypes
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
-├── IsDefault (bit, NN, default 0)
+├── Description (longtext, NULL)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_Tags
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_InstructorApplicationRequirements
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
-├── IsDefault (bit, NN, default 0)
+├── Description (longtext, NULL)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_Levels
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
-├── IsDefault (bit, NN, default 0)
+├── Description (longtext, NULL)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 
 CAT_GradingRules
 ├── Id (PK, int, AI)
 ├── Code (varchar(50), UQ, NN)
 ├── Name (varchar(255), NN)
-├── Description (text, NULL)
+├── Description (longtext, NULL)
 ├── MinScore (decimal(5,2), NN, default 0)
 ├── MaxScore (decimal(5,2), NN, default 10)
-├── IsPass (bit, NN, default 0)
-├── IsDefault (bit, NN, default 0)
+├── IsPass (tinyint(1), NN, default 0)
+├── IsDefault (tinyint(1), NN, default 0)
 ├── SortOrder (int, NN, default 0)
 ├── Status (int, NN, default 1)
-├── CreatedAt (datetime, NN)
+├── CreatedAt (datetime(6), NN)
 └── CreatedBy (varchar(255), NULL)
 ```
 
@@ -964,18 +965,18 @@ CAT_GradingRules
 
 #### Table: CAT_SubjectCategories
 
-| Column      | Type     | Length | Nullable | PK  | FK                       | Default | Unique | Index |
-| ----------- | -------- | ------ | -------- | --- | ------------------------ | ------- | ------ | ----- |
-| Id          | int      | —      | No       | Yes | —                        | Auto    | —      | PK    |
-| Code        | varchar  | 50     | No       | —   | —                        | —       | Yes    | UQ    |
-| Name        | varchar  | 255    | No       | —   | —                        | —       | —      | IX    |
-| Description | text     | —      | Yes      | —   | —                        | null    | —      | —     |
-| ParentId    | int      | —      | Yes      | —   | CAT_SubjectCategories.Id | null    | —      | IX    |
-| IsDefault   | bit      | —      | No       | —   | —                        | 0       | —      | —     |
-| SortOrder   | int      | —      | No       | —   | —                        | 0       | —      | —     |
-| Status      | int      | —      | No       | —   | —                        | 1       | —      | IX    |
-| CreatedAt   | datetime | —      | No       | —   | —                        | now()   | —      | —     |
-| CreatedBy   | varchar  | 255    | Yes      | —   | —                        | ""      | —      | —     |
+| Column      | Type        | Length | Nullable | PK  | FK                       | Default | Unique | Index |
+| ----------- | ----------- | ------ | -------- | --- | ------------------------ | ------- | ------ | ----- |
+| Id          | int         | —      | No       | Yes | —                        | Auto    | —      | PK    |
+| Code        | varchar     | 50     | No       | —   | —                        | —       | Yes    | UQ    |
+| Name        | varchar     | 255    | No       | —   | —                        | —       | —      | IX    |
+| Description | longtext    | —      | Yes      | —   | —                        | null    | —      | —     |
+| ParentId    | int         | —      | Yes      | —   | CAT_SubjectCategories.Id | null    | —      | IX    |
+| IsDefault   | tinyint(1)  | —      | No       | —   | —                        | 0       | —      | —     |
+| SortOrder   | int         | —      | No       | —   | —                        | 0       | —      | —     |
+| Status      | int         | —      | No       | —   | —                        | 1       | —      | IX    |
+| CreatedAt   | datetime(6) | —      | No       | —   | —                        | now()   | —      | —     |
+| CreatedBy   | varchar     | 255    | Yes      | —   | —                        | ""      | —      | —     |
 
 **Relationships:**
 
@@ -990,17 +991,17 @@ CAT_GradingRules
 
 #### Table: CAT_Provinces
 
-| Column      | Type     | Length | Nullable | PK               | FK   | Default | Unique | Index |
-| ----------- | -------- | ------ | -------- | ---------------- | ---- | ------- | ------ | ----- |
-| Id          | int      | —      | No       | Yes              | —    | Auto    | —      | PK    |
-| Code        | varchar  | 50     | No       | —                | —    | —       | Yes    | UQ    |
-| Name        | varchar  | 255    | No       | —                | —    | —       | —      | IX    |
-| Description | text     | —      | Yes      | —                | —    | null    | —      | —     |
-| ParentId    | int      | —      | Yes      | CAT_Provinces.Id | null | —       | IX     |
-| SortOrder   | int      | —      | No       | —                | —    | 0       | —      | —     |
-| Status      | int      | —      | No       | —                | —    | 1       | —      | IX    |
-| CreatedAt   | datetime | —      | No       | —                | —    | now()   | —      | —     |
-| CreatedBy   | varchar  | 255    | Yes      | —                | —    | ""      | —      | —     |
+| Column      | Type        | Length | Nullable | PK               | FK   | Default | Unique | Index |
+| ----------- | ----------- | ------ | -------- | ---------------- | ---- | ------- | ------ | ----- |
+| Id          | int         | —      | No       | Yes              | —    | Auto    | —      | PK    |
+| Code        | varchar     | 50     | No       | —                | —    | —       | Yes    | UQ    |
+| Name        | varchar     | 255    | No       | —                | —    | —       | —      | IX    |
+| Description | longtext    | —      | Yes      | —                | —    | null    | —      | —     |
+| ParentId    | int         | —      | Yes      | CAT_Provinces.Id | null | —       | IX     |
+| SortOrder   | int         | —      | No       | —                | —    | 0       | —      | —     |
+| Status      | int         | —      | No       | —                | —    | 1       | —      | IX    |
+| CreatedAt   | datetime(6) | —      | No       | —                | —    | now()   | —      | —     |
+| CreatedBy   | varchar     | 255    | Yes      | —                | —    | ""      | —      | —     |
 
 **Relationships:**
 
@@ -1009,20 +1010,20 @@ CAT_GradingRules
 
 #### Table: CAT_GradingRules (Special — có thêm MinScore, MaxScore, IsPass)
 
-| Column      | Type     | Length | Nullable | PK  | FK  | Default | Unique | Index                     |
-| ----------- | -------- | ------ | -------- | --- | --- | ------- | ------ | ------------------------- |
-| Id          | int      | —      | No       | Yes | —   | Auto    | —      | PK                        |
-| Code        | varchar  | 50     | No       | —   | —   | —       | Yes    | UQ                        |
-| Name        | varchar  | 255    | No       | —   | —   | —       | —      | IX                        |
-| Description | text     | —      | Yes      | —   | —   | null    | —      | —                         |
-| MinScore    | decimal  | 5,2    | No       | —   | —   | 0.00    | —      | —                         |
-| MaxScore    | decimal  | 5,2    | No       | —   | —   | 10.00   | —      | CK (MaxScore >= MinScore) |
-| IsPass      | bit      | —      | No       | —   | —   | 0       | —      | —                         |
-| IsDefault   | bit      | —      | No       | —   | —   | 0       | —      | —                         |
-| SortOrder   | int      | —      | No       | —   | —   | 0       | —      | —                         |
-| Status      | int      | —      | No       | —   | —   | 1       | —      | IX                        |
-| CreatedAt   | datetime | —      | No       | —   | —   | now()   | —      | —                         |
-| CreatedBy   | varchar  | 255    | Yes      | —   | —   | ""      | —      | —                         |
+| Column      | Type        | Length | Nullable | PK  | FK  | Default | Unique | Index                     |
+| ----------- | ----------- | ------ | -------- | --- | --- | ------- | ------ | ------------------------- |
+| Id          | int         | —      | No       | Yes | —   | Auto    | —      | PK                        |
+| Code        | varchar     | 50     | No       | —   | —   | —       | Yes    | UQ                        |
+| Name        | varchar     | 255    | No       | —   | —   | —       | —      | IX                        |
+| Description | longtext    | —      | Yes      | —   | —   | null    | —      | —                         |
+| MinScore    | decimal     | 5,2    | No       | —   | —   | 0.00    | —      | —                         |
+| MaxScore    | decimal     | 5,2    | No       | —   | —   | 10.00   | —      | CK (MaxScore >= MinScore) |
+| IsPass      | tinyint(1)  | —      | No       | —   | —   | 0       | —      | —                         |
+| IsDefault   | tinyint(1)  | —      | No       | —   | —   | 0       | —      | —                         |
+| SortOrder   | int         | —      | No       | —   | —   | 0       | —      | —                         |
+| Status      | int         | —      | No       | —   | —   | 1       | —      | IX                        |
+| CreatedAt   | datetime(6) | —      | No       | —   | —   | now()   | —      | —                         |
+| CreatedBy   | varchar     | 255    | Yes      | —   | —   | ""      | —      | —                         |
 
 **Check Constraint:** `MaxScore >= MinScore`
 
@@ -1041,18 +1042,71 @@ Tất cả các bảng sau đều có cấu trúc giống nhau (chỉ khác tên
 - **CAT_InstructorApplicationRequirements** — không ParentId, có IsDefault
 - **CAT_Levels** — không ParentId, có IsDefault
 
-### 7.3 Database Recommendations
+### 7.3 Actual Database Audit (Kết quả phân tích thực tế)
 
-| Item                    | Recommendation                                             |
-| ----------------------- | ---------------------------------------------------------- |
-| **Storage Engine**      | InnoDB (MySQL)                                             |
-| **Charset**             | utf8mb4                                                    |
-| **Collation**           | utf8mb4_unicode_ci                                         |
-| **Migration Tool**      | EF Core Migrations                                         |
-| **Naming Convention**   | UPPER_SNAKE_CASE cho table/column names                    |
-| **Soft Delete**         | Status = -1 (Deleted), không xóa vật lý                    |
-| **Self-referencing FK** | On Delete: No Action (không cascade)                       |
-| **Audit**               | CreatedAt, CreatedBy tự động gán qua DbContext interceptor |
+#### Kết nối Database
+
+| Thông tin     | Giá trị               |
+| ------------- | --------------------- |
+| **Host**      | db.nhathungdev.site   |
+| **Port**      | 3306                  |
+| **Database**  | lxctpfwi_edumy_master |
+| **Engine**    | MySQL (InnoDB)        |
+| **Charset**   | utf8mb4               |
+| **Collation** | utf8mb4_general_ci    |
+
+#### Các bảng hiện tại (Inventory)
+
+Qua truy vấn trực tiếp database `lxctpfwi_edumy_master`, xác nhận:
+
+| #   | Table Name              | Engine | Rows | Ghi chú                                            |
+| --- | ----------------------- | ------ | ---- | -------------------------------------------------- |
+| 1   | AspNetUsers             | InnoDB | 2    | Identity User (string PK)                          |
+| 2   | AspNetRoles             | InnoDB | 0    | Identity Role                                      |
+| 3   | AspNetRoleClaims        | InnoDB | 0    | Identity Role Claims                               |
+| 4   | AspNetUserClaims        | InnoDB | 0    | Identity User Claims                               |
+| 5   | AspNetUserLogins        | InnoDB | 0    | Identity User Logins                               |
+| 6   | AspNetUserRoles         | InnoDB | 2    | Identity User-Role mapping                         |
+| 7   | AspNetUserTokens        | InnoDB | 0    | Identity User Tokens                               |
+| 8   | UserActionTokens        | InnoDB | 5    | Custom — token quên mật khẩu, xác thực email       |
+| 9   | \_\_EFMigrationsHistory | InnoDB | 0    | EF Core Migrations (trống — chưa có migration nào) |
+
+#### Kết luận Audit
+
+> **KHÔNG có bảng catalog nào tồn tại trong database hiện tại. Toàn bộ 13 bảng catalog (CAT_SubjectCategories, CAT_DocumentTypes, ...) cần được tạo mới qua EF Core Migration.**
+
+#### Column Type Convention từ Database thực tế
+
+Quan sát từ bảng `UserActionTokens` và `AspNetUsers`:
+
+| C# Type            | MySQL Column Type     | Ghi chú                      |
+| ------------------ | --------------------- | ---------------------------- |
+| `int`              | `int(11)`             | Auto-increment cho PK        |
+| `string` (short)   | `varchar(255)`        | Code dùng `varchar(50)`      |
+| `string` (long)    | `longtext`            | Description, nội dung dài    |
+| `bool`             | `tinyint(1)`          | IsDefault, IsPass            |
+| `byte` / `tinyint` | `tinyint(3) unsigned` | Gender, Type enum            |
+| `DateTime`         | `datetime(6)`         | CreatedAt, UpdatedAt         |
+| `decimal`          | `decimal(5,2)`        | MinScore, MaxScore           |
+| `enum` (int)       | `int(11)`             | GeneralStatus (lưu dạng int) |
+
+> **Lưu ý:** Database hiện tại **KHÔNG có DEFAULT value** ở cấp độ MySQL. Default value được xử lý hoàn toàn ở C# Entity class (vd: `Status = GeneralStatus.Active`, `CreatedAt = DateTime.Now`).
+
+### 7.4 Database Recommendations
+
+| Item                    | Recommendation                                                          |
+| ----------------------- | ----------------------------------------------------------------------- |
+| **Storage Engine**      | InnoDB (MySQL)                                                          |
+| **Charset**             | utf8mb4                                                                 |
+| **Collation**           | utf8mb4_unicode_ci (đồng bộ với utf8mb4_general_ci hiện tại)            |
+| **Migration Tool**      | EF Core Migrations (hiện tại chưa có migration nào — cần tạo mới)       |
+| **Table Naming**        | PascalCase + CAT\_ prefix: `CAT_SubjectCategories`, `CAT_DocumentTypes` |
+| **Column Naming**       | PascalCase: `CreatedAt`, `SortOrder`, `IsDefault`                       |
+| **Soft Delete**         | Status = -1 (Deleted), không xóa vật lý                                 |
+| **Self-referencing FK** | On Delete: No Action (không cascade)                                    |
+| **Audit**               | CreatedAt, CreatedBy tự động gán qua C# code (không có DEFAULT ở DB)    |
+| **Identity PK**         | `int(11)` auto_increment (các bảng catalog)                             |
+| **Default Values**      | Xử lý ở C# Entity class, không set DEFAULT ở MySQL                      |
 
 ---
 
