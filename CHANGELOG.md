@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.0...v1.4.1) (2026-07-12)
+
+
+### Bug Fixes
+
+* update CI workflow to use correct API project name ([2eb530e](https://github.com/EdumyVietNam/SystemManagementModule/commit/2eb530e90d6f8796c7141b559d0523d66d8af0d6))
+
 ## [1.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.1...v1.4.0) (2026-07-12)
 
 
