@@ -1,9 +1,14 @@
 name: release-please
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - CI
     branches:
       - main
+    types:
+      - completed
+
 
 permissions:
   contents: write
