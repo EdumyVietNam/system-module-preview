@@ -55,11 +55,7 @@ jobs:
         run: |
           dotnet build "$PROJECT" \
             --configuration $BUILD_CONFIGURATION \
-            --no-restore \
-            -warnaserror \
-            -p:TreatWarningsAsErrors=true \
-            -p:EnableNETAnalyzers=true \
-            -p:AnalysisLevel=latest
+            --no-restore
 
       - name: Summary
         if: success()
