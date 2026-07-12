@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.3](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.2...v1.4.3) (2026-07-12)
+
+
+### Bug Fixes
+
+* align UserActionToken navigation property naming and regenerate migrations ([9f4a2e8](https://github.com/EdumyVietNam/SystemManagementModule/commit/9f4a2e8153e670892fa88addc449af1a7a8cd10c))
+* đồng bộ base với authen module, sửa lỗi lệch cột ([b414836](https://github.com/EdumyVietNam/SystemManagementModule/commit/b4148364da5a13e1b6953672092948496690fa4d))
+
 ## [1.4.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.1...v1.4.2) (2026-07-12)
 
 
