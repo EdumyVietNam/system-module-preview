@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.1...v1.4.0) (2026-07-12)
+
+
+### Features
+
+* add 13 catalog DbSets and xml doc to ApplicationDbContext ([aeb8986](https://github.com/EdumyVietNam/SystemManagementModule/commit/aeb89860edacbaa0f726c02437171e62283cd43a))
+* add xml doc comments, rename navigation/fk properties ([93cf025](https://github.com/EdumyVietNam/SystemManagementModule/commit/93cf025378d07d35455d0d84f7bac27c2598f8d9))
+* complete Fluent API configuration for DbContext ([d0c1468](https://github.com/EdumyVietNam/SystemManagementModule/commit/d0c1468144e964a229e511840ec0b2887ef388dd))
+* create migration ([1dfa077](https://github.com/EdumyVietNam/SystemManagementModule/commit/1dfa0779f343e06708b703c1e87d7574b146cac8))
+* declare models ([cdc2784](https://github.com/EdumyVietNam/SystemManagementModule/commit/cdc27849a94e6c25327095bdba4995c0b326749c))
+* rename entities CatalogXxx -&gt; CAT_Xxx ([604234c](https://github.com/EdumyVietNam/SystemManagementModule/commit/604234c8d83b07c3a075aa1505a6e4715a14a861))
+
+
+### Bug Fixes
+
+* remove AspNet and UserActionToken tables from migration, keep only CAT_* ([623ce64](https://github.com/EdumyVietNam/SystemManagementModule/commit/623ce640b13e6a2cdd06e3b62109e633895a8181))
+* rename foreign key ([9513042](https://github.com/EdumyVietNam/SystemManagementModule/commit/9513042f5ed0844e05b82b998af54290dacfc4cc))
+* replace old empty migration with fresh InitialCreate ([e034278](https://github.com/EdumyVietNam/SystemManagementModule/commit/e0342784a31fb4593422838bfcbdf1deb588f7df))
+* standardize DateTime to UtcNow across the system ([388850e](https://github.com/EdumyVietNam/SystemManagementModule/commit/388850ee2ca1ce07d7e5b90c7b1b748d05c13c39))
+
 ## [1.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.0...v1.3.1) (2026-07-08)
 
 
