@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.1...v1.4.2) (2026-07-12)
+
+
+### Bug Fixes
+
+* remove warn-as-error flags to match local build behavior ([f3ee5d1](https://github.com/EdumyVietNam/SystemManagementModule/commit/f3ee5d1f4afe80e3d90a2dae76c64dd73f76cc7e))
+
 ## [1.4.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.0...v1.4.1) (2026-07-12)
 
 
