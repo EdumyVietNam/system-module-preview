@@ -40,7 +40,7 @@ jobs:
         id: find_project
         shell: bash
         run: |
-          PROJECT=$(find . -name "Presentation.Authentication.API.csproj" -not -path "*/obj/*" -not -path "*/bin/*" | head -n1)
+          PROJECT=$(find . -name "Presentation.SystemManagement.API.csproj" -not -path "*/obj/*" -not -path "*/bin/*" | head -n1)
           if [ -z "$PROJECT" ]; then
             echo "API project not found."
             exit 1
