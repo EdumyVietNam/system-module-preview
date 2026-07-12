@@ -4,7 +4,8 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục hình thức khóa học, danh sách phẳng, hỗ trợ mặc định
+    /// Danh mục hình thức khóa học
+    /// ví dụ: trực tuyến, 1-1
     /// CAT_CourseTypes
     /// </summary>
     [Table("CAT_CourseTypes")]

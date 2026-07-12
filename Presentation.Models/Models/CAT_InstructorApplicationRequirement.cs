@@ -4,7 +4,8 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục yêu cầu đăng ký giảng viên, danh sách phẳng, hỗ trợ mặc định
+    /// Danh mục yêu cầu đăng ký giảng viên
+    /// ví dụ yêu cầu cv, bằng cấp, ....
     /// CAT_InstructorApplicationRequirements
     /// </summary>
     [Table("CAT_InstructorApplicationRequirements")]

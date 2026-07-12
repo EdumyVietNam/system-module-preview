@@ -65,6 +65,25 @@ namespace Presentation.Context.CoreDBModelContext
         {
             base.OnModelCreating(builder);
 
+            // === ApplicationUser ===
+            builder.Entity<ApplicationUser>(entity =>
+            {
+                entity.HasOne(e => e.Province)
+                    .WithMany()
+                    .HasForeignKey(e => e.ProvinceId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.Occupation)
+                    .WithMany()
+                    .HasForeignKey(e => e.OccupationId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.Level)
+                    .WithMany()
+                    .HasForeignKey(e => e.LevelId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
             // === CAT_SubjectCategory ===
             builder.Entity<CAT_SubjectCategory>(entity =>
             {
@@ -203,6 +222,10 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.Name);
                 entity.HasIndex(e => e.Status);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_CAT_GradingRules_ScoreRange",
+                    "MinScore <= MaxScore"));
             });
 
             // === UserActionToken ===

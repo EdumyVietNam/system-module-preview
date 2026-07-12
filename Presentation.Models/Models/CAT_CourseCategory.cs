@@ -5,6 +5,8 @@ namespace Presentation.Models
 {
     /// <summary>
     /// Danh mục loại khóa học, cấu trúc cây và hỗ trợ mặc định
+    /// Phân loại khóa hhọc theo chủ đề, lĩnh vực.
+    /// ví dụ: Công nghệ thông tin -> Lập trình backend -> NetCore
     /// CAT_CourseCategories
     /// </summary>
     [Table("CAT_CourseCategories")]

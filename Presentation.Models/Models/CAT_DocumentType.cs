@@ -4,7 +4,8 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục loại tài liệu, danh sách phẳng, hỗ trợ mặc định
+    /// Danh mục loại tài liệu
+    /// ví dụ như: pdf, video, excel,word,...
     /// CAT_DocumentTypes
     /// </summary>
     [Table("CAT_DocumentTypes")]

@@ -71,5 +71,28 @@ namespace Presentation.Models
         [InverseProperty("ApplicationUser")]
         public virtual ICollection<UserActionToken> ListUserActionToken { get; set; }
             = new List<UserActionToken>();
+        /// <summary>
+        /// FK đến Danh mục địa bàn hành chính (Nên trỏ đến ID cấp Xã/Phường sâu nhất)
+        /// </summary>
+        public int? ProvinceId { get; set; }
+
+        [ForeignKey(nameof(ProvinceId))]
+        public virtual CAT_Province? Province { get; set; }
+
+        /// <summary>
+        /// FK đến Danh mục ngành nghề
+        /// </summary>
+        public int? OccupationId { get; set; }
+
+        [ForeignKey(nameof(OccupationId))]
+        public virtual CAT_Occupation? Occupation { get; set; }
+
+        /// <summary>
+        /// FK đến Danh mục trình độ học vấn
+        /// </summary>
+        public int? LevelId { get; set; }
+
+        [ForeignKey(nameof(LevelId))]
+        public virtual CAT_Level? Level { get; set; }
     }
 }
