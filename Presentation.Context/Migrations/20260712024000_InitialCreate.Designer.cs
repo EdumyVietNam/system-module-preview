@@ -12,8 +12,8 @@ using Presentation.Context.CoreDBModelContext;
 namespace Presentation.Context.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260710084044_InitialSystemModule")]
-    partial class InitialSystemModule
+    [Migration("20260712024000_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -201,6 +201,9 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("LevelId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("tinyint(1)");
 
@@ -215,6 +218,9 @@ namespace Presentation.Context.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("varchar(256)");
 
+                    b.Property<int?>("OccupationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("longtext");
 
@@ -223,6 +229,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("ProvinceId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("longtext");
@@ -247,12 +256,18 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("GoogleId")
                         .IsUnique();
 
+                    b.HasIndex("LevelId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("OccupationId");
+
+                    b.HasIndex("ProvinceId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -264,9 +279,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CAT_CourseCategoryId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -288,6 +300,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -296,7 +311,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_CourseCategoryId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_CourseCategories");
                 });
@@ -337,6 +359,13 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
                     b.ToTable("CAT_CourseTypes");
                 });
 
@@ -347,9 +376,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CAT_DocumentCategoryId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -371,6 +397,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -379,7 +408,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_DocumentCategoryId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_DocumentCategories");
                 });
@@ -420,6 +456,13 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
                     b.ToTable("CAT_DocumentTypes");
                 });
 
@@ -430,9 +473,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CAT_ExamCategoryId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -454,6 +494,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -462,7 +505,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_ExamCategoryId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_ExamCategories");
                 });
@@ -512,7 +562,17 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CAT_GradingRules");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("CAT_GradingRules", t =>
+                        {
+                            t.HasCheckConstraint("CK_CAT_GradingRules_ScoreRange", "MinScore <= MaxScore");
+                        });
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_InstructorApplicationRequirement", b =>
@@ -550,6 +610,13 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_InstructorApplicationRequirements");
                 });
@@ -590,6 +657,13 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
                     b.ToTable("CAT_Levels");
                 });
 
@@ -600,9 +674,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CAT_OccupationId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -624,6 +695,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -632,7 +706,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_OccupationId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_Occupations");
                 });
@@ -645,9 +726,6 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CAT_ProvinceId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("varchar(50)");
@@ -661,9 +739,15 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
@@ -673,7 +757,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_ProvinceId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_Provinces");
                 });
@@ -685,9 +776,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CAT_SubjectCategoryId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -709,6 +797,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -717,7 +808,14 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CAT_SubjectCategoryId");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_SubjectCategories");
                 });
@@ -743,6 +841,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -754,6 +855,13 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("CAT_Tags");
                 });
@@ -794,6 +902,13 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
                     b.ToTable("CAT_VoucherTypes");
                 });
 
@@ -819,12 +934,25 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -900,58 +1028,88 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Presentation.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("Presentation.Models.CAT_Level", "Level")
+                        .WithMany()
+                        .HasForeignKey("LevelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Presentation.Models.CAT_Occupation", "Occupation")
+                        .WithMany()
+                        .HasForeignKey("OccupationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Presentation.Models.CAT_Province", "Province")
+                        .WithMany()
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Level");
+
+                    b.Navigation("Occupation");
+
+                    b.Navigation("Province");
+                });
+
             modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_CourseCategory", "CAT_CourseCategor")
-                        .WithMany("ListCAT_CourseCategory")
-                        .HasForeignKey("CAT_CourseCategoryId");
+                    b.HasOne("Presentation.Models.CAT_CourseCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_CourseCategor");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_DocumentCategory", "CAT_DocumentCategor")
-                        .WithMany("ListCAT_DocumentCategory")
-                        .HasForeignKey("CAT_DocumentCategoryId");
+                    b.HasOne("Presentation.Models.CAT_DocumentCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_DocumentCategor");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_ExamCategory", "CAT_ExamCategor")
-                        .WithMany("ListCAT_ExamCategory")
-                        .HasForeignKey("CAT_ExamCategoryId");
+                    b.HasOne("Presentation.Models.CAT_ExamCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_ExamCategor");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_Occupation", "CAT_Occupatio")
-                        .WithMany("ListCAT_Occupation")
-                        .HasForeignKey("CAT_OccupationId");
+                    b.HasOne("Presentation.Models.CAT_Occupation", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_Occupatio");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Province", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_Province", "CAT_Provinc")
-                        .WithMany("ListCAT_Province")
-                        .HasForeignKey("CAT_ProvinceId");
+                    b.HasOne("Presentation.Models.CAT_Province", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_Provinc");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_SubjectCategory", b =>
                 {
-                    b.HasOne("Presentation.Models.CAT_SubjectCategory", "CAT_SubjectCategor")
-                        .WithMany("ListCAT_SubjectCategory")
-                        .HasForeignKey("CAT_SubjectCategoryId");
+                    b.HasOne("Presentation.Models.CAT_SubjectCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
-                    b.Navigation("CAT_SubjectCategor");
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Presentation.Models.UserActionToken", b =>
@@ -972,32 +1130,32 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
                 {
-                    b.Navigation("ListCAT_CourseCategory");
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
                 {
-                    b.Navigation("ListCAT_DocumentCategory");
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
-                    b.Navigation("ListCAT_ExamCategory");
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
                 {
-                    b.Navigation("ListCAT_Occupation");
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Province", b =>
                 {
-                    b.Navigation("ListCAT_Province");
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_SubjectCategory", b =>
                 {
-                    b.Navigation("ListCAT_SubjectCategory");
+                    b.Navigation("Children");
                 });
 #pragma warning restore 612, 618
         }
