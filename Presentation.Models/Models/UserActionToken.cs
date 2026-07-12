@@ -16,7 +16,7 @@ namespace Presentation.Models
         /// <summary>
         /// FK đến người dùng sở hữu token
         /// </summary>
-        public string ApplicationUserId { get; set; } = null!;
+        public string UserId { get; set; } = null!;
 
         /// <summary>
         /// Mã hash của token (duy nhất)
@@ -46,7 +46,7 @@ namespace Presentation.Models
         /// <summary>
         /// Người dùng sở hữu token
         /// </summary>
-        [ForeignKey(nameof(ApplicationUserId))]
-        public virtual ApplicationUser ApplicationUser { get; set; } = null!;
+        [ForeignKey(nameof(UserId))]
+        public ApplicationUser User { get; set; } = null!;
     }
 }

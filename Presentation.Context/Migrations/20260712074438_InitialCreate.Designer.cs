@@ -12,7 +12,7 @@ using Presentation.Context.CoreDBModelContext;
 namespace Presentation.Context.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260712024000_InitialCreate")]
+    [Migration("20260712074438_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -920,10 +920,6 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationUserId")
-                        .IsRequired()
-                        .HasColumnType("varchar(255)");
-
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("varchar(50)");
@@ -967,12 +963,16 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("datetime(6)");
 
-                    b.HasKey("Id");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasKey("Id");
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserActionTokens");
                 });
@@ -1114,13 +1114,13 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserActionToken", b =>
                 {
-                    b.HasOne("Presentation.Models.ApplicationUser", "ApplicationUser")
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
                         .WithMany("ListUserActionToken")
-                        .HasForeignKey("ApplicationUserId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ApplicationUser");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Presentation.Models.ApplicationUser", b =>

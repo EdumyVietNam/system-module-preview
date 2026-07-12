@@ -602,7 +602,7 @@ namespace Presentation.Context.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    ApplicationUserId = table.Column<string>(type: "varchar(255)", nullable: false)
+                    UserId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     TokenHash = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -628,8 +628,8 @@ namespace Presentation.Context.Migrations
                 {
                     table.PrimaryKey("PK_UserActionTokens", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_UserActionTokens_AspNetUsers_ApplicationUserId",
-                        column: x => x.ApplicationUserId,
+                        name: "FK_UserActionTokens_AspNetUsers_UserId",
+                        column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -938,15 +938,15 @@ namespace Presentation.Context.Migrations
                 column: "Status");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserActionTokens_ApplicationUserId",
-                table: "UserActionTokens",
-                column: "ApplicationUserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_UserActionTokens_TokenHash",
                 table: "UserActionTokens",
                 column: "TokenHash",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserActionTokens_UserId",
+                table: "UserActionTokens",
+                column: "UserId");
         }
 
         /// <inheritdoc />
