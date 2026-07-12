@@ -233,9 +233,9 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.TokenHash).IsUnique();
 
-                entity.HasOne(e => e.ApplicationUser)
+                entity.HasOne(e => e.User)
                     .WithMany(e => e.ListUserActionToken)
-                    .HasForeignKey(e => e.ApplicationUserId)
+                    .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

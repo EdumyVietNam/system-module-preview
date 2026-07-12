@@ -68,7 +68,7 @@ namespace Presentation.Models
         /// <summary>
         /// Danh sách token của người dùng (quên mật khẩu, xác thực email)
         /// </summary>
-        [InverseProperty("ApplicationUser")]
+        [InverseProperty("User")]
         public virtual ICollection<UserActionToken> ListUserActionToken { get; set; }
             = new List<UserActionToken>();
         /// <summary>
