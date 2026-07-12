@@ -21,16 +21,14 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Mã duy nhất của bản ghi
         /// </summary>
-        [Required]
         [Column(TypeName = "varchar(50)")]
         public string? Code { get; set; } = string.Empty;
 
         /// <summary>
         /// Tên hiển thị của danh mục
         /// </summary>
-        [Required]
         [Column(TypeName = "varchar(255)")]
-        public string Name { get; set; } = string.Empty;
+        public string? Name { get; set; } = string.Empty;
 
         /// <summary>
         /// Mô tả chi tiết danh mục
@@ -42,12 +40,12 @@ namespace Presentation.Model.Interfaces
         /// Là danh mục mặc định (chỉ 1 bản ghi được set mặc định trong mỗi catalog)
         /// </summary>
         [Column(TypeName = "tinyint(1)")]
-        public bool IsDefault { get; set; } = false;
+        public bool? IsDefault { get; set; } = false;
 
         /// <summary>
         /// Thứ tự sắp xếp (tăng dần)
         /// </summary>
-        public int SortOrder { get; set; } = 0;
+        public int? SortOrder { get; set; } = 0;
 
         /// <summary>
         /// Thời gian tạo bản ghi
