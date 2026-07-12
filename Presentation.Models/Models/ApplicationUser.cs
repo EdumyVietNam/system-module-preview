@@ -53,7 +53,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian tạo tài khoản
         /// </summary>
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Thời gian cập nhật gần nhất

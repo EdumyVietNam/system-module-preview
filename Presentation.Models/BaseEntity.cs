@@ -53,7 +53,7 @@ namespace Presentation.Model.Interfaces
         /// Thời gian tạo bản ghi
         /// </summary>
         [Column(TypeName = "datetime(6)")]
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Người tạo bản ghi (UserId hoặc Email)

@@ -252,7 +252,7 @@ namespace Presentation.Context.CoreDBModelContext
 
             foreach (var entry in entries)
             {
-                var now = DateTime.Now;
+                var now = DateTime.UtcNow;
                 if (entry.Property("UpdatedAt") != null)
                 {
                     entry.Property("UpdatedAt").CurrentValue = now;
