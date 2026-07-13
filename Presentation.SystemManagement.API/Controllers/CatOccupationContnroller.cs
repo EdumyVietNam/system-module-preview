@@ -139,9 +139,10 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Cập nhật một ngành nghề
         /// </summary>
         /// <param name="request"></param>
+        /// <param name="id"></param>
         /// <returns></returns>
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update([FromBody] OccupationCreate request)
+        public async Task<IActionResult> Update(int id, [FromBody] OccupationCreate request)
         {
             try
             {
@@ -150,7 +151,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return BadRequest(_localizer["invalid_request"].Value);
                 }
 
-                var occupation = _catOccupationService.GetById(request.Id);
+                var occupation = _catOccupationService.GetById(id);
                 if (occupation == null)
                 {
                     return NotFound(_localizer["occupation_not_found"].Value);
@@ -176,7 +177,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete([FromQuery] int id)
+        public async Task<IActionResult> Delete(int id)
         {
             try
             {
