@@ -30,7 +30,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _localizer = stringLocalizerFactory.Create("OccupationController", "Presentation.SystemManagement.API");
         }
 
-        [HttpGet("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Paginantion([FromBody] PagingRequest request)
         {
             try
