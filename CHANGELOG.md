@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.3...v1.5.0) (2026-07-13)
+
+
+### Features
+
+* add util common reference checker ([8db9bba](https://github.com/EdumyVietNam/SystemManagementModule/commit/8db9bbabfba37cf78b761069d0d35c7e391cf0a1))
+* declare occupation ([aa5db1e](https://github.com/EdumyVietNam/SystemManagementModule/commit/aa5db1e391055901890a13cbb237b33767cba821))
+* handle Occupation controller ([979045c](https://github.com/EdumyVietNam/SystemManagementModule/commit/979045c0a621f7c9f6ed50eac726fd9ee4b85dd2))
+
+
+### Bug Fixes
+
+* **occupationController:** type of request ([7098581](https://github.com/EdumyVietNam/SystemManagementModule/commit/70985812fde0b1e58e5004f53e451ba8e7d90629))
+
 ## [1.4.3](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.2...v1.4.3) (2026-07-12)
 
 
