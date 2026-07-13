@@ -1,6 +1,8 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Presentation.Common.Constants;
+using Presentation.Context.DTOs;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
@@ -65,6 +67,99 @@ namespace Presentation.SystemManagement.API.Controllers
                 };
 
                 return Ok(res);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById([FromQuery] int id)
+        {
+            try
+            {
+                var occupation = _catOccupationService.GetById(id);
+                if (occupation == null)
+                {
+                    return NotFound(_localizer["occupation_not_found"].Value);
+                }
+                return Ok(_mapper.Map<CatOccupationVM>(occupation));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CatOccupationVM request)
+        {
+            try
+            {
+                var isDuplicate = await _catOccupationService.IsDuplicateCode(request.Code);
+                if (isDuplicate)
+                {
+                    return BadRequest(_localizer["occupation_code_duplicate"].Value);
+                }
+                var entity = _mapper.Map<CAT_Occupation>(request);
+
+                _catOccupationService.Add(entity);
+                _catOccupationService.SaveChanges();
+                return Ok(_mapper.Map<CatOccupationVM>(entity));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update([FromBody] OccupationCreate request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(_localizer["invalid_request"].Value);
+                }
+
+                var occupation = _catOccupationService.GetById(request.Id);
+                if (occupation == null)
+                {
+                    return NotFound(_localizer["occupation_not_found"].Value);
+                }
+
+                _mapper.Map(request, occupation);
+                _catOccupationService.Update(occupation);
+                _catOccupationService.SaveChanges();
+                return Ok(_mapper.Map<CatOccupationVM>(occupation));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete([FromQuery] int id)
+        {
+            try
+            {
+                var occupation = _catOccupationService.GetById(id);
+                if (occupation == null)
+                {
+                    return NotFound(_localizer["occupation_not_found"].Value);
+                }
+
+                occupation.Status = GeneralStatus.Deleted;
+                _catOccupationService.Update(occupation);
+                _catOccupationService.SaveChanges();
+                return Ok();
             }
             catch (Exception e)
             {

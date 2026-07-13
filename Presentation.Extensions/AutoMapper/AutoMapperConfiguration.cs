@@ -1,4 +1,5 @@
 using AutoMapper;
+using Presentation.Context.DTOs;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 
@@ -15,6 +16,9 @@ namespace Presentation.Extensions.AutoMapper
         : base(profileName)
         {
             CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
+            CreateMap<CAT_Occupation, OccupationCreate>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ReverseMap();
         }
     }
 }
