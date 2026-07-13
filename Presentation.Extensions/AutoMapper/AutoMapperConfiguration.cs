@@ -1,4 +1,6 @@
 using AutoMapper;
+using Presentation.Context.ViewModels;
+using Presentation.Models;
 
 namespace Presentation.Extensions.AutoMapper
 {
@@ -12,6 +14,7 @@ namespace Presentation.Extensions.AutoMapper
         protected AutoMapperConfiguration(string profileName)
         : base(profileName)
         {
+            CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
         }
     }
 }
