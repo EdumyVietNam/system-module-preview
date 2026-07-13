@@ -25,11 +25,13 @@ namespace Presentation.SystemManagement.API.Controllers
             ILogger<OccupationController> logger,
             IMapper mapper,
             ICatOccupationService catOccupationService,
+            IReferenceChecker referenceChecker,
             IStringLocalizerFactory stringLocalizerFactory
         )
         {
             _logger = logger;
             _mapper = mapper;
+            _referenceChecker = referenceChecker;
             _catOccupationService = catOccupationService;
             _localizer = stringLocalizerFactory.Create("OccupationController", "Presentation.SystemManagement.API");
         }
