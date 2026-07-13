@@ -34,6 +34,12 @@ namespace Presentation.SystemManagement.API.Controllers
             _localizer = stringLocalizerFactory.Create("OccupationController", "Presentation.SystemManagement.API");
         }
 
+        /// <summary>
+        /// Lấy danh sách các ngành nghề trong một trang
+        /// Có thể truy cập theo từ đầu, theo số trang, theo từ khoảng, v.v.
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost("[action]")]
         public async Task<IActionResult> Paginantion([FromBody] PagingRequest request)
         {
@@ -77,8 +83,13 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy một ngành nghề theo id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById([FromQuery] int id)
+        public async Task<IActionResult> GetById(int id)
         {
             try
             {
@@ -96,6 +107,11 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Tạo một ngành nghề
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CatOccupationVM request)
         {
@@ -119,6 +135,11 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Cập nhật một ngành nghề
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPut("{id}")]
         public async Task<IActionResult> Update([FromBody] OccupationCreate request)
         {
@@ -147,6 +168,13 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Xoá một ngành nghề
+        /// chỉ được xoá khi không được sử dụng
+        /// chỉ đổi status, không xóa cứng, chỉ xóa mềm
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete([FromQuery] int id)
         {
