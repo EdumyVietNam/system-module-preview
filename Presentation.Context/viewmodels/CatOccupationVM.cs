@@ -4,12 +4,19 @@ namespace Presentation.Context.ViewModels
 {
     public class CatOccupationVM
     {
+        /// <summary>Mã định danh</summary>
         public int Id { get; set; }
+        /// <summary>Tên ngành nghề</summary>
         public string Name { get; set; } = "Unknow";
+        /// <summary>Mô tả</summary>
         public string Description { get; set; } = "";
+        /// <summary>Mã code</summary>
         public string Code { get; set; } = "";
+        /// <summary>Ngày tạo</summary>
         public DateTime CreatedAt { get; set; }
+        /// <summary>Người tạo</summary>
         public string CreatedBy { get; set; } = "";
+        /// <summary>Trạng thái</summary>
         public GeneralStatus Status { get; set; }
     }
 }
