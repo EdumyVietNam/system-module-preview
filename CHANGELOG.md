@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.5.0...v1.6.0) (2026-07-13)
+
+
+### Features
+
+* add util common reference checker ([50bc911](https://github.com/EdumyVietNam/SystemManagementModule/commit/50bc91190d7d39f2dcdcfdb2ca212fa4d1eec841))
+* update swagger explan formatting ([e23025e](https://github.com/EdumyVietNam/SystemManagementModule/commit/e23025ef97221c1b0441ccfd38e305679e764d21))
+
+
+### Bug Fixes
+
+* di reference cehcker ([6b0ac2a](https://github.com/EdumyVietNam/SystemManagementModule/commit/6b0ac2a798a37a8d2fd5c4adb43fa7c4849f12ff))
+
 ## [1.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.3...v1.5.0) (2026-07-13)
 
 
