@@ -1,4 +1,5 @@
 using AutoMapper;
+using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
@@ -18,6 +19,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IMapper _mapper;
         private readonly IStringLocalizer _localizer;
         private readonly ICatOccupationService _catOccupationService;
+        private readonly IReferenceChecker _referenceChecker;
 
         public OccupationController(
             ILogger<OccupationController> logger,
@@ -154,6 +156,12 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (occupation == null)
                 {
                     return NotFound(_localizer["occupation_not_found"].Value);
+                }
+
+                var isUsed = await _referenceChecker.IsReferencedAsync<CAT_Occupation>(id);
+                if (isUsed)
+                {
+                    return BadRequest(_localizer["occupation_is_inuse"].Value);
                 }
 
                 occupation.Status = GeneralStatus.Deleted;
