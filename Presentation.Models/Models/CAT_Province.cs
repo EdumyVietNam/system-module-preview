@@ -5,13 +5,14 @@ namespace Presentation.Models
 {
     /// <summary>
     /// Danh mục địa bàn hành chính (Tỉnh/Huyện/Xã), cấu trúc cây 3 cấp
+    /// các cấp: Tỉnh: cấp 1, phường: cấp 2
     /// CAT_Provinces
     /// </summary>
     [Table("CAT_Provinces")]
     public class CAT_Province : BaseEntity
     {
         /// <summary>
-        /// FK đến địa bàn cha (null = Tỉnh, cấp 2 = Huyện, cấp 3 = Xã)
+        /// FK đến địa bàn cha (null = Tỉnh, cấp 2 = phường)
         /// </summary>
         public int? ParentId { get; set; }
 
