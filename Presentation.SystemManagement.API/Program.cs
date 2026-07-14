@@ -168,6 +168,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(build =>
     build.RegisterModule(new EFModule());
     build.RegisterModule(new RepositoryModule());
     build.RegisterModule(new ServicesModule());
+    build.RegisterModule(new CommonModule());
 });
 
 #endregion Autofac DI Configuration

@@ -72,7 +72,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CatOccupationVM>()
                 {
                     Records = _mapper.Map<List<CatOccupationVM>>(items),
-                    numberOfRecord = items.Count,
+                    TotalRecords = items.Count,
                     PageNumber = request.PageNumber
                 };
 

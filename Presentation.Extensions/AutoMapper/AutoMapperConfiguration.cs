@@ -16,6 +16,7 @@ namespace Presentation.Extensions.AutoMapper
         : base(profileName)
         {
             CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
+            CreateMap<CAT_Province, CatProvinceVM>().ReverseMap();
             CreateMap<CAT_Occupation, OccupationCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
