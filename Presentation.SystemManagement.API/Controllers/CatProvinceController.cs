@@ -103,5 +103,12 @@ namespace Presentation.SystemManagement.API.Controllers
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
+
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            
+            return Ok();
+        }
     }
 }

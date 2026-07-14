@@ -37,50 +37,70 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách các ngành nghề trong một trang
-        /// Có thể truy cập theo từ đầu, theo số trang, theo từ khoảng, v.v.
+        /// Lấy danh sách ngành nghề phân trang dạng cây 2 cấp (cha → con),
+        /// hỗ trợ tìm kiếm và sắp xếp theo tên/mã/ngày tạo
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
         [HttpPost("[action]")]
-        public async Task<IActionResult> Paginantion([FromBody] PagingRequest request)
+        public IActionResult Pagination([FromBody] PagingRequest request)
         {
             try
             {
-                if (request == null)
+                var allItems = _catOccupationService
+                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .ToList();
+
+                if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    return BadRequest(_localizer["invalid_request"].Value);
+                    allItems = allItems.Where(x =>
+                        x.Name != null && x.Name.Contains(request.Keyword)
+                    ).ToList();
                 }
 
-                var standardPageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-                var record = _catOccupationService.GetMany(x => x.Status != Common.Constants.GeneralStatus.Deleted)
-                    .OrderBy(x => x.CreatedAt).AsQueryable();
+                var parents = allItems.Where(x => x.ParentId == null).ToList();
+                var children = allItems.Where(x => x.ParentId != null).ToList();
 
-                if (request.Keyword != null)
+                var totalRecords = parents.Count;
+
+                var sortedParents = (request.SortBy?.ToLower()) switch
                 {
-                    record = record.Where(
-                            x => x.Name != null &&
-                            x.Name.Contains(request.Keyword)
-                    );
-                }
+                    "name" => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.Name)
+                        : parents.OrderBy(x => x.Name),
+                    "code" => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.Code)
+                        : parents.OrderBy(x => x.Code),
+                    _ => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.CreatedAt)
+                        : parents.OrderBy(x => x.CreatedAt)
+                };
 
-                var items = record
+                var pagedParents = sortedParents
                     .Skip((request.PageNumber - 1) * request.PageSize)
                     .Take(request.PageSize)
                     .ToList();
 
-                var res = new PagingResponse<CatOccupationVM>()
+                var vmItems = pagedParents.Select(parent =>
                 {
-                    Records = _mapper.Map<List<CatOccupationVM>>(items),
-                    TotalRecords = items.Count,
-                    PageNumber = request.PageNumber
+                    var vm = _mapper.Map<CatOccupationVM>(parent);
+                    vm.Children = children
+                        .Where(c => c.ParentId == parent.Id)
+                        .Select(c => _mapper.Map<CatOccupationVM>(c))
+                        .ToList();
+                    return vm;
+                }).ToList();
+
+                var res = new PagingResponse<CatOccupationVM>
+                {
+                    Records = vmItems,
+                    PageNumber = request.PageNumber,
+                    TotalRecords = totalRecords
                 };
 
                 return Ok(res);
             }
             catch (Exception e)
             {
-                _logger.LogError(e.Message);
+                _logger.LogError(e, "Pagination error");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
