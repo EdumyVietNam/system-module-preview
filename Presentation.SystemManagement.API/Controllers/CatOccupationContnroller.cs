@@ -37,9 +37,10 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách ngành nghề phân trang dạng cây 2 cấp (cha → con),
-        /// hỗ trợ tìm kiếm và sắp xếp theo tên/mã/ngày tạo
+        /// Lấy danh sách ngành nghề phân trang dạng cây 2 cấp (cha → con), hỗ trợ tìm kiếm và sắp xếp
         /// </summary>
+        /// <param name="request">Thông tin phân trang, tìm kiếm, sắp xếp</param>
+        /// <returns>Danh sách ngành nghề dạng lồng (cha chứa danh sách con bên trong)</returns>
         [HttpPost("[action]")]
         public IActionResult Pagination([FromBody] PagingRequest request)
         {
@@ -106,10 +107,10 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy một ngành nghề theo id
+        /// Lấy thông tin một ngành nghề theo mã định danh
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề</param>
+        /// <returns>Thông tin chi tiết ngành nghề</returns>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -130,10 +131,10 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Tạo một ngành nghề
+        /// Tạo mới một ngành nghề
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
+        /// <param name="request">Thông tin ngành nghề cần tạo</param>
+        /// <returns>Ngành nghề vừa được tạo</returns>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CatOccupationVM request)
         {
@@ -158,11 +159,11 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Cập nhật một ngành nghề
+        /// Cập nhật thông tin một ngành nghề
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề cần cập nhật</param>
+        /// <param name="request">Thông tin cập nhật</param>
+        /// <returns>Ngành nghề sau khi cập nhật</returns>
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] OccupationCreate request)
         {
@@ -192,12 +193,9 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Xoá một ngành nghề
-        /// chỉ được xoá khi không được sử dụng
-        /// chỉ đổi status, không xóa cứng, chỉ xóa mềm
+        /// Xoá mềm một ngành nghề (chuyển trạng thái Deleted), chỉ xoá khi không còn được tham chiếu
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề cần xoá</param>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

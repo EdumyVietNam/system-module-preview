@@ -36,9 +36,10 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách địa bàn hành chính phân trang dạng cây 2 cấp (tinh -> phường),
-        /// tìm kiếm và sắp xếp theo tên/mã/ngày tạo
+        /// Lấy danh sách địa bàn hành chính phân trang dạng cây 2 cấp (tỉnh → phường), hỗ trợ tìm kiếm và sắp xếp
         /// </summary>
+        /// <param name="request">Thông tin phân trang, tìm kiếm, sắp xếp</param>
+        /// <returns>Danh sách tỉnh/phường dạng lồng (mỗi tỉnh chứa danh sách phường bên trong)</returns>
         [HttpPost("[action]")]
         public IActionResult Pagination([FromBody] PagingRequest request)
         {
@@ -104,11 +105,123 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy thông tin một địa bàn hành chính theo mã định danh
+        /// </summary>
+        /// <param name="id">Mã định danh của địa bàn</param>
+        /// <returns>Thông tin chi tiết địa bàn</returns>
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
-            
-            return Ok();
+            try
+            {
+                var province = _catProvinceService.GetById(id);
+                if (province == null)
+                {
+                    return NotFound(_localizer["province_not_found"].Value);
+                }
+                return Ok(_mapper.Map<CatProvinceVM>(province));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Tạo mới một địa bàn hành chính
+        /// </summary>
+        /// <param name="request">Thông tin địa bàn cần tạo</param>
+        /// <returns>Địa bàn vừa được tạo</returns>
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CatProvinceVM request)
+        {
+            try
+            {
+                var isDuplicate = await _catProvinceService.IsDuplicateCode(request.Code);
+                if (isDuplicate)
+                {
+                    return BadRequest(_localizer["province_code_duplicate"].Value);
+                }
+                var entity = _mapper.Map<CAT_Province>(request);
+
+                _catProvinceService.Add(entity);
+                _catProvinceService.SaveChanges();
+                return Ok(_mapper.Map<CatProvinceVM>(entity));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật thông tin một địa bàn hành chính
+        /// </summary>
+        /// <param name="id">Mã định danh địa bàn cần cập nhật</param>
+        /// <param name="request">Thông tin cập nhật</param>
+        /// <returns>Địa bàn sau khi cập nhật</returns>
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, [FromBody] CatProvinceVM request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(_localizer["invalid_request"].Value);
+                }
+
+                var province = _catProvinceService.GetById(id);
+                if (province == null)
+                {
+                    return NotFound(_localizer["province_not_found"].Value);
+                }
+
+                _mapper.Map(request, province);
+                _catProvinceService.Update(province);
+                _catProvinceService.SaveChanges();
+                return Ok(_mapper.Map<CatProvinceVM>(province));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Xoá mềm một địa bàn hành chính (chuyển trạng thái Deleted), chỉ xoá khi không còn được tham chiếu
+        /// </summary>
+        /// <param name="id">Mã định danh địa bàn cần xoá</param>
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                var province = _catProvinceService.GetById(id);
+                if (province == null)
+                {
+                    return NotFound(_localizer["province_not_found"].Value);
+                }
+
+                var isUsed = await _referenceChecker.IsReferencedAsync<CAT_Province>(id);
+                if (isUsed)
+                {
+                    return BadRequest(_localizer["province_is_inuse"].Value);
+                }
+
+                province.Status = GeneralStatus.Deleted;
+                _catProvinceService.Update(province);
+                _catProvinceService.SaveChanges();
+                return Ok();
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
         }
     }
 }
