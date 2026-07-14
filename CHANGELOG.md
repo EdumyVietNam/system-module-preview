@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.6.0...v1.7.0) (2026-07-14)
+
+
+### Features
+
+* add pagination for province ([00b6621](https://github.com/EdumyVietNam/SystemManagementModule/commit/00b6621ef35b51c602a2f01967ebe63d11f84870))
+* declare cat province controller ([a5e1c48](https://github.com/EdumyVietNam/SystemManagementModule/commit/a5e1c48ed66bc02f33112593c1ed1d77d8101790))
+
+
+### Bug Fixes
+
+* Dependency injection for common library ([e6fd26c](https://github.com/EdumyVietNam/SystemManagementModule/commit/e6fd26cbaed69dfb370676d9a49abbd3901ec587))
+
 ## [1.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.5.0...v1.6.0) (2026-07-13)
 
 
