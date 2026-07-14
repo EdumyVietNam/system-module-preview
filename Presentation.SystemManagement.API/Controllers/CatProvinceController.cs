@@ -139,6 +139,10 @@ namespace Presentation.SystemManagement.API.Controllers
         {
             try
             {
+                if (request == null)
+                {
+                    return BadRequest(_localizer["invalid_request"].Value);
+                }
                 var isDuplicate = await _catProvinceService.IsDuplicateCode(request.Code);
                 if (isDuplicate)
                 {
