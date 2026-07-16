@@ -1,5 +1,6 @@
 using AutoMapper;
 using Presentation.Context.DTOs;
+using Presentation.Context.DTOs.SubjectCategory;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 
@@ -18,6 +19,11 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
             CreateMap<CAT_Province, CatProvinceVM>().ReverseMap();
             CreateMap<CAT_Occupation, OccupationCreate>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ReverseMap();
+
+            CreateMap<CAT_SubjectCategory, CatSubjectCategoryVM>().ReverseMap();
+            CreateMap<CAT_SubjectCategory, SubjectCategoryCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
         }
