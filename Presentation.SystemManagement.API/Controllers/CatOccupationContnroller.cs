@@ -37,59 +37,80 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách các ngành nghề trong một trang
-        /// Có thể truy cập theo từ đầu, theo số trang, theo từ khoảng, v.v.
+        /// Lấy danh sách ngành nghề phân trang dạng cây 2 cấp (cha → con), hỗ trợ tìm kiếm và sắp xếp
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
+        /// <param name="request">Thông tin phân trang, tìm kiếm, sắp xếp</param>
+        /// <returns>Danh sách ngành nghề dạng lồng (cha chứa danh sách con bên trong)</returns>
         [HttpPost("[action]")]
-        public async Task<IActionResult> Paginantion([FromBody] PagingRequest request)
+        public IActionResult Pagination([FromBody] PagingRequest request)
         {
             try
             {
-                if (request == null)
+                var allItems = _catOccupationService
+                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .ToList();
+
+                if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    return BadRequest(_localizer["invalid_request"].Value);
+                    allItems = allItems.Where(x =>
+                        x.Name != null && x.Name.Contains(request.Keyword)
+                    ).ToList();
                 }
 
-                var standardPageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-                var record = _catOccupationService.GetMany(x => x.Status != Common.Constants.GeneralStatus.Deleted)
-                    .OrderBy(x => x.CreatedAt).AsQueryable();
+                var parents = allItems.Where(x => x.ParentId == null).ToList();
+                var children = allItems.Where(x => x.ParentId != null).ToList();
 
-                if (request.Keyword != null)
+                var totalRecords = parents.Count;
+
+                var sortedParents = (request.SortBy?.ToLower()) switch
                 {
-                    record = record.Where(
-                            x => x.Name != null &&
-                            x.Name.Contains(request.Keyword)
-                    );
-                }
+                    "name" => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.Name)
+                        : parents.OrderBy(x => x.Name),
+                    "code" => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.Code)
+                        : parents.OrderBy(x => x.Code),
+                    _ => request.IsDescending == true
+                        ? parents.OrderByDescending(x => x.CreatedAt)
+                        : parents.OrderBy(x => x.CreatedAt)
+                };
 
-                var items = record
+                var pagedParents = sortedParents
                     .Skip((request.PageNumber - 1) * request.PageSize)
                     .Take(request.PageSize)
                     .ToList();
 
-                var res = new PagingResponse<CatOccupationVM>()
+                var vmItems = pagedParents.Select(parent =>
                 {
-                    Records = _mapper.Map<List<CatOccupationVM>>(items),
-                    TotalRecords = items.Count,
-                    PageNumber = request.PageNumber
+                    var vm = _mapper.Map<CatOccupationVM>(parent);
+                    vm.Children = children
+                        .Where(c => c.ParentId == parent.Id)
+                        .Select(c => _mapper.Map<CatOccupationVM>(c))
+                        .ToList();
+                    return vm;
+                }).ToList();
+
+                var res = new PagingResponse<CatOccupationVM>
+                {
+                    Records = vmItems,
+                    PageNumber = request.PageNumber,
+                    TotalRecords = totalRecords
                 };
 
                 return Ok(res);
             }
             catch (Exception e)
             {
-                _logger.LogError(e.Message);
+                _logger.LogError(e, "Pagination error");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
 
         /// <summary>
-        /// Lấy một ngành nghề theo id
+        /// Lấy thông tin một ngành nghề theo mã định danh
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề</param>
+        /// <returns>Thông tin chi tiết ngành nghề</returns>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -110,10 +131,10 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Tạo một ngành nghề
+        /// Tạo mới một ngành nghề
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
+        /// <param name="request">Thông tin ngành nghề cần tạo</param>
+        /// <returns>Ngành nghề vừa được tạo</returns>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CatOccupationVM request)
         {
@@ -138,11 +159,11 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Cập nhật một ngành nghề
+        /// Cập nhật thông tin một ngành nghề
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề cần cập nhật</param>
+        /// <param name="request">Thông tin cập nhật</param>
+        /// <returns>Ngành nghề sau khi cập nhật</returns>
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] OccupationCreate request)
         {
@@ -172,12 +193,9 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Xoá một ngành nghề
-        /// chỉ được xoá khi không được sử dụng
-        /// chỉ đổi status, không xóa cứng, chỉ xóa mềm
+        /// Xoá mềm một ngành nghề (chuyển trạng thái Deleted), chỉ xoá khi không còn được tham chiếu
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+        /// <param name="id">Mã định danh ngành nghề cần xoá</param>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

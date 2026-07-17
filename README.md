@@ -12,7 +12,7 @@ Backend API quản trị hệ thống cho nền tảng EDUMY. Module cung cấp 
 - Helper dùng chung: `Presentation.Common`
 - Thư viện dùng chung: `CommonLibrary`
 
-> **Giai đoạn hiện tại:** Module đang ở giai đoạn khởi tạo scaffolding. Kiến trúc Clean Architecture và các package NuGet đã được thiết lập, sẵn sàng để phát triển các thành phần nghiệp vụ.
+> **Giai đoạn hiện tại:** Đang phát triển module.
 
 ## Yêu cầu môi trường
 
@@ -76,33 +76,33 @@ CommonLibrary (standalone, shared utilities)
 
 ### Công nghệ đã chọn
 
-| Package | Version | Mục đích |
-|---------|---------|----------|
-| ASP.NET Core | 8 | RESTful API |
-| Pomelo.EntityFrameworkCore.MySql | 9.0.0 | MySQL EF Core provider |
-| AutoMapper | 16.1.1 | Object mapping |
-| FluentValidation.AspNetCore | 11.3.1 | Request validation |
-| Serilog.AspNetCore | 10.0.0 | Structured logging |
-| Swashbuckle.AspNetCore | 10.2.2 | Swagger/OpenAPI |
-| Microsoft.AspNetCore.Localization | 2.3.11 | Đa ngôn ngữ |
+| Package                           | Version | Mục đích               |
+| --------------------------------- | ------- | ---------------------- |
+| ASP.NET Core                      | 8       | RESTful API            |
+| Pomelo.EntityFrameworkCore.MySql  | 9.0.0   | MySQL EF Core provider |
+| AutoMapper                        | 16.1.1  | Object mapping         |
+| FluentValidation.AspNetCore       | 11.3.1  | Request validation     |
+| Serilog.AspNetCore                | 10.0.0  | Structured logging     |
+| Swashbuckle.AspNetCore            | 10.2.2  | Swagger/OpenAPI        |
+| Microsoft.AspNetCore.Localization | 2.3.11  | Đa ngôn ngữ            |
 
 ## Chức năng dự kiến
 
 Module sẽ triển khai các chức năng sau:
 
-| Chức năng | Mô tả |
-|-----------|-------|
-| Quản lý người dùng | Xem, tìm kiếm, khóa/mở khóa tài khoản |
+| Chức năng            | Mô tả                                                        |
+| -------------------- | ------------------------------------------------------------ |
+| Quản lý người dùng   | Xem, tìm kiếm, khóa/mở khóa tài khoản                        |
 | Phê duyệt giảng viên | Workflow: Gửi yêu cầu → Xét duyệt → Approve/Reject kèm lý do |
-| CRUD danh mục | Tạo/sửa/xóa danh mục khóa học, tags |
-| Admin Dashboard | Biểu đồ tổng quan: số người dùng, khóa học, doanh thu |
-| Nhật ký hoạt động | Audit log: ghi lại toàn bộ thao tác quan trọng |
-| Phân quyền RBAC | Thiết lập quyền chi tiết cho từng vai trò |
-| Cấu hình hệ thống | API config, backup settings, tham số vận hành |
+| CRUD danh mục        | Tạo/sửa/xóa danh mục khóa học, tags                          |
+| Admin Dashboard      | Biểu đồ tổng quan: số người dùng, khóa học, doanh thu        |
+| Nhật ký hoạt động    | Audit log: ghi lại toàn bộ thao tác quan trọng               |
+| Phân quyền RBAC      | Thiết lập quyền chi tiết cho từng vai trò                    |
+| Cấu hình hệ thống    | API config, backup settings, tham số vận hành                |
 
 ### Workflow phê duyệt giảng viên
 
-```
+``` bash
 Học viên               System                 Admin
   │                      │                      │
   │── Yêu cầu nâng cấp ──│                      │

@@ -1,0 +1,128 @@
+name: PR Telegram Notification
+
+on:
+    pull_request:
+        branches:
+            - dev
+        types:
+            - opened
+            - closed
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    notify-opened:
+        if: ${{ github.event.action == 'opened' }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Send Telegram Notification
+              env:
+                  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+                  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+              run: |
+                  PR_TITLE="${{ github.event.pull_request.title }}"
+                  PR_NUMBER="${{ github.event.pull_request.number }}"
+                  PR_URL="${{ github.event.pull_request.html_url }}"
+                  PR_AUTHOR="${{ github.event.pull_request.user.login }}"
+                  PR_BODY="${{ github.event.pull_request.body }}"
+                  BRANCH_HEAD="${{ github.event.pull_request.head.ref }}"
+                  BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
+
+                  MESSAGE=$(cat <<EOF
+                  🆕 <b>============[NEW PR OPENED]===========</b>
+                  ━━━━━━━━━━━━━━━━━━━━━━
+                  📁 <b>Repository:</b> <code>${{ github.repository }}</code>
+                  🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
+                  👤 <b>Author:</b> <code>${PR_AUTHOR}</code>
+                  🌿 <b>Branch:</b> <code>${BRANCH_HEAD}</code> → <code>${BRANCH_BASE}</code>
+
+                  📝 <b>Description:</b>
+                  <i>${PR_BODY}</i>
+
+                  🔗 <a href="${PR_URL}">Xem Pull Request</a>
+                  EOF
+                  )
+
+                  curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                    -d "chat_id=${TELEGRAM_CHAT_ID}" \
+                    -d "parse_mode=HTML" \
+                    -d "disable_web_page_preview=true" \
+                    --data-urlencode "text=${MESSAGE}"
+
+    notify-merged:
+        if: ${{ github.event.action == 'closed' && github.event.pull_request.merged == true }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Send Telegram Notification
+              env:
+                  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+                  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+              run: |
+                  PR_TITLE="${{ github.event.pull_request.title }}"
+                  PR_NUMBER="${{ github.event.pull_request.number }}"
+                  PR_URL="${{ github.event.pull_request.html_url }}"
+                  PR_AUTHOR="${{ github.event.pull_request.user.login }}"
+                  PR_BODY="${{ github.event.pull_request.body }}"
+                  BRANCH_HEAD="${{ github.event.pull_request.head.ref }}"
+                  BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
+
+                  MESSAGE=$(cat <<EOF
+                  ✅ <b>============[PR MERGED]===========</b>
+                  ━━━━━━━━━━━━━━━━━━━━━━
+                  📁 <b>Repository:</b> <code>${{ github.repository }}</code>
+                  🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
+                  👤 <b>Author:</b> <code>${PR_AUTHOR}</code>
+                  🌿 <b>Branch:</b> <code>${BRANCH_HEAD}</code> → <code>${BRANCH_BASE}</code>
+
+                  📝 <b>Description:</b>
+                  <i>${PR_BODY}</i>
+
+                  🔗 <a href="${PR_URL}">Xem Pull Request</a> | <a href="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}">Xem Actions</a>
+                  EOF
+                  )
+
+                  curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                    -d "chat_id=${TELEGRAM_CHAT_ID}" \
+                    -d "parse_mode=HTML" \
+                    -d "disable_web_page_preview=true" \
+                    --data-urlencode "text=${MESSAGE}"
+
+    notify-closed:
+        if: ${{ github.event.action == 'closed' && github.event.pull_request.merged == false }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Send Telegram Notification
+              env:
+                  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+                  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+              run: |
+                  PR_TITLE="${{ github.event.pull_request.title }}"
+                  PR_NUMBER="${{ github.event.pull_request.number }}"
+                  PR_URL="${{ github.event.pull_request.html_url }}"
+                  PR_AUTHOR="${{ github.event.pull_request.user.login }}"
+                  PR_BODY="${{ github.event.pull_request.body }}"
+                  BRANCH_HEAD="${{ github.event.pull_request.head.ref }}"
+                  BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
+
+                  MESSAGE=$(cat <<EOF
+                  ❌ <b>============[PR CLOSED]===========</b>
+                  ━━━━━━━━━━━━━━━━━━━━━━
+                  📁 <b>Repository:</b> <code>${{ github.repository }}</code>
+                  🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
+                  👤 <b>Author:</b> <code>${PR_AUTHOR}</code>
+                  🌿 <b>Branch:</b> <code>${BRANCH_HEAD}</code> → <code>${BRANCH_BASE}</code>
+
+                  📝 <b>Description:</b>
+                  <i>${PR_BODY}</i>
+
+                  🔗 <a href="${PR_URL}">Xem Pull Request</a>
+                  EOF
+                  )
+
+                  curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+                    -d "chat_id=${TELEGRAM_CHAT_ID}" \
+                    -d "parse_mode=HTML" \
+                    -d "disable_web_page_preview=true" \
+                    --data-urlencode "text=${MESSAGE}"

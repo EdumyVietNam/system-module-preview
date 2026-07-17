@@ -18,5 +18,7 @@ namespace Presentation.Context.ViewModels
         public string CreatedBy { get; set; } = "";
         /// <summary>Trạng thái</summary>
         public GeneralStatus Status { get; set; }
+        /// <summary>Danh sách ngành nghề con</summary>
+        public List<CatOccupationVM> Children { get; set; } = new();
     }
 }
