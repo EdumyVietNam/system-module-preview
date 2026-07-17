@@ -13,16 +13,16 @@ namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CatSubjectCategoryController : ControllerBase
+    public class SubjectCategoryController : ControllerBase
     {
-        private readonly ILogger<CatSubjectCategoryController> _logger;
+        private readonly ILogger<SubjectCategoryController> _logger;
         private readonly IMapper _mapper;
         private readonly IStringLocalizer _localizer;
         private readonly ICatSubjectCategoryService _catSubjectCategoryService;
         private readonly IReferenceChecker _referenceChecker;
 
-        public CatSubjectCategoryController(
-            ILogger<CatSubjectCategoryController> logger,
+        public SubjectCategoryController(
+            ILogger<SubjectCategoryController> logger,
             IMapper mapper,
             ICatSubjectCategoryService catSubjectCategoryService,
             IReferenceChecker referenceChecker,
@@ -34,7 +34,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _referenceChecker = referenceChecker;
             _catSubjectCategoryService = catSubjectCategoryService;
             // Đổi key đa ngôn ngữ phù hợp với Controller này
-            _localizer = stringLocalizerFactory.Create("CatSubjectCategoryController", "Presentation.SystemManagement.API");
+            _localizer = stringLocalizerFactory.Create("SubjectCategoryController", "Presentation.SystemManagement.API");
         }
 
         /// <summary>

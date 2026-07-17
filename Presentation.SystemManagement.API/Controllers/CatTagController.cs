@@ -38,7 +38,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
         /// <summary>
         /// Lấy danh sách các thẻ tag trong một trang
-        /// Có thể truy cập theo từ đầu, theo số trang, theo từ khoảng, v.v.
+        /// có thể truy cập theo từ đầu, theo số trang, theo từ khoảng, v.v.
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns> 
@@ -155,7 +155,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
         /// <summary>
         /// Xóa một thẻ tag
-        /// Chỉ đổi status, không xóa cứng
+        /// chỉ đổi status, không xóa cứng
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
