@@ -1,5 +1,94 @@
 # Changelog
 
+## [1.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.6.0...v1.7.0) (2026-07-14)
+
+
+### Features
+
+* add pagination for province ([00b6621](https://github.com/EdumyVietNam/SystemManagementModule/commit/00b6621ef35b51c602a2f01967ebe63d11f84870))
+* declare cat province controller ([a5e1c48](https://github.com/EdumyVietNam/SystemManagementModule/commit/a5e1c48ed66bc02f33112593c1ed1d77d8101790))
+
+
+### Bug Fixes
+
+* Dependency injection for common library ([e6fd26c](https://github.com/EdumyVietNam/SystemManagementModule/commit/e6fd26cbaed69dfb370676d9a49abbd3901ec587))
+
+## [1.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.5.0...v1.6.0) (2026-07-13)
+
+
+### Features
+
+* add util common reference checker ([50bc911](https://github.com/EdumyVietNam/SystemManagementModule/commit/50bc91190d7d39f2dcdcfdb2ca212fa4d1eec841))
+* update swagger explan formatting ([e23025e](https://github.com/EdumyVietNam/SystemManagementModule/commit/e23025ef97221c1b0441ccfd38e305679e764d21))
+
+
+### Bug Fixes
+
+* di reference cehcker ([6b0ac2a](https://github.com/EdumyVietNam/SystemManagementModule/commit/6b0ac2a798a37a8d2fd5c4adb43fa7c4849f12ff))
+
+## [1.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.3...v1.5.0) (2026-07-13)
+
+
+### Features
+
+* add util common reference checker ([8db9bba](https://github.com/EdumyVietNam/SystemManagementModule/commit/8db9bbabfba37cf78b761069d0d35c7e391cf0a1))
+* declare occupation ([aa5db1e](https://github.com/EdumyVietNam/SystemManagementModule/commit/aa5db1e391055901890a13cbb237b33767cba821))
+* handle Occupation controller ([979045c](https://github.com/EdumyVietNam/SystemManagementModule/commit/979045c0a621f7c9f6ed50eac726fd9ee4b85dd2))
+
+
+### Bug Fixes
+
+* **occupationController:** type of request ([7098581](https://github.com/EdumyVietNam/SystemManagementModule/commit/70985812fde0b1e58e5004f53e451ba8e7d90629))
+
+## [1.4.3](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.2...v1.4.3) (2026-07-12)
+
+
+### Bug Fixes
+
+* align UserActionToken navigation property naming and regenerate migrations ([9f4a2e8](https://github.com/EdumyVietNam/SystemManagementModule/commit/9f4a2e8153e670892fa88addc449af1a7a8cd10c))
+* đồng bộ base với authen module, sửa lỗi lệch cột ([b414836](https://github.com/EdumyVietNam/SystemManagementModule/commit/b4148364da5a13e1b6953672092948496690fa4d))
+
+## [1.4.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.1...v1.4.2) (2026-07-12)
+
+
+### Bug Fixes
+
+* remove warn-as-error flags to match local build behavior ([f3ee5d1](https://github.com/EdumyVietNam/SystemManagementModule/commit/f3ee5d1f4afe80e3d90a2dae76c64dd73f76cc7e))
+
+## [1.4.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.4.0...v1.4.1) (2026-07-12)
+
+
+### Bug Fixes
+
+* update CI workflow to use correct API project name ([2eb530e](https://github.com/EdumyVietNam/SystemManagementModule/commit/2eb530e90d6f8796c7141b559d0523d66d8af0d6))
+
+## [1.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.1...v1.4.0) (2026-07-12)
+
+
+### Features
+
+* add 13 catalog DbSets and xml doc to ApplicationDbContext ([aeb8986](https://github.com/EdumyVietNam/SystemManagementModule/commit/aeb89860edacbaa0f726c02437171e62283cd43a))
+* add xml doc comments, rename navigation/fk properties ([93cf025](https://github.com/EdumyVietNam/SystemManagementModule/commit/93cf025378d07d35455d0d84f7bac27c2598f8d9))
+* complete Fluent API configuration for DbContext ([d0c1468](https://github.com/EdumyVietNam/SystemManagementModule/commit/d0c1468144e964a229e511840ec0b2887ef388dd))
+* create migration ([1dfa077](https://github.com/EdumyVietNam/SystemManagementModule/commit/1dfa0779f343e06708b703c1e87d7574b146cac8))
+* declare models ([cdc2784](https://github.com/EdumyVietNam/SystemManagementModule/commit/cdc27849a94e6c25327095bdba4995c0b326749c))
+* rename entities CatalogXxx -&gt; CAT_Xxx ([604234c](https://github.com/EdumyVietNam/SystemManagementModule/commit/604234c8d83b07c3a075aa1505a6e4715a14a861))
+
+
+### Bug Fixes
+
+* remove AspNet and UserActionToken tables from migration, keep only CAT_* ([623ce64](https://github.com/EdumyVietNam/SystemManagementModule/commit/623ce640b13e6a2cdd06e3b62109e633895a8181))
+* rename foreign key ([9513042](https://github.com/EdumyVietNam/SystemManagementModule/commit/9513042f5ed0844e05b82b998af54290dacfc4cc))
+* replace old empty migration with fresh InitialCreate ([e034278](https://github.com/EdumyVietNam/SystemManagementModule/commit/e0342784a31fb4593422838bfcbdf1deb588f7df))
+* standardize DateTime to UtcNow across the system ([388850e](https://github.com/EdumyVietNam/SystemManagementModule/commit/388850ee2ca1ce07d7e5b90c7b1b748d05c13c39))
+
+## [1.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.3.0...v1.3.1) (2026-07-08)
+
+
+### Bug Fixes
+
+* ai ocntext ([7a7533e](https://github.com/EdumyVietNam/SystemManagementModule/commit/7a7533e138a8ae95c8b3d90b814298b62220be81))
+
 ## [1.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.2.0...v1.3.0) (2026-07-08)
 
 
