@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.7.0...v1.8.0) (2026-07-17)
+
+
+### Features
+
+* add PR Telegram notification workflow ([841a5fe](https://github.com/EdumyVietNam/SystemManagementModule/commit/841a5fe71487f73696fe54f3ae685cd2c2ca9303))
+* add resource files for OccupationController and CatProvinceController ([132c03c](https://github.com/EdumyVietNam/SystemManagementModule/commit/132c03cc0ea2d9421f72f5157718725a9499c885))
+* complete CRUD endpoints for province, add xml comments for all endpoints ([673371c](https://github.com/EdumyVietNam/SystemManagementModule/commit/673371cefb2809d58cfd98e144fc5f027013aca4))
+* **system-management:** implement CatSubjectCategory module and fix ReferenceChecker ([0d5dc9f](https://github.com/EdumyVietNam/SystemManagementModule/commit/0d5dc9fea6f11b02a024945f67ea58a0a6cc4f9f))
+* **system-management:** implement GradingRule module ([0d440d2](https://github.com/EdumyVietNam/SystemManagementModule/commit/0d440d2a534db47d93ac93e15bdd441e16a9a4b3))
+* **system-management:** implement InstructorApplicationRequirement module ([1cb4290](https://github.com/EdumyVietNam/SystemManagementModule/commit/1cb42900836f41ed066689626c0c55f8a2144211))
+* **system-management:** implement Tag module ([da4d824](https://github.com/EdumyVietNam/SystemManagementModule/commit/da4d8247fb6cacd03899c94d2f7e0b3957fee6d3))
+* **system-management:** implement VoucherType module ([bc29b8f](https://github.com/EdumyVietNam/SystemManagementModule/commit/bc29b8fd83dbd53dd1f4105d1ad8a92ffd18e7fe))
+
 ## [1.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.6.0...v1.7.0) (2026-07-14)
 
 
