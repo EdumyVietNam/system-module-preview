@@ -2,6 +2,7 @@ using AutoMapper;
 using Presentation.Context.DTOs;
 using Presentation.Context.DTOs.SubjectCategory;
 using Presentation.Context.DTOs.Tag;
+using Presentation.Context.DTOs.VoucherType;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 
@@ -30,6 +31,11 @@ namespace Presentation.Extensions.AutoMapper
 
             CreateMap<CAT_Tag, CatTagVM>().ReverseMap();
             CreateMap<CAT_Tag, TagCreate>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ReverseMap();
+
+            CreateMap<CAT_VoucherType, CatVoucherTypeVM>().ReverseMap();
+            CreateMap<CAT_VoucherType, VoucherTypeCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
         }
