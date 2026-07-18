@@ -37,6 +37,26 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
+        /// Lấy tất cả loại voucher đang hoạt động
+        /// </summary>
+        [HttpGet]
+        public IActionResult GetActive()
+        {
+            try
+            {
+                var items = _service
+                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .ToList();
+                return Ok(_mapper.Map<List<CatVoucherTypeVM>>(items));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
         /// Lấy danh sách các loại voucher trong một trang
         /// có thể truy cập theo từ đầu, theo số trang, theo từ khoá, v.v.
         /// </summary>

@@ -4,6 +4,7 @@ on:
     pull_request:
         branches:
             - dev
+            - main
         types:
             - opened
             - closed
@@ -31,7 +32,7 @@ jobs:
                   BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
 
                   MESSAGE=$(cat <<EOF
-                  🆕 <b>============[NEW PR OPENED]===========</b>
+                  🚀🚀🚀 <b>=[NEW PR OPENED]=</b> 🚀🚀🚀
                   ━━━━━━━━━━━━━━━━━━━━━━
                   📁 <b>Repository:</b> <code>${{ github.repository }}</code>
                   🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
@@ -69,7 +70,7 @@ jobs:
                   BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
 
                   MESSAGE=$(cat <<EOF
-                  ✅ <b>============[PR MERGED]===========</b>
+                  ✅ <b>[PR MERGED]</b>
                   ━━━━━━━━━━━━━━━━━━━━━━
                   📁 <b>Repository:</b> <code>${{ github.repository }}</code>
                   🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
@@ -107,7 +108,7 @@ jobs:
                   BRANCH_BASE="${{ github.event.pull_request.base.ref }}"
 
                   MESSAGE=$(cat <<EOF
-                  ❌ <b>============[PR CLOSED]===========</b>
+                  ❌❌❌ <b>[PR CLOSED]</b> ❌❌❌
                   ━━━━━━━━━━━━━━━━━━━━━━
                   📁 <b>Repository:</b> <code>${{ github.repository }}</code>
                   🔢 <b>PR #${PR_NUMBER}:</b> <i>${PR_TITLE}</i>
