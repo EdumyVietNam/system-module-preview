@@ -1,5 +1,6 @@
 using AutoMapper;
 using Presentation.Context.DTOs;
+using Presentation.Context.DTOs.Profile;
 using Presentation.Context.DTOs.SubjectCategory;
 using Presentation.Context.DTOs.Tag;
 using Presentation.Context.DTOs.VoucherType;
@@ -53,6 +54,33 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CAT_InstructorApplicationRequirement, InstructorApplicationRequirementCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
+
+            CreateMap<ProfileUpdateReq, ApplicationUser>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.UserName, opt => opt.Ignore())
+                .ForMember(dest => dest.NormalizedUserName, opt => opt.Ignore())
+                .ForMember(dest => dest.Email, opt => opt.Ignore())
+                .ForMember(dest => dest.NormalizedEmail, opt => opt.Ignore())
+                .ForMember(dest => dest.EmailConfirmed, opt => opt.Ignore())
+                .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
+                .ForMember(dest => dest.SecurityStamp, opt => opt.Ignore())
+                .ForMember(dest => dest.ConcurrencyStamp, opt => opt.Ignore())
+                .ForMember(dest => dest.PhoneNumber, opt => opt.Ignore())
+                .ForMember(dest => dest.PhoneNumberConfirmed, opt => opt.Ignore())
+                .ForMember(dest => dest.TwoFactorEnabled, opt => opt.Ignore())
+                .ForMember(dest => dest.LockoutEnd, opt => opt.Ignore())
+                .ForMember(dest => dest.LockoutEnabled, opt => opt.Ignore())
+                .ForMember(dest => dest.AccessFailedCount, opt => opt.Ignore())
+                .ForMember(dest => dest.GoogleId, opt => opt.Ignore())
+                .ForMember(dest => dest.LastLoginAt, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.Status, opt => opt.Ignore())
+                .ForMember(dest => dest.ListUserActionToken, opt => opt.Ignore())
+                .ForMember(dest => dest.Province, opt => opt.Ignore())
+                .ForMember(dest => dest.Occupation, opt => opt.Ignore())
+                .ForMember(dest => dest.Level, opt => opt.Ignore());
+
+            CreateMap<ApplicationUser, ProfileVM>();
         }
     }
 }
