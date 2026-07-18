@@ -24,8 +24,10 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
             CreateMap<CAT_Province, CatProvinceVM>()
                 .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
                 .ReverseMap()
-                .ForMember(dest => dest.Children, opt => opt.Ignore());
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_Occupation, OccupationCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();

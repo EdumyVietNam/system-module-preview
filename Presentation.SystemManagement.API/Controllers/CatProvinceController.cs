@@ -35,6 +35,51 @@ namespace Presentation.SystemManagement.API.Controllers
             _localizer = stringLocalizerFactory.Create("CatProvinceController", "Presentation.SystemManagement.API");
         }
 
+        [HttpGet]
+        public IActionResult GetActive()
+        {
+            try
+            {
+                var items = _catProvinceService
+                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .ToList();
+
+                var vmMap = items.ToDictionary(
+                    x => x.Id,
+                    x => _mapper.Map<CatProvinceVM>(x)
+                );
+
+                foreach (var entity in items)
+                {
+                    var vm = vmMap[entity.Id];
+
+                    if (entity.ParentId.HasValue && vmMap.TryGetValue(entity.ParentId.Value, out var parentVm))
+                    {
+                        vm.Parent = parentVm;
+                    }
+
+                    var childVms = items
+                        .Where(c => c.ParentId == entity.Id)
+                        .Select(c => vmMap[c.Id])
+                        .ToList();
+
+                    vm.Children = childVms.Count > 0 ? childVms : null;
+                }
+
+                var result = vmMap.Values
+                    .OrderBy(x => x.ParentId == null ? 0 : 1)
+                    .ThenBy(x => x.CreatedAt)
+                    .ToList();
+
+                return Ok(result);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
         /// <summary>
         /// Lấy danh sách địa bàn hành chính phân trang dạng cây 2 cấp (tỉnh → phường), hỗ trợ tìm kiếm và sắp xếp
         /// </summary>
