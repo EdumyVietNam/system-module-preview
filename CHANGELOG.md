@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.8.0...v1.9.0) (2026-07-18)
+
+
+### Features
+
+* add GetActive flat endpoint for GradingRule, Tag, VoucherType, InstructorAppRequirement ([d26fdd9](https://github.com/EdumyVietNam/SystemManagementModule/commit/d26fdd94aa45e4abf027d3c666009bdeb8b0fcc1))
+* add GetActive tree endpoint for Occupation and SubjectCategory ([b4c130d](https://github.com/EdumyVietNam/SystemManagementModule/commit/b4c130d43799270891393238ab88ed8063ce91db))
+* add missing resource files (en/vi) for all controllers ([030049e](https://github.com/EdumyVietNam/SystemManagementModule/commit/030049e38b0326c1988205b11181a2f676cd1cfb))
+* add Parent/ParentId/Children to Occupation and SubjectCategory VMs, update AutoMapper ([8b66198](https://github.com/EdumyVietNam/SystemManagementModule/commit/8b6619813378757e9de830dc5b3f5a8b20286102))
+* complete Profile/update endpoint with AutoMapper mapping ([2e23cfc](https://github.com/EdumyVietNam/SystemManagementModule/commit/2e23cfca9282def161462ec1680a9ae7ee0403f4))
+* update CatProvinceVM hierarchy and GetActive endpoint ([91a7ed3](https://github.com/EdumyVietNam/SystemManagementModule/commit/91a7ed38ad69195efbd54372b39050e04f3734b8))
+
 ## [1.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.7.0...v1.8.0) (2026-07-17)
 
 
