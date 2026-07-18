@@ -35,6 +35,10 @@ namespace Presentation.SystemManagement.API.Controllers
             _localizer = stringLocalizerFactory.Create("CatProvinceController", "Presentation.SystemManagement.API");
         }
 
+        /// <summary>
+        /// Lấy toàn bộ danh sách tỉnh thành
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         public IActionResult GetActive()
         {
