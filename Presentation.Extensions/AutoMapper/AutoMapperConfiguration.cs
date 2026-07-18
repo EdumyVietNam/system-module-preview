@@ -21,7 +21,12 @@ namespace Presentation.Extensions.AutoMapper
         protected AutoMapperConfiguration(string profileName)
         : base(profileName)
         {
-            CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
+            CreateMap<CAT_Occupation, CatOccupationVM>()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_Province, CatProvinceVM>()
                 .ForMember(dest => dest.Children, opt => opt.Ignore())
                 .ForMember(dest => dest.Parent, opt => opt.Ignore())
@@ -32,7 +37,12 @@ namespace Presentation.Extensions.AutoMapper
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
 
-            CreateMap<CAT_SubjectCategory, CatSubjectCategoryVM>().ReverseMap();
+            CreateMap<CAT_SubjectCategory, CatSubjectCategoryVM>()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_SubjectCategory, SubjectCategoryCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
