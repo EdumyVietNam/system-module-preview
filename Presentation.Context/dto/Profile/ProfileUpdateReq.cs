@@ -5,7 +5,6 @@ namespace Presentation.Context.DTOs.Profile
     public class ProfileUpdateReq
     {
         public string FullName { get; set; } = null!;
-        public string? AvatarUrl { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public Gender? Gender { get; set; }
         public string? Address { get; set; }
