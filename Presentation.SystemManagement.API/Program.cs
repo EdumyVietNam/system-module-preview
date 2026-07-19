@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Presentation.Extensions;
@@ -28,6 +29,16 @@ builder.Services.Configure<SupabaseConfiguration>(
     builder.Configuration.GetSection("Supabase"));
 
 #endregion AppSettings Configuration
+
+#region Supabase Client Registration
+
+builder.Services.AddSingleton<Supabase.Client>(sp =>
+{
+    var config = sp.GetRequiredService<IOptions<SupabaseConfiguration>>().Value;
+    return new Supabase.Client(config.Url, config.Key);
+});
+
+#endregion Supabase Client Registration
 
 #region Controller & API Configuration
 
