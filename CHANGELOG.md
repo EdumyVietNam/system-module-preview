@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.9.0...v1.10.0) (2026-07-19)
+
+
+### Features
+
+* add image processing utility with WebP conversion support ([9e7614d](https://github.com/EdumyVietNam/SystemManagementModule/commit/9e7614d4bc7557255d48df8e3f07b06687cfc30c))
+* add Supabase configuration and storage service ([d6fc4f5](https://github.com/EdumyVietNam/SystemManagementModule/commit/d6fc4f5d46903c1fe47d5d35b5f665e3f4c546ed))
+* integrate Supabase service into API with configuration ([e89befb](https://github.com/EdumyVietNam/SystemManagementModule/commit/e89befb965c3e2c53034b92dabb210a78b6c732c))
+
+
+### Bug Fixes
+
+* supabase public url ([c3dfc96](https://github.com/EdumyVietNam/SystemManagementModule/commit/c3dfc962f76076a29fe9ce4e2ef2f502d27f3aa4))
+
 ## [1.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.8.0...v1.9.0) (2026-07-18)
 
 
