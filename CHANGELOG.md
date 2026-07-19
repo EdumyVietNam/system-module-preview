@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.10.0...v1.11.0) (2026-07-19)
+
+
+### Features
+
+* add Presentation.Common assembly scanning to Autofac CommonModule ([1ede0ff](https://github.com/EdumyVietNam/SystemManagementModule/commit/1ede0ff90f156469d76e7a91c44f51463927f964))
+* Hoàn thành CRUD API cho các module Course, Document và Exam (Category & Type) ([e621387](https://github.com/EdumyVietNam/SystemManagementModule/commit/e621387f74813e879f35362f46358acfdec898e1))
+* implement Avatar endpoint with image processing and Supabase upload ([017fa8f](https://github.com/EdumyVietNam/SystemManagementModule/commit/017fa8f3457093b1fa6ab47151038a17178bc4dc))
+
+
+### Bug Fixes
+
+* Bổ sung 10 file Resource Localization cho các Controllers ([e7a4591](https://github.com/EdumyVietNam/SystemManagementModule/commit/e7a45918b70a46de78301a499452ea2ede42891d))
+* downgrade SixLabors.ImageSharp to v3.1.11 to resolve license build error ([4c8c66b](https://github.com/EdumyVietNam/SystemManagementModule/commit/4c8c66b5939377f3464a542b7732643d71674850))
+
 ## [1.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.9.0...v1.10.0) (2026-07-19)
 
 
