@@ -11,6 +11,8 @@ namespace Presentation.Context.ViewModels
         public DateTime CreatedAt { get; set; }
         public string CreatedBy { get; set; } = "";
         public GeneralStatus Status { get; set; }
-        public List<CatProvinceVM> Children { get; set; } = new();
+        public int? ParentId { get; set; }
+        public CatProvinceVM? Parent { get; set; }
+        public List<CatProvinceVM>? Children { get; set; }
     }
 }

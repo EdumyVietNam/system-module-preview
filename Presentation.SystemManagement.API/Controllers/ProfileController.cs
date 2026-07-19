@@ -36,7 +36,13 @@ namespace Presentation.SystemManagement.API.Controllers
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
         }
 
-        [HttpPost]
+        /// <summary>
+        /// cập nhật thông tin cá nhân
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPut("{userId}")]
         public async Task<IActionResult> update(string userId, [FromBody] ProfileUpdateReq request)
         {
             try

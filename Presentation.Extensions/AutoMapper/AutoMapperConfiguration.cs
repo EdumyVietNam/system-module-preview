@@ -21,16 +21,28 @@ namespace Presentation.Extensions.AutoMapper
         protected AutoMapperConfiguration(string profileName)
         : base(profileName)
         {
-            CreateMap<CAT_Occupation, CatOccupationVM>().ReverseMap();
+            CreateMap<CAT_Occupation, CatOccupationVM>()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_Province, CatProvinceVM>()
                 .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
                 .ReverseMap()
-                .ForMember(dest => dest.Children, opt => opt.Ignore());
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_Occupation, OccupationCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
 
-            CreateMap<CAT_SubjectCategory, CatSubjectCategoryVM>().ReverseMap();
+            CreateMap<CAT_SubjectCategory, CatSubjectCategoryVM>()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore());
             CreateMap<CAT_SubjectCategory, SubjectCategoryCreate>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ReverseMap();
@@ -58,6 +70,7 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<ProfileUpdateReq, ApplicationUser>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.UserName, opt => opt.Ignore())
+                .ForMember(dest => dest.AvatarUrl, opt => opt.Ignore())
                 .ForMember(dest => dest.NormalizedUserName, opt => opt.Ignore())
                 .ForMember(dest => dest.Email, opt => opt.Ignore())
                 .ForMember(dest => dest.NormalizedEmail, opt => opt.Ignore())
