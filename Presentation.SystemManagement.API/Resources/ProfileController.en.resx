@@ -40,4 +40,7 @@
   <data name="interal_server_error" xml:space="preserve">
     <value>An internal server error occurred.</value>
   </data>
+  <data name="invalid_image_file" xml:space="preserve">
+    <value>Invalid image file.</value>
+  </data>
 </root>
