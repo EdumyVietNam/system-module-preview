@@ -24,6 +24,9 @@ builder.Services.Configure<JwtConfiguration>(
 builder.Services.Configure<GoogleOAuthConfiguration>(
     builder.Configuration.GetSection("GoogleOAuth"));
 
+builder.Services.Configure<SupabaseConfiguration>(
+    builder.Configuration.GetSection("Supabase"));
+
 #endregion AppSettings Configuration
 
 #region Controller & API Configuration
