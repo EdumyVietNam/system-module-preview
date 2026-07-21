@@ -13,12 +13,6 @@ namespace Presentation.Models
     public class Voucher : BaseEntity
     {
         /// <summary>
-        /// Mã voucher (duy nhất, người dùng nhập để áp dụng)
-        /// </summary>
-        [Column(TypeName = "varchar(50)")]
-        public string Code { get; set; } = string.Empty;
-
-        /// <summary>
         /// FK đến danh mục loại voucher (cho khóa học, đề thi, cả 2)
         /// </summary>
         public int VoucherTypeId { get; set; }
