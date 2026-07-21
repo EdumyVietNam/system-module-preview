@@ -1,0 +1,60 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
+
+namespace Presentation.Models
+{
+    /// <summary>
+    /// Bảng ghi danh - lưu thông tin người dùng đăng ký/ghi danh vào khóa học
+    /// <para>Bao gồm trạng thái active/inactive (ví dụ: giỏ hàng khi chưa active)</para>
+    /// Enrollments
+    /// </summary>
+    [Table("Enrollments")]
+    public class Enrollment
+    {
+        /// <summary>
+        /// FK đến người dùng đăng ký khóa học
+        /// </summary>
+        [Column(TypeName = "varchar(36)")]
+        public string UserId { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Người dùng đăng ký
+        /// </summary>
+        [ForeignKey(nameof(UserId))]
+        public virtual ApplicationUser? User { get; set; }
+
+        /// <summary>
+        /// FK đến khóa học được đăng ký
+        /// </summary>
+        public int CourseId { get; set; }
+
+        /// <summary>
+        /// Khóa học được đăng ký
+        /// </summary>
+        [ForeignKey(nameof(CourseId))]
+        public virtual Course? Course { get; set; }
+
+        /// <summary>
+        /// Thời gian đăng ký/ghi danh
+        /// </summary>
+        [Column(TypeName = "datetime(6)")]
+        public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
+
+        /// <summary>
+        /// Thời gian hoàn thành khóa học (null nếu chưa hoàn thành)
+        /// </summary>
+        [Column(TypeName = "datetime(6)")]
+        public DateTime? CompletedAt { get; set; }
+
+        /// <summary>
+        /// Tiến độ học tập (0.00 - 100.00%)
+        /// </summary>
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal Progress { get; set; } = 0;
+
+        /// <summary>
+        /// Trạng thái: Active = đã đăng ký, InActive = trong giỏ hàng/chưa kích hoạt
+        /// </summary>
+        public GeneralStatus Status { get; set; } = GeneralStatus.Active;
+    }
+}

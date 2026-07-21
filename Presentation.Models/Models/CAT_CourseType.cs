@@ -11,5 +11,8 @@ namespace Presentation.Models
     [Table("CAT_CourseTypes")]
     public class CAT_CourseType : BaseEntity
     {
+        /// <summary>Danh sách khóa học thuộc hình thức này</summary>
+        [InverseProperty(nameof(Course.CourseType))]
+        public virtual ICollection<Course> Courses { get; set; } = new List<Course>();
     }
 }

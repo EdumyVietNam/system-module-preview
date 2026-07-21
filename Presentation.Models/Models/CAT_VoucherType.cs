@@ -10,5 +10,8 @@ namespace Presentation.Models
     [Table("CAT_VoucherTypes")]
     public class CAT_VoucherType : BaseEntity
     {
+        /// <summary>Danh sách voucher thuộc loại này</summary>
+        [InverseProperty(nameof(Voucher.VoucherType))]
+        public virtual ICollection<Voucher> Vouchers { get; set; } = new List<Voucher>();
     }
 }
