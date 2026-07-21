@@ -58,6 +58,60 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Danh mục thang điểm đánh giá</summary>
         public DbSet<CAT_GradingRule> CAT_GradingRules { get; set; }
 
+        /// <summary>Khóa học</summary>
+        public DbSet<Course> Courses { get; set; }
+
+        /// <summary>Đề thi</summary>
+        public DbSet<Exam> Exams { get; set; }
+
+        /// <summary>Câu hỏi</summary>
+        public DbSet<Question> Questions { get; set; }
+
+        /// <summary>Lựa chọn câu hỏi</summary>
+        public DbSet<QuestionOption> QuestionOptions { get; set; }
+
+        /// <summary>Liên kết đề thi - câu hỏi</summary>
+        public DbSet<ExamQuestion> ExamQuestions { get; set; }
+
+        /// <summary>Lịch sử thi của người dùng</summary>
+        public DbSet<ExamAttempt> ExamAttempts { get; set; }
+
+        /// <summary>Chi tiết câu hỏi trong bài thi</summary>
+        public DbSet<AttemptQuestion> AttemptQuestions { get; set; }
+
+        /// <summary>Đáp án người dùng nhập</summary>
+        public DbSet<AttemptAnswer> AttemptAnswers { get; set; }
+
+        /// <summary>Đăng ký khóa học</summary>
+        public DbSet<Enrollment> Enrollments { get; set; }
+
+        /// <summary>Chương khóa học</summary>
+        public DbSet<CourseSection> CourseSections { get; set; }
+
+        /// <summary>Bài học</summary>
+        public DbSet<Lesson> Lessons { get; set; }
+
+        /// <summary>Video bài học</summary>
+        public DbSet<Video> Videos { get; set; }
+
+        /// <summary>Tài liệu bài học</summary>
+        public DbSet<Resource> Resources { get; set; }
+
+        /// <summary>Bài viết bài học</summary>
+        public DbSet<Article> Articles { get; set; }
+
+        /// <summary>Tài liệu người dùng</summary>
+        public DbSet<UserDocument> UserDocuments { get; set; }
+
+        /// <summary>Yêu cầu trở thành giảng viên</summary>
+        public DbSet<InstructorRequest> InstructorRequests { get; set; }
+
+        /// <summary>Voucher</summary>
+        public DbSet<Voucher> Vouchers { get; set; }
+
+        /// <summary>Voucher người dùng</summary>
+        public DbSet<UserVoucher> UserVouchers { get; set; }
+
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
@@ -226,6 +280,292 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_CAT_GradingRules_ScoreRange",
                     "MinScore <= MaxScore"));
+            });
+
+            // === Course ===
+            builder.Entity<Course>(entity =>
+            {
+                entity.HasIndex(e => e.CourseTypeId);
+                entity.HasIndex(e => e.CreatorId);
+                entity.HasIndex(e => e.TagId);
+                entity.HasIndex(e => e.SubjectCategoryId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.CourseType)
+                    .WithMany(e => e.Courses)
+                    .HasForeignKey(e => e.CourseTypeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Creator)
+                    .WithMany(e => e.CreatedCourses)
+                    .HasForeignKey(e => e.CreatorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Tag)
+                    .WithMany(e => e.Courses)
+                    .HasForeignKey(e => e.TagId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.SubjectCategory)
+                    .WithMany(e => e.Courses)
+                    .HasForeignKey(e => e.SubjectCategoryId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === Exam ===
+            builder.Entity<Exam>(entity =>
+            {
+                entity.HasIndex(e => e.CreatorId);
+                entity.HasIndex(e => e.CourseId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.Creator)
+                    .WithMany(e => e.CreatedExams)
+                    .HasForeignKey(e => e.CreatorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Exams)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === Question ===
+            builder.Entity<Question>(entity =>
+            {
+                entity.HasIndex(e => e.CreatorId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.Creator)
+                    .WithMany(e => e.CreatedQuestions)
+                    .HasForeignKey(e => e.CreatorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === QuestionOption ===
+            builder.Entity<QuestionOption>(entity =>
+            {
+                entity.HasIndex(e => e.QuestionId);
+
+                entity.HasOne(e => e.Question)
+                    .WithMany(e => e.Options)
+                    .HasForeignKey(e => e.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === ExamQuestion ===
+            builder.Entity<ExamQuestion>(entity =>
+            {
+                entity.HasKey(e => new { e.ExamId, e.QuestionId });
+
+                entity.HasIndex(e => e.QuestionId);
+
+                entity.HasOne(e => e.Exam)
+                    .WithMany(e => e.ExamQuestions)
+                    .HasForeignKey(e => e.ExamId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Question)
+                    .WithMany(e => e.ExamQuestions)
+                    .HasForeignKey(e => e.QuestionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === ExamAttempt ===
+            builder.Entity<ExamAttempt>(entity =>
+            {
+                entity.HasIndex(e => e.ExamId);
+                entity.HasIndex(e => e.UserId);
+
+                entity.HasOne(e => e.Exam)
+                    .WithMany(e => e.Attempts)
+                    .HasForeignKey(e => e.ExamId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.ExamAttempts)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === AttemptQuestion ===
+            builder.Entity<AttemptQuestion>(entity =>
+            {
+                entity.HasIndex(e => e.AttemptId);
+                entity.HasIndex(e => e.QuestionId);
+
+                entity.HasOne(e => e.Attempt)
+                    .WithMany(e => e.AttemptQuestions)
+                    .HasForeignKey(e => e.AttemptId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Question)
+                    .WithMany()
+                    .HasForeignKey(e => e.QuestionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === AttemptAnswer ===
+            builder.Entity<AttemptAnswer>(entity =>
+            {
+                entity.HasIndex(e => e.AttemptId);
+                entity.HasIndex(e => e.QuestionId);
+                entity.HasIndex(e => e.SelectedOptionId);
+
+                entity.HasOne(e => e.Attempt)
+                    .WithMany(e => e.AttemptAnswers)
+                    .HasForeignKey(e => e.AttemptId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Question)
+                    .WithMany()
+                    .HasForeignKey(e => e.QuestionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.SelectedOption)
+                    .WithMany()
+                    .HasForeignKey(e => e.SelectedOptionId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === Enrollment ===
+            builder.Entity<Enrollment>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.CourseId });
+
+                entity.HasIndex(e => e.CourseId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.Enrollments)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Enrollments)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === CourseSection ===
+            builder.Entity<CourseSection>(entity =>
+            {
+                entity.HasIndex(e => e.CourseId);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Sections)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Lesson ===
+            builder.Entity<Lesson>(entity =>
+            {
+                entity.HasIndex(e => e.SectionId);
+
+                entity.HasOne(e => e.Section)
+                    .WithMany(e => e.Lessons)
+                    .HasForeignKey(e => e.SectionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Video ===
+            builder.Entity<Video>(entity =>
+            {
+                entity.HasIndex(e => e.LessonId).IsUnique();
+
+                entity.HasOne(e => e.Lesson)
+                    .WithOne()
+                    .HasForeignKey<Video>(e => e.LessonId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Resource ===
+            builder.Entity<Resource>(entity =>
+            {
+                entity.HasIndex(e => e.LessonId).IsUnique();
+                entity.HasIndex(e => e.DocumentTypeId);
+
+                entity.HasOne(e => e.Lesson)
+                    .WithOne()
+                    .HasForeignKey<Resource>(e => e.LessonId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.DocumentType)
+                    .WithMany(e => e.Resources)
+                    .HasForeignKey(e => e.DocumentTypeId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === Article ===
+            builder.Entity<Article>(entity =>
+            {
+                entity.HasIndex(e => e.LessonId).IsUnique();
+
+                entity.HasOne(e => e.Lesson)
+                    .WithOne()
+                    .HasForeignKey<Article>(e => e.LessonId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === UserDocument ===
+            builder.Entity<UserDocument>(entity =>
+            {
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.ApplicationTypeId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.UserDocuments)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.ApplicationType)
+                    .WithMany(e => e.UserDocuments)
+                    .HasForeignKey(e => e.ApplicationTypeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === InstructorRequest ===
+            builder.Entity<InstructorRequest>(entity =>
+            {
+                entity.HasIndex(e => e.UserId);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.InstructorRequests)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Voucher ===
+            builder.Entity<Voucher>(entity =>
+            {
+                entity.HasIndex(e => e.Code).IsUnique();
+                entity.HasIndex(e => e.VoucherTypeId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.VoucherType)
+                    .WithMany(e => e.Vouchers)
+                    .HasForeignKey(e => e.VoucherTypeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === UserVoucher ===
+            builder.Entity<UserVoucher>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.VoucherId });
+
+                entity.HasIndex(e => e.VoucherId);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.UserVouchers)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Voucher)
+                    .WithMany(e => e.UserVouchers)
+                    .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // === UserActionToken ===

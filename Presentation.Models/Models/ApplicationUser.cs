@@ -94,5 +94,37 @@ namespace Presentation.Models
 
         [ForeignKey(nameof(LevelId))]
         public virtual CAT_Level? Level { get; set; }
+
+        /// <summary>Danh sách khóa học do người dùng tạo (vai trò giảng viên/tác giả)</summary>
+        [InverseProperty(nameof(Course.Creator))]
+        public virtual ICollection<Course> CreatedCourses { get; set; } = new List<Course>();
+
+        /// <summary>Danh sách đề thi do người dùng tạo</summary>
+        [InverseProperty(nameof(Exam.Creator))]
+        public virtual ICollection<Exam> CreatedExams { get; set; } = new List<Exam>();
+
+        /// <summary>Danh sách câu hỏi do người dùng tạo</summary>
+        [InverseProperty(nameof(Question.Creator))]
+        public virtual ICollection<Question> CreatedQuestions { get; set; } = new List<Question>();
+
+        /// <summary>Danh sách khóa học người dùng đã đăng ký/ghi danh</summary>
+        [InverseProperty(nameof(Enrollment.User))]
+        public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+
+        /// <summary>Danh sách lịch sử thi của người dùng</summary>
+        [InverseProperty(nameof(ExamAttempt.User))]
+        public virtual ICollection<ExamAttempt> ExamAttempts { get; set; } = new List<ExamAttempt>();
+
+        /// <summary>Danh sách tài liệu người dùng đã upload (CV, bằng cấp, ...)</summary>
+        [InverseProperty(nameof(UserDocument.User))]
+        public virtual ICollection<UserDocument> UserDocuments { get; set; } = new List<UserDocument>();
+
+        /// <summary>Danh sách yêu cầu trở thành giảng viên</summary>
+        [InverseProperty(nameof(InstructorRequest.User))]
+        public virtual ICollection<InstructorRequest> InstructorRequests { get; set; } = new List<InstructorRequest>();
+
+        /// <summary>Danh sách voucher người dùng đã nhận</summary>
+        [InverseProperty(nameof(UserVoucher.User))]
+        public virtual ICollection<UserVoucher> UserVouchers { get; set; } = new List<UserVoucher>();
     }
 }

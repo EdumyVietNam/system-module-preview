@@ -11,5 +11,8 @@ namespace Presentation.Models
     [Table("CAT_DocumentTypes")]
     public class CAT_DocumentType : BaseEntity
     {
+        /// <summary>Danh sách tài nguyên thuộc loại tài liệu này</summary>
+        [InverseProperty(nameof(Resource.DocumentType))]
+        public virtual ICollection<Resource> Resources { get; set; } = new List<Resource>();
     }
 }

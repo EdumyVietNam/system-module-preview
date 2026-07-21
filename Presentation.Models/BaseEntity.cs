@@ -63,7 +63,7 @@ namespace Presentation.Model.Interfaces
         /// Thời gian tạo bản ghi
         /// </summary>
         [Column(TypeName = "datetime(6)")]
-        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Trạng thái bản ghi: Deleted = -1, InActive = 0, Active = 1

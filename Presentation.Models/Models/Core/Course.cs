@@ -1,0 +1,98 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Model.Interfaces;
+
+namespace Presentation.Models
+{
+    /// <summary>
+    /// Khóa học trên hệ thống
+    /// <para>Mỗi khóa học thuộc về một hình thức khóa học (CourseType), một tác giả (User),</para>
+    /// <para>có thể gắn thẻ tag và danh mục môn học</para>
+    /// Courses
+    /// </summary>
+    [Table("Courses")]
+    public class Course : BaseEntity
+    {
+        /// <summary>
+        /// Tiêu đề khóa học
+        /// </summary>
+        [Column(TypeName = "varchar(255)")]
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Giá khóa học (VNĐ)
+        /// </summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Price { get; set; } = 0;
+
+        public decimal? PromotionPrice { get; set; }
+
+        /// <summary>
+        /// URL ảnh thumbnail đại diện khóa học
+        /// </summary>
+        [Column(TypeName = "varchar(500)")]
+        public string? ThumbnailUrl { get; set; }
+
+        /// <summary>
+        /// FK đến danh mục hình thức khóa học (trực tuyến, 1-1, ...)
+        /// </summary>
+        public int CourseTypeId { get; set; }
+
+        /// <summary>
+        /// Hình thức khóa học
+        /// </summary>
+        [ForeignKey(nameof(CourseTypeId))]
+        public virtual CAT_CourseType? CourseType { get; set; }
+
+        /// <summary>
+        /// FK đến người dùng là tác giả khóa học
+        /// </summary>
+        [Column(TypeName = "varchar(36)")]
+        public string CreatorId { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Tác giả khóa học
+        /// </summary>
+        [ForeignKey(nameof(CreatorId))]
+        public virtual ApplicationUser? Creator { get; set; }
+
+        /// <summary>
+        /// FK đến danh mục thẻ tag (có thể null)
+        /// </summary>
+        public int? TagId { get; set; }
+
+        /// <summary>
+        /// Thẻ tag của khóa học
+        /// </summary>
+        [ForeignKey(nameof(TagId))]
+        public virtual CAT_Tag? Tag { get; set; }
+
+        /// <summary>
+        /// FK đến danh mục môn học (có thể null)
+        /// </summary>
+        public int? SubjectCategoryId { get; set; }
+
+        /// <summary>
+        /// Danh mục môn học của khóa học
+        /// </summary>
+        [ForeignKey(nameof(SubjectCategoryId))]
+        public virtual CAT_SubjectCategory? SubjectCategory { get; set; }
+
+        /// <summary>
+        /// Danh sách đề thi thuộc khóa học
+        /// </summary>
+        [InverseProperty(nameof(Exam.Course))]
+        public virtual ICollection<Exam> Exams { get; set; } = new List<Exam>();
+
+        /// <summary>
+        /// Danh sách đăng ký/ghi danh của người dùng vào khóa học
+        /// </summary>
+        [InverseProperty(nameof(Enrollment.Course))]
+        public virtual ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+
+        /// <summary>
+        /// Danh sách chương của khóa học
+        /// </summary>
+        [InverseProperty(nameof(CourseSection.Course))]
+        public virtual ICollection<CourseSection> Sections { get; set; } = new List<CourseSection>();
+    }
+}
