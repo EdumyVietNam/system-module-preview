@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.11.0...v2.0.0) (2026-07-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* define core entities
+
+### Features
+
+* define core entities ([145f505](https://github.com/EdumyVietNam/SystemManagementModule/commit/145f505a6f5d548c86132054a717bd0290009b13))
+
 ## [1.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.10.0...v1.11.0) (2026-07-19)
 
 
