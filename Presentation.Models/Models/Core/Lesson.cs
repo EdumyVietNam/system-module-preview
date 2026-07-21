@@ -1,0 +1,35 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Model.Interfaces;
+
+namespace Presentation.Models
+{
+    /// <summary>
+    /// Bài học trong chương khóa học
+    /// <para>Mỗi chương có thể có nhiều bài học</para>
+    /// Lessons
+    /// </summary>
+    [Table("Lessons")]
+    public class Lesson : BaseEntity
+    {
+        /// <summary>
+        /// FK đến chương chứa bài học
+        /// </summary>
+        public int SectionId { get; set; }
+
+        /// <summary>
+        /// Chương cha
+        /// </summary>
+        [ForeignKey(nameof(SectionId))]
+        public virtual CourseSection? Section { get; set; }
+
+        /// <summary>
+        /// Thứ tự sắp xếp của bài học trong chương (tăng dần)
+        /// </summary>
+        public int Order { get; set; } = 0;
+
+        /// <summary>
+        /// Loại bài học: 0 = Video, 1 = Tài liệu, 2 = Bài viết, 3 = Bài kiểm tra
+        /// </summary>
+        public int Type { get; set; } = 0;
+    }
+}

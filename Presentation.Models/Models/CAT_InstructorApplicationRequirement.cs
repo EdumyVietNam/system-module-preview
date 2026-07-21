@@ -11,5 +11,8 @@ namespace Presentation.Models
     [Table("CAT_InstructorApplicationRequirements")]
     public class CAT_InstructorApplicationRequirement : BaseEntity
     {
+        /// <summary>Danh sách tài liệu người dùng thuộc yêu cầu này</summary>
+        [InverseProperty(nameof(UserDocument.ApplicationType))]
+        public virtual ICollection<UserDocument> UserDocuments { get; set; } = new List<UserDocument>();
     }
 }

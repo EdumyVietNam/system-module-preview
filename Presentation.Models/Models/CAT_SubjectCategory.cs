@@ -27,5 +27,9 @@ namespace Presentation.Models
         [InverseProperty(nameof(Parent))]
         public virtual ICollection<CAT_SubjectCategory> Children { get; set; }
             = new List<CAT_SubjectCategory>();
+
+        /// <summary>Danh sách khóa học thuộc danh mục môn học này</summary>
+        [InverseProperty(nameof(Course.SubjectCategory))]
+        public virtual ICollection<Course> Courses { get; set; } = new List<Course>();
     }
 }

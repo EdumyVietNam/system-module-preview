@@ -27,4 +27,12 @@ namespace Presentation.Common.Constants
         Instructor,
         User
     }
+
+    public enum MediaType
+    {
+        Video = 0, // video
+        Document = 1, // document
+        Article = 2, // ddinhj ddangj markdown
+        Other = 3 //khac
+    }
 }
