@@ -60,6 +60,12 @@ namespace Presentation.Model.Interfaces
         public string? CreatedBy { get; set; } = "";
 
         /// <summary>
+        /// Thời gian tạo bản ghi
+        /// </summary>
+        [Column(TypeName = "datetime(6)")]
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+        /// <summary>
         /// Trạng thái bản ghi: Deleted = -1, InActive = 0, Active = 1
         /// </summary>
         public GeneralStatus Status { get; set; } = GeneralStatus.Active;
