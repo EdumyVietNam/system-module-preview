@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.0.0...v2.1.0) (2026-07-26)
+
+
+### Features
+
+* add repository and service layers for Course, Exam, Voucher entities ([7126ea9](https://github.com/EdumyVietNam/SystemManagementModule/commit/7126ea956af99ca53530c89663624f17973dfaec))
+* **ProfileController:** add restore endpoint and update timestamp in delete endpoint ([9bca0ac](https://github.com/EdumyVietNam/SystemManagementModule/commit/9bca0ac7eba50477dcfbc29a9cd318e19fb7b98a))
+* **system-management:** migrate delete user endpoint and implement cascading disable ([7dccf5f](https://github.com/EdumyVietNam/SystemManagementModule/commit/7dccf5fa28f082667493bf6aa60b7576aaed7e20))
+
 ## [2.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.11.0...v2.0.0) (2026-07-21)
 
 
