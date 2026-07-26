@@ -43,4 +43,7 @@
   <data name="invalid_image_file" xml:space="preserve">
     <value>Invalid image file.</value>
   </data>
+  <data name="error_handling_disable_references" xml:space="preserve">
+    <value>An error occurred while handling disable references.</value>
+  </data>
 </root>

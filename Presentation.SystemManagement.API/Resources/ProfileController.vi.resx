@@ -43,4 +43,7 @@
   <data name="invalid_image_file" xml:space="preserve">
     <value>File ảnh không hợp lệ.</value>
   </data>
+  <data name="error_handling_disable_references" xml:space="preserve">
+    <value>Đã xảy ra lỗi trong quá trình xử lý vô hiệu hóa các tài nguyên liên quan.</value>
+  </data>
 </root>
