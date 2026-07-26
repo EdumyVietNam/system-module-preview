@@ -26,6 +26,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly ISupabaseService _supabaseService;
         private readonly IImageProcessingUtil _imageProcessingUtil;
         private readonly IOptions<SupabaseConfiguration> _supabaseConfig;
+        private readonly IUserService _userService;
 
         public ProfileController(
             ILogger<ProfileController> logger,
@@ -35,7 +36,8 @@ namespace Presentation.SystemManagement.API.Controllers
             IStringLocalizerFactory stringLocalizerFactory,
             ISupabaseService supabaseService,
             IImageProcessingUtil imageProcessingUtil,
-            IOptions<SupabaseConfiguration> supabaseConfig
+            IOptions<SupabaseConfiguration> supabaseConfig,
+            IUserService userService
         )
         {
             _logger = logger;
@@ -45,6 +47,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _supabaseService = supabaseService;
             _imageProcessingUtil = imageProcessingUtil;
             _supabaseConfig = supabaseConfig;
+            _userService = userService;
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
         }
 
@@ -125,6 +128,88 @@ namespace Presentation.SystemManagement.API.Controllers
             catch (Exception e)
             {
                 _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Xóa mềm user và vô hiệu hóa các tài nguyên liên quan
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            try
+            {
+                var user = await _userManager.FindByIdAsync(id);
+                if (user == null)
+                {
+                    return NotFound(_localizer["user_not_found"].Value);
+                }
+
+                var isHandleDisableReferencesSuccess = await _userService.HandleReferences(id);
+                if (!isHandleDisableReferencesSuccess)
+                {
+                    return BadRequest(_localizer["error_handling_disable_references"].Value);
+                }
+
+                user.Status = (GeneralStatus)0;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                var result = await _userManager.UpdateAsync(user);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    return BadRequest(errors);
+                }
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while deleting the user profile.");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Khôi phục (Active) user và vô hiệu hóa các tài nguyên liên quan đã bị hệ thống khóa
+        /// </summary>
+        /// <param name="id">ID của User cần khôi phục</param>
+        /// <returns></returns>
+        [HttpPut("{id}/restore")]
+        public async Task<IActionResult> Restore(string id)
+        {
+            try
+            {
+                var user = await _userManager.FindByIdAsync(id);
+                if (user == null)
+                {
+                    return NotFound(_localizer["user_not_found"].Value);
+                }
+
+                var isHandleRestoreReferencesSuccess = await _userService.RestoreReferences(id);
+                if (!isHandleRestoreReferencesSuccess)
+                {
+                    return BadRequest(_localizer["error_handling_restore_references"].Value);
+                }
+
+                user.Status = (GeneralStatus)1;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                var result = await _userManager.UpdateAsync(user);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    return BadRequest(errors);
+                }
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while restoring the user profile.");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
