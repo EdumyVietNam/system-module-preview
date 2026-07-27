@@ -35,4 +35,27 @@ namespace Presentation.Common.Constants
         Article = 2, // ddinhj ddangj markdown
         Other = 3 //khac
     }
+
+    public enum VideoStatus : byte
+    {
+        /// <summary>
+        /// Chờ xử lý — video vừa upload, chưa vào queue
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Đang encode — FFmpeg đang chạy
+        /// </summary>
+        Processing = 1,
+
+        /// <summary>
+        /// Hoàn thành — đã encode, upload storage, sẵn sàng phát
+        /// </summary>
+        Ready = 2,
+
+        /// <summary>
+        /// Thất bại — có lỗi, xem ErrorMessage để biết chi tiết
+        /// </summary>
+        Failed = 3
+    }
 }
