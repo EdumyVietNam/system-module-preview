@@ -16,6 +16,7 @@ Dự án được xây dựng trên nền tảng **.NET 8**, **ASP.NET Core Web 
 | 4 | [DependencyInjection.md](./DependencyInjection.md) | Service Registration, Autofac Modules, Lifetime, Assembly Scanning, DI Structure |
 | 5 | [Localization.md](./Localization.md) | Đa ngôn ngữ, Resource Files, RequestLocalization, Supported Cultures, IStringLocalizer |
 | 6 | [ControllerAndApiConfiguration.md](./ControllerAndApiConfiguration.md) | Controller Registration, Filters, Routing, Response Convention, Validation |
+| 7 | [JobProcessing.md](./job-processing.md) | Job processing pipeline, IJobHandler&lt;T&gt;, Publisher-Consumer đa luồng, EmailJobHandler |
 
 ## Thứ tự đọc khuyến nghị
 
@@ -27,6 +28,7 @@ Dự án được xây dựng trên nền tảng **.NET 8**, **ASP.NET Core Web 
 4. **AutoMapper.md** — Cách ánh xạ giữa Entity và DTO.
 5. **Swagger.md** — Cấu hình tài liệu API và bảo mật.
 6. **Localization.md** — Cách hỗ trợ đa ngôn ngữ.
+7. **JobProcessing.md** — Cách dùng Job Pipeline xử lý tác vụ bất đồng bộ (email, sync...).
 
 ## Kiến trúc tổng quan
 
