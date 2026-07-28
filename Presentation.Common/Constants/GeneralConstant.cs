@@ -58,4 +58,17 @@ namespace Presentation.Common.Constants
         /// </summary>
         Failed = 3
     }
+
+    public enum JobProgressStatus
+    {
+        Pending,
+        Processing,
+        Completed,
+        Failed
+    }
+
+    public enum JobType
+    {
+        Email
+    }
 }
