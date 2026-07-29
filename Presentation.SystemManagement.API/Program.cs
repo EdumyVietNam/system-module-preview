@@ -135,6 +135,13 @@ builder.Services.AddHttpClient();
 
 #endregion Caching & Context Configuration
 
+#region Job Processing Configuration
+
+builder.Services.AddSingleton<Presentation.Services.Jobs.JobBuffer>();
+builder.Services.AddHostedService<Presentation.Services.Jobs.JobConsumerService>();
+
+#endregion Job Processing Configuration
+
 #region Database & Identity Configuration
 
 var connectionString = builder.Configuration.GetConnectionString("DbConnection");

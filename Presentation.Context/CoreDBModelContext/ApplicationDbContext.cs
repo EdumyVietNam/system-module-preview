@@ -473,6 +473,8 @@ namespace Presentation.Context.CoreDBModelContext
             builder.Entity<Video>(entity =>
             {
                 entity.HasIndex(e => e.LessonId).IsUnique();
+                entity.HasIndex(e => e.VideoStatus);
+                entity.HasIndex(e => e.JobId);
 
                 entity.HasOne(e => e.Lesson)
                     .WithOne()

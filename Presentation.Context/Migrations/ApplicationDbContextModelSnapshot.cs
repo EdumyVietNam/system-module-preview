@@ -1828,7 +1828,19 @@ namespace Presentation.Context.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AudioBitrate")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AudioCodec")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("Bitrate")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Codec")
                         .HasColumnType("varchar(50)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1840,23 +1852,65 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("longtext");
 
+                    b.Property<double?>("Duration")
+                        .HasColumnType("double");
+
+                    b.Property<string>("EncodedFileName")
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<long?>("EncodedFileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EncoderPreset")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<double?>("FPS")
+                        .HasColumnType("double");
+
                     b.Property<bool?>("HasStorage")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("int");
 
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("JobId")
+                        .HasColumnType("varchar(100)");
+
                     b.Property<int>("LessonId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxRetries")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
+
+                    b.Property<string>("OriginalFileName")
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<long?>("OriginalFileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("int");
 
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("StoragePath")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("TempFilePath")
+                        .HasColumnType("varchar(1000)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -1868,13 +1922,23 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Url")
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<byte>("VideoStatus")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("int");
+
                     b.Property<string>("YoutubeEmbed")
                         .HasColumnType("varchar(1000)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("JobId");
+
                     b.HasIndex("LessonId")
                         .IsUnique();
+
+                    b.HasIndex("VideoStatus");
 
                     b.ToTable("Videos");
                 });
