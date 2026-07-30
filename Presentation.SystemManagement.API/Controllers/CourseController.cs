@@ -1,3 +1,4 @@
+using System.Linq;
 using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -59,7 +60,22 @@ namespace Presentation.SystemManagement.API.Controllers
                     .OrderBy(x => x.CreatedAt)
                     .ToList();
 
-                return Ok(_mapper.Map<List<CourseVM>>(items));
+                var courseVms = _mapper.Map<List<CourseVM>>(items);
+
+                var courseIds = items.Select(x => x.Id).ToList();
+                if (courseIds.Any())
+                {
+                    var examCounts = _examService.GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId ?? 0) && e.Status == (GeneralStatus)1)
+                        .GroupBy(e => e.CourseId ?? 0)
+                        .ToDictionary(g => g.Key, g => g.Count());
+
+                    foreach (var vm in courseVms)
+                    {
+                        vm.TotalExams = examCounts.TryGetValue(vm.Id, out var count) ? count : 0;
+                    }
+                }
+
+                return Ok(courseVms);
             }
             catch (Exception e)
             {
@@ -93,13 +109,29 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var items = record
-                    .Skip((request.PageNumber - 1) * request.PageSize)
-                    .Take(request.PageSize)
-                    .ToList();
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToList();
+
+                var courseVms = _mapper.Map<List<CourseVM>>(items);
+
+                // Lấy tổng Exam cho dữ liệu phân trang
+                var courseIds = items.Select(x => x.Id).ToList();
+                if (courseIds.Any())
+                {
+                    var examCounts = _examService.GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId ?? 0) && e.Status == (GeneralStatus)1)
+                        .GroupBy(e => e.CourseId ?? 0)
+                        .ToDictionary(g => g.Key, g => g.Count());
+
+                    foreach (var vm in courseVms)
+                    {
+                        vm.TotalExams = examCounts.TryGetValue(vm.Id, out var count) ? count : 0;
+                    }
+                }
 
                 var res = new PagingResponse<CourseVM>()
                 {
-                    Records = _mapper.Map<List<CourseVM>>(items),
+                    Records = courseVms, // Dùng biến đã được gán TotalExams
                     TotalRecords = record.Count(),
                     PageNumber = request.PageNumber
                 };
@@ -150,15 +182,22 @@ namespace Presentation.SystemManagement.API.Controllers
                         .Where(r => lessonIds.Contains(r.LessonId) && r.Status == activeStatus)
                         .ToList();
 
+                    var resourceDictionary = activeResources
+                        .GroupBy(r => r.LessonId)
+                        .ToDictionary(g => g.Key, g => g.ToList());
+
                     foreach (var sectionVm in courseVm.Sections)
                     {
                         foreach (var lessonVm in sectionVm.Lessons)
                         {
-                            var resourcesForLesson = activeResources
-                                .Where(r => r.LessonId == lessonVm.Id)
-                                .ToList();
-
-                            lessonVm.Resources = _mapper.Map<List<ResourceVM>>(resourcesForLesson);
+                            if (resourceDictionary.TryGetValue(lessonVm.Id, out var resourcesForLesson))
+                            {
+                                lessonVm.Resources = _mapper.Map<List<ResourceVM>>(resourcesForLesson);
+                            }
+                            else
+                            {
+                                lessonVm.Resources = new List<ResourceVM>();
+                            }
                         }
                     }
                 }
@@ -168,59 +207,6 @@ namespace Presentation.SystemManagement.API.Controllers
             catch (Exception e)
             {
                 _logger.LogError(e, "Error occurred while fetching CourseId: {CourseId}", id);
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Tạo mới một khóa học
-        /// </summary>
-        [HttpPost]
-        public IActionResult Create([FromBody] CourseVM request)
-        {
-            try
-            {
-                var entity = _mapper.Map<Course>(request);
-                _courseService.Add(entity);
-                _courseService.SaveChanges();
-
-                return Ok(_mapper.Map<CourseVM>(entity));
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e.Message);
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Cập nhật thông tin một khóa học
-        /// </summary>
-        [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] CourseVM request)
-        {
-            try
-            {
-                if (request == null)
-                {
-                    return BadRequest(_localizer["invalid_request"].Value);
-                }
-
-                var entity = _courseService.GetById(id);
-                if (entity == null)
-                {
-                    return NotFound(_localizer["course_not_found"].Value);
-                }
-
-                _mapper.Map(request, entity);
-                _courseService.Update(entity);
-                _courseService.SaveChanges();
-
-                return Ok(_mapper.Map<CourseVM>(entity));
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e.Message);
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
