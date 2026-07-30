@@ -109,13 +109,12 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var items = record
-            .Skip((request.PageNumber - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .ToList();
+                    .Skip((request.PageNumber - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToList();
 
                 var courseVms = _mapper.Map<List<CourseVM>>(items);
 
-                // Lấy tổng Exam cho dữ liệu phân trang
                 var courseIds = items.Select(x => x.Id).ToList();
                 if (courseIds.Any())
                 {
@@ -131,7 +130,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 var res = new PagingResponse<CourseVM>()
                 {
-                    Records = courseVms, // Dùng biến đã được gán TotalExams
+                    Records = courseVms,
                     TotalRecords = record.Count(),
                     PageNumber = request.PageNumber
                 };
