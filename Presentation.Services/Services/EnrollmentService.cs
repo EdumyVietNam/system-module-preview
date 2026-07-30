@@ -1,24 +1,21 @@
-using Microsoft.EntityFrameworkCore;
 using Presentation.Common.Constants;
-using Presentation.Context.CoreDBModelContext;
 using Presentation.Models;
+using Presentation.Repository;
 using Presentation.Services.Interfaces;
 
-namespace Presentation.Services.Implements
+namespace Presentation.Services.Services
 {
-    public class EnrollmentService : IEnrollmentService
+    public class EnrollmentService : EntityServices<Enrollment>, IEnrollmentService
     {
-        private readonly ApplicationDbContext _context;
-
-        public EnrollmentService(ApplicationDbContext context)
+        public EnrollmentService(IRepository<Enrollment> repository) : base(repository)
         {
-            _context = context;
         }
 
         public async Task<bool> HasActiveStudentsAsync(int courseId)
         {
-            return await _context.Set<Enrollment>()
-                .AnyAsync(e => e.CourseId == courseId && e.Status == GeneralStatus.Active);
+            var hasStudents = GetMany(e => e.CourseId == courseId && e.Status == GeneralStatus.Active).Any();
+
+            return await Task.FromResult(hasStudents);
         }
     }
 }
