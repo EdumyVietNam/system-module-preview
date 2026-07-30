@@ -23,6 +23,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IExamService _examService;
         private readonly IReferenceChecker _referenceChecker;
         private readonly ApplicationDbContext _context;
+        private readonly IEnrollmentService _enrollmentService;
 
         public CourseController(
             ILogger<CourseController> logger,
@@ -31,7 +32,8 @@ namespace Presentation.SystemManagement.API.Controllers
             ICourseService courseService,
             IExamService examService,
             IReferenceChecker referenceChecker,
-            ApplicationDbContext context
+            ApplicationDbContext context,
+            IEnrollmentService enrollmentService
         )
         {
             _logger = logger;
@@ -40,6 +42,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _examService = examService;
             _referenceChecker = referenceChecker;
             _context = context;
+            _enrollmentService = enrollmentService;
             _localizer = stringLocalizerFactory.Create("CourseController", "Presentation.SystemManagement.API");
         }
 
@@ -237,8 +240,8 @@ namespace Presentation.SystemManagement.API.Controllers
                     return NotFound(_localizer["course_not_found"].Value);
                 }
 
-                var isUsed = await _referenceChecker.IsReferencedAsync<Course>(id);
-                if (isUsed)
+                var hasActiveStudents = await _enrollmentService.HasActiveStudentsAsync(id);
+                if (hasActiveStudents)
                 {
                     return BadRequest(_localizer["course_is_inuse"].Value);
                 }
