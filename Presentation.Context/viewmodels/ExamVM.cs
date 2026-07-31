@@ -1,4 +1,5 @@
 using Presentation.Common.Constants;
+using Presentation.Context.ViewModels;
 
 namespace Presentation.Context.ViewModels
 {
@@ -24,6 +25,6 @@ namespace Presentation.Context.ViewModels
         public int? CourseId { get; set; }
         public string? CourseName { get; set; }
         
-        public object? Course { get; set; }
+        public CourseVM? Course { get; set; }
     }
 }
