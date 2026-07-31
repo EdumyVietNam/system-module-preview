@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.1.0...v2.2.0) (2026-07-31)
+
+
+### Features
+
+* **CourseManagement:** implement Course API and ViewModels ([0625724](https://github.com/EdumyVietNam/SystemManagementModule/commit/06257240cebeb9acde9e00a31fcb8a5789784ae2))
+* **system:** apply background job processing for avatar upload ([fc0344f](https://github.com/EdumyVietNam/SystemManagementModule/commit/fc0344ff27931536ea0be1a6fdfe2cd1e34c7b11))
+
 ## [2.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.0.0...v2.1.0) (2026-07-26)
 
 
