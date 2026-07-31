@@ -5,12 +5,16 @@
 - [Giới thiệu](#gi%E1%BB%9Bi-thi%E1%BB%87u)
     - [Vấn đề](#v%E1%BA%A5n-%C4%91%E1%BB%81)
     - [Giải pháp](#gi%E1%BA%A3i-ph%C3%A1p)
+    - [Trạng thái triển khai hiện tại](#tr%E1%BA%A1ng-th%C3%A1i-tri%E1%BB%83n-khai-hi%E1%BB%87n-t%E1%BA%A1i)
 - [Kiến trúc](#ki%E1%BA%BFn-tr%C3%BAc)
+    - [Tổng quan kiến trúc](#t%E1%BB%95ng-quan-ki%E1%BA%BFn-tr%C3%BAc)
     - [Sơ đồ lớp](#s%C6%A1-%C4%91%E1%BB%93-l%E1%BB%9Bp)
     - [Sơ đồ phụ thuộc](#s%C6%A1-%C4%91%E1%BB%93-ph%E1%BB%A5-thu%E1%BB%99c-dependency)
 - [Luồng xử lý](#lu%E1%BB%93ng-x%E1%BB%AD-l%C3%BD)
     - [Xử lý trực tiếp](#1-x%E1%BB%AD-l%C3%BD-tr%E1%BB%B1c-ti%E1%BA%BFp-direct-handle)
-    - [Publisher-Consumer](#2-publisher-consumer-fire--forget)
+    - [Luồng Publisher](#2-lu%E1%BB%93ng-publisher-fire--forget)
+    - [Luồng Consumer](#3-lu%E1%BB%93ng-consumer)
+    - [Cách consumer xác định handler](#4-c%C3%A1ch-consumer-x%C3%A1c-%C4%91%E1%BB%8Bnh-handler-v%C3%A0-d%E1%BB%AF-li%E1%BB%87u-truy%E1%BB%81n-v%C3%A0o)
 - [Các thành phần](#c%C3%A1c-th%C3%A0nh-ph%E1%BA%A7n)
 - [Code chi tiết](#code-chi-ti%E1%BA%BFt)
     - [JobBase](#jobbases)
@@ -21,8 +25,8 @@
     - [IJobPublisher](#ijobpublisher)
     - [JobPublisher](#jobpublisher)
     - [JobConsumerService](#jobconsumerservice)
-    - [EmailJobHandler](#emailjobhandler)
-    - [VideoProcessingJobHandler](#videoprocessingjobhandler)
+    - [AvatarUploadJob](#avataruploadjob)
+    - [AvatarUploadJobHandler](#avataruploadjobhandler)
     - [IJobProgressTracker và JobProgressTracker](#ijobprogresstracker-v%C3%A0-jobprogresstracker)
 - [Cách dùng](#c%C3%A1ch-d%C3%B9ng)
     - [Direct Handle](#inject-v%C3%A0-x%E1%BB%AD-l%C3%BD-tr%E1%BB%B1c-ti%E1%BA%BFp)
@@ -47,6 +51,7 @@ Job Processing System là một **generic job pipeline** cho phép định nghĩ
 
 Trong hệ thống thực tế, có nhiều tác vụ cần xử lý bất đồng bộ:
 
+- Upload avatar (encode WebP + upload Supabase + cập nhật DB)
 - Gửi email (SMTP)
 - Xử lý video (encode, upload)
 - Đồng bộ dữ liệu
@@ -68,32 +73,48 @@ Nếu mỗi loại tác vụ có interface riêng, code sẽ phình to và khó 
 | Crash isolation       | Mỗi consumer có try-catch riêng                                       |
 | **Progress tracking** | **`JobProgressTracker` — ConcurrentDictionary + auto-cleanup 2 phút** |
 
+### Trạng thái triển khai hiện tại
+
+> **Ghi chú quan trọng:** tài liệu mô tả đúng **code hiện tại**. Một số loại job được nhắc đến trong thiết kế gốc (`EmailJob`, `VideoProcessingJob`) **chưa được triển khai**. Loại job duy nhất đang chạy thực tế là `AvatarUploadJob` / `AvatarUploadJobHandler` (upload avatar ngầm). Enum `JobType` hiện có 2 giá trị: `Email` (dự kiến, chưa có code) và `AvatarUpload` (đã triển khai).
+
 ---
 
 ## Kiến trúc
+
+### Tổng quan kiến trúc
+
+Hệ thống **không dùng framework ngoài** (không Hangfire/RabbitMQ/MassTransit/Kafka — đã verify toàn bộ 8 `.csproj`). Đây là job pipeline tự build, chạy in-process dựa trên:
+
+| Thành phần | Cơ chế                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Queue      | `System.Threading.Channels.Channel<JobItem>` — bounded 1000, `FullMode.Wait` (`JobBuffer.cs:12-19`) |
+| Consumer   | `JobConsumerService : BackgroundService` — 4 vòng lặp song song (`JobConsumerService.cs:11`)        |
+| Handler    | `IJobHandler<TJob>` generic + resolution bằng reflection                                            |
+| Progress   | `ConcurrentDictionary` trong memory, auto-cleanup 2 phút (`JobProgressTracker.cs:10-11`)            |
+
+Toàn bộ nằm gọn trong `Presentation.Common/Jobs` (contracts) + `Presentation.Services/Jobs` (impl) + wiring ở `Program.cs:138-143` và `ServicesModule.cs`.
 
 ### Sơ đồ lớp
 
 ```
 Presentation.Common.Constants
 │
-├── JobType (enum)         ← Email
+├── JobType (enum)         ← Email (dự kiến), AvatarUpload (đã triển khai)
 ├── JobProgressStatus (enum) ← Pending, Processing, Completed, Failed
 │
 Presentation.Common.Jobs
 │
 ├── JobBase (abstract record)  ← Id, CreatedAt, CorrelationId, Priority, Metadata
 ├── JobResult (record)         ← Success, ErrorMessage, JobId + Ok() / Fail()
-├── JobItem (class)            ← Job, RetryCount, MaxRetries
+├── JobItem (class)            ← Job, JobId, CreatedAt, RetryCount, MaxRetries
 │
-├── IJobHandler<TJob>          ← HandleAsync(TJob) → JobResult
-├── IJobPublisher              ← PublishAsync(JobBase) → JobId
+├── IJobHandler<TJob>          ← JobType + HandleAsync(TJob, ct) → Task<JobResult>
+├── IJobPublisher              ← PublishAsync(JobBase, ct) → Task<string>
 ├── IJobProgressTracker        ← Track / MarkProcessing / MarkCompleted / MarkFailed / GetProgress
 │
 ├── JobProgressInfo (class)    ← JobId, JobType, Status, CreatedAt, CompletedAt, ErrorMessage
 │
-├── Job/EmailJob (record)     ← To, Subject, Body, ...
-└── Video/VideoProcessingJob (record) ← VideoId, TempFilePath, OriginalFileName, ...
+└── Job/AvatarUploadJob (record) ← UserId, FileBytes, ContentType, Extension, OldAvatarUrl
 
 Presentation.Services.Jobs
 │
@@ -102,14 +123,13 @@ Presentation.Services.Jobs
 ├── JobConsumerService (BackgroundService) ← 4 consumers, resolve handler via reflection
 ├── JobProgressTracker (sealed, singleton) ← ConcurrentDictionary + Timer cleanup 2 phút
 │
-├── Handlers/EmailJobHandler        ← IJobHandler<EmailJob>
-└── Handlers/VideoProcessingJobHandler ← IJobHandler<VideoProcessingJob>
+└── Handlers/AvatarUploadJobHandler  ← IJobHandler<AvatarUploadJob>
 ```
 
 ### Sơ đồ phụ thuộc
 
 ```
-Presentation.CourseManagement.API
+Presentation.SystemManagement.API
         │
         ▼
 Presentation.Extensions  ←─── Autofac Modules (ServicesModule)
@@ -124,7 +144,7 @@ Presentation.Repository
 Presentation.Context
         │
         ▼
-Presentation.Models     ←─── SmtpConfiguration, VideoProcessingConfiguration
+Presentation.Models     ←─── ApplicationUser, SupabaseConfiguration
         │
         ▼
 Presentation.Common     ←─── IJobHandler<T>, JobBase, JobResult, JobItem, IJobPublisher,
@@ -140,55 +160,114 @@ Presentation.Common     ←─── IJobHandler<T>, JobBase, JobResult, JobItem
 Service inject `IJobHandler<TJob>` và gọi `HandleAsync()` đồng bộ:
 
 ```
-┌──────────┐    HandleAsync()    ┌──────────────────┐
-│ Service  │ ──────────────────→ │ EmailJobHandler  │
-│ (bất kỳ) │                     │                  │
-│          │ ←────────────────── │                  │
-└──────────┘   Trả về JobResult  └──────────────────┘
+┌──────────┐    HandleAsync()    ┌──────────────────────────┐
+│ Service  │ ──────────────────→ │ AvatarUploadJobHandler   │
+│ (bất kỳ) │                     │                          │
+│          │ ←────────────────── │                          │
+└──────────┘   Trả về JobResult  └──────────────────────────┘
 ```
 
-Dùng khi cần kết quả ngay (OTP, xác nhận).
+Dùng khi cần kết quả ngay (OTP, xác nhận). **Lưu ý:** hiện tại hệ thống dùng đường này ít, luồng chính là Publisher-Consumer bên dưới.
 
-### 2. Publisher-Consumer (Fire & Forget)
+### 2. Luồng Publisher (Fire & Forget)
 
-Service gọi `IJobPublisher.PublishAsync()` — job vào queue, consumer đa luồng xử lý sau:
+Khi client gọi API upload avatar, controller **không xử lý ảnh đồng bộ** mà gói dữ liệu vào `AvatarUploadJob` rồi đẩy vào queue, trả về `JobId` ngay lập tức.
 
 ```
-                            ┌─────────────────────────────────────────┐
-  Service                   │         JobConsumerService               │
- (HTTP Request)             │          (BackgroundService)             │
-      │                     │           ┌ ─ ─ ─ ─ ─ ─ ┐               │
-      │  PublishAsync()     │           │ Consumer 1   │               │
-      ├──→ JobPublisher     │           └ ─ ─ ─ ─ ─ ─ ┘               │
-      │    └──→ Track()     │   ┌──────────────────┐  ┌ ─ ─ ─ ─ ─ ─ ┐ │
-      │         (Pending)   │   │   JobBuffer       │  │ Consumer 2   │ │
-      │                     │   │ (Singleton Queue) │  └ ─ ─ ─ ─ ─ ─ ┘ │
-      │                     │   │                   │  ┌ ─ ─ ─ ─ ─ ─ ┐ │
-      │                     │   │  ┌─── Job ───┐    │  │ Consumer 3   │ │
-      │                     │   │  │ EmailJob  │    │  └ ─ ─ ─ ─ ─ ─ ┘ │
-      │                     │   │  └───────────┘    │  ┌ ─ ─ ─ ─ ─ ─ ┐ │
-      │                     │   │  ┌─── Job ───┐    │  │ Consumer 4   │ │
-      │                     │   │  │ VideoJob  │    │  └ ─ ─ ─ ─ ─ ─ ┘ │
-      │                     │   │  └───────────┘    │       │
-      │                     │   └──────────────────┘       │
-      │                     │       │ MarkProcessing()      ▼
-      │                     │       ├───────────────── IJobHandler<T>.HandleAsync()
-      │                     │       │                      │
-      │                     │       │               ┌──────┴──────┐
-      │                     │       │               │  Success?   │
-      │                     │       │               └──────┬──────┘
-      └─ JobId ─────────────┘       │              Yes     │      No
-                                     │              │              │
-                                     │     MarkCompleted()   RetryCount < MaxRetries?
-                                     │              │         Yes│         │No
-                                     │              │     re-enqueue   MarkFailed()
-                                     │              │      (Pending)    (Failed)
-                                     ▼              ▼         ▼           ▼
-                                ┌──────────────────────────────────────────┐
-                                │     JobProgressTracker (RAM)              │
-                                │  auto-cleanup Completed/Failed sau 2 phút │
-                                └──────────────────────────────────────────┘
+ProfileController.Avatar() [ProfileController.cs:96-136]
+   │  userId, IFormFile
+   │  _imageProcessingUtil.ProcessToWebPAsync() → (fileBytes, contentType, extension)
+   │
+   ▼
+new AvatarUploadJob { UserId, FileBytes, ContentType, Extension, OldAvatarUrl, CorrelationId }
+   │
+   ▼
+IJobPublisher.PublishAsync(job)  →  JobPublisher [JobPublisher.cs:22-42]
+   │  1. Bọc job trong JobItem (JobId mới, RetryCount=0, MaxRetries=3)
+   │  2. _buffer.Writer.WriteAsync(item)   ← ghi vào Channel (block nếu đầy — back-pressure)
+   │  3. _progressTracker.Track(item.JobId, job.GetType().Name)  → status Pending
+   │
+   ▼
+return jobId  → API trả ngay { JobId, Message } (fire-and-forget)
 ```
+
+**Điểm mấu chốt:** Job gửi lên là **object thật** (không serialize) — `FileBytes` là `byte[]` WebP đang nằm nguyên trong RAM. Điều này tiện cho xử lý nhưng cũng là rủi ro bộ nhớ khi queue đầy (1000 job × ảnh lớn) và khi app restart (mất toàn bộ job chưa xử lý).
+
+### 3. Luồng Consumer
+
+`JobConsumerService` chạy nền suốt vòng đời app, đọc job từ queue và xử lý bằng 4 consumer song song.
+
+```
+JobConsumerService.ExecuteAsync [JobConsumerService.cs:30-42]
+   │  khởi động 4 task ConsumeLoopAsync (DegreeOfParallelism = 4)
+   ▼
+ConsumeLoopAsync(consumerId, ct) [JobConsumerService.cs:44-62]
+   │  await foreach (item in _buffer.Reader.ReadAllAsync(ct))
+   │     using var scope = _scopeFactory.CreateScope();   ← 1 scope DI / 1 job
+   │     ProcessJobAsync(consumerId, item, scope.ServiceProvider, ct)
+   ▼
+ProcessJobAsync [JobConsumerService.cs:64-127]
+   │  1. _progressTracker.MarkProcessing(item.JobId)
+   │  2. Xác định handler  (xem phần dưới)
+   │  3. handler.HandleAsync(item.Job, ct)
+   │
+   ├─ result.Success == true      → MarkCompleted
+   ├─ result.Success == false:
+   │     RetryCount < MaxRetries  → item.RetryCount++; viết LẠI vào buffer (không delay)
+   │     ngược lại                → MarkFailed("Exhausted retries")
+   └─ exception                   → MarkFailed(inner catch)
+```
+
+**Đặc điểm đa luồng:**
+
+| Yếu tố            | Giá trị                                           |
+| ----------------- | ------------------------------------------------- |
+| Số consumer       | 4 (`DegreeOfParallelism`)                         |
+| Queue type        | Bounded (1000), `SingleReader = false`            |
+| Back-pressure     | `FullMode = Wait` — publisher block nếu queue đầy |
+| Retry             | Tối đa 3 lần, re-enqueue nếu thất bại             |
+| Graceful shutdown | `OperationCanceledException` được bắt             |
+| Crash isolation   | Mỗi consumer có try-catch riêng                   |
+| DI scope          | Mới tạo cho từng job — không leak scope           |
+
+### 4. Cách consumer xác định handler và dữ liệu truyền vào
+
+Đây là phần trả lời câu hỏi: **consumer làm sao biết job thuộc handler nào và truyền dữ liệu gì vào handler?**
+
+Trích trực tiếp từ `JobConsumerService.ProcessJobAsync` — `JobConsumerService.cs:70-91`:
+
+```csharp
+// (1) Lấy CLR type của job — ví dụ AvatarUploadJob
+var jobType = item.Job.GetType();
+
+// (2) Ghép generic: IJobHandler<AvatarUploadJob>
+var handlerType = typeof(IJobHandler<>).MakeGenericType(jobType);
+
+// (3) Resolve từ DI (scope mới mỗi job) — Autofac đã scan đăng ký tự động
+var handler = provider.GetRequiredService(handlerType);
+
+// (4) Reflection gọi HandleAsync(job, ct)
+var handleAsync = handlerType.GetMethod(
+    nameof(IJobHandler<JobBase>.HandleAsync),
+    new[] { jobType, typeof(CancellationToken) });
+
+var task = (Task<JobResult>)handleAsync.Invoke(handler, [item.Job, ct]);
+var result = await task;
+```
+
+**Cơ chế hoạt động — 4 bước:**
+
+1. **Lấy CLR type thật của job** bằng `item.Job.GetType()`. Consumer không cần biết trước có bao nhiêu loại job — cứ nhận object là tự phát hiện.
+2. **Ghép interface generic** `IJobHandler<>` với type đó để có đúng hợp đồng, ví dụ `IJobHandler<AvatarUploadJob>`.
+3. **Resolve handler từ DI**: mỗi job dùng một scope mới (`_scopeFactory.CreateScope()`), Autofac đã tự đăng ký sẵn handler thông qua assembly scan nên `GetRequiredService` luôn tìm được handler tương ứng.
+4. **Reflection gọi `HandleAsync`** với 2 tham số: **chính object job** (`item.Job`) và `CancellationToken`.
+
+**Các điểm quan trọng:**
+
+- **Dispatch theo CLR type**, chứ **không** theo enum `JobType`. Property `IJobHandler.JobType` (vd `AvatarUploadJobHandler.cs:20`) chỉ mang tính **thông tin/định danh**, không được dùng để routing.
+- **Dữ liệu truyền vào handler chính là chính object job** (`item.Job` cast về `TJob`). Ví dụ handler `AvatarUploadJobHandler.HandleAsync(AvatarUploadJob job, ...)` nhận thẳng `job.UserId`, `job.FileBytes`, `job.ContentType`, `job.Extension`, `job.OldAvatarUrl` (`AvatarUploadJobHandler.cs:34-59`) — không cần map thủ công.
+- **Đăng ký handler không cần code tay**: `ServicesModule.cs` scan toàn bộ `Presentation.Services` với `.AsImplementedInterfaces()` → `AvatarUploadJobHandler` tự đăng ký thành `IJobHandler<AvatarUploadJob>`.
+- **Muốn thêm job mới**: chỉ cần tạo `record XxxJob : JobBase` + class `XxxJobHandler : IJobHandler<XxxJob>` — consumer tự nhặt được, **không cần sửa consumer**.
 
 ---
 
@@ -196,35 +275,33 @@ Service gọi `IJobPublisher.PublishAsync()` — job vào queue, consumer đa lu
 
 ### Presentation.Common.Constants
 
-| File                 | Kiểu           | Vai trò                                                                         |
-| -------------------- | -------------- | ------------------------------------------------------------------------------- |
-| `GeneralConstant.cs` | `enum`         | `JobType` (Email), `JobProgressStatus` (Pending, Processing, Completed, Failed) |
-| `EnumExtension.cs`   | `static class` | `JobTypeExtensions.ToJobTypeName()`                                             |
+| File                 | Kiểu           | Vai trò                                                                                       |
+| -------------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| `GeneralConstant.cs` | `enum`         | `JobType` (Email, AvatarUpload), `JobProgressStatus` (Pending, Processing, Completed, Failed) |
+| `EnumExtension.cs`   | `static class` | `JobTypeExtensions.ToJobTypeName()`                                                           |
 
 ### Presentation.Common.Jobs
 
-| File                          | Kiểu              | Vai trò                                                                     |
-| ----------------------------- | ----------------- | --------------------------------------------------------------------------- |
-| `JobBase.cs`                  | `abstract record` | Base cho tất cả job models                                                  |
-| `JobResult.cs`                | `record`          | Kết quả xử lý — `Ok()` / `Fail()`                                           |
-| `JobItem.cs`                  | `class`           | Payload trong queue: job + retry metadata                                   |
-| `IJobHandler.cs`              | `interface`       | Generic contract — `HandleAsync(TJob)` → `JobResult`                        |
-| `IJobPublisher.cs`            | `interface`       | Enqueue job vào pipeline — trả về `JobId`                                   |
-| `IJobProgressTracker.cs`      | `interface`       | Track tiến độ job trong RAM                                                 |
-| `JobProgressInfo.cs`          | `class`           | Thông tin job: JobId, JobType, Status, CreatedAt, CompletedAt, ErrorMessage |
-| `Job/EmailJob.cs`             | `record`          | Job model cho gửi email                                                     |
-| `Video/VideoProcessingJob.cs` | `record`          | Job model cho xử lý video                                                   |
+| File                     | Kiểu              | Vai trò                                                                     |
+| ------------------------ | ----------------- | --------------------------------------------------------------------------- |
+| `JobBase.cs`             | `abstract record` | Base cho tất cả job models                                                  |
+| `JobResult.cs`           | `record`          | Kết quả xử lý — `Ok()` / `Fail()`                                           |
+| `JobItem.cs`             | `class`           | Payload trong queue: job + retry metadata                                   |
+| `IJobHandler.cs`         | `interface`       | Generic contract — `JobType` + `HandleAsync(TJob)` → `Task<JobResult>`      |
+| `IJobPublisher.cs`       | `interface`       | Enqueue job vào pipeline — trả về `JobId`                                   |
+| `IJobProgressTracker.cs` | `interface`       | Track tiến độ job trong RAM                                                 |
+| `JobProgressInfo.cs`     | `class`           | Thông tin job: JobId, JobType, Status, CreatedAt, CompletedAt, ErrorMessage |
+| `Job/AvatarUploadJob.cs` | `record`          | Job model cho upload avatar ngầm                                            |
 
 ### Presentation.Services.Jobs
 
-| File                                    | Kiểu                       | Vai trò                                                                               |
-| --------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
-| `JobBuffer.cs`                          | `sealed class` (singleton) | Queue in-memory (`Channel<JobItem>`, bounded 1000)                                    |
-| `JobPublisher.cs`                       | `class`                    | Implementation — ghi `JobItem` vào `JobBuffer` + Track tiến độ                        |
-| `JobConsumerService.cs`                 | `BackgroundService`        | Đa luồng (4 consumer) — đọc queue → resolve handler → xử lý → retry + Track lifecycle |
-| `JobProgressTracker.cs`                 | `sealed class` (singleton) | `ConcurrentDictionary` + Timer cleanup 30s, xoá Completed/Failed sau 2 phút           |
-| `Handlers/EmailJobHandler.cs`           | `class`                    | Handler gửi email — `IJobHandler<EmailJob>`                                           |
-| `Handlers/VideoProcessingJobHandler.cs` | `class`                    | Handler xử lý video — `IJobHandler<VideoProcessingJob>`                               |
+| File                                 | Kiểu                       | Vai trò                                                                               |
+| ------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------- |
+| `JobBuffer.cs`                       | `sealed class` (singleton) | Queue in-memory (`Channel<JobItem>`, bounded 1000)                                    |
+| `JobPublisher.cs`                    | `class`                    | Implementation — ghi `JobItem` vào `JobBuffer` + Track tiến độ                        |
+| `JobConsumerService.cs`              | `BackgroundService`        | Đa luồng (4 consumer) — đọc queue → resolve handler → xử lý → retry + Track lifecycle |
+| `JobProgressTracker.cs`              | `sealed class` (singleton) | `ConcurrentDictionary` + Timer cleanup 30s, xoá Completed/Failed sau 2 phút           |
+| `Handlers/AvatarUploadJobHandler.cs` | `class`                    | Handler upload avatar — `IJobHandler<AvatarUploadJob>`                                |
 
 ---
 
@@ -437,7 +514,7 @@ public sealed class JobConsumerService : BackgroundService
 
         try
         {
-            // 2. Resolve handler via reflection
+            // 2. Resolve handler via reflection (xem mục "Cách consumer xác định handler")
             var jobType = item.Job.GetType();
             var handlerType = typeof(IJobHandler<>).MakeGenericType(jobType);
             var handler = provider.GetRequiredService(handlerType);
@@ -483,69 +560,93 @@ public sealed class JobConsumerService : BackgroundService
 }
 ```
 
-**Đặc điểm đa luồng:**
-
-| Yếu tố            | Giá trị                                           |
-| ----------------- | ------------------------------------------------- |
-| Số consumer       | 4 (`DegreeOfParallelism`)                         |
-| Queue type        | Bounded (1000), `SingleReader = false`            |
-| Back-pressure     | `FullMode = Wait` — publisher block nếu queue đầy |
-| Retry             | Tối đa 3 lần, re-enqueue nếu thất bại             |
-| Graceful shutdown | `OperationCanceledException` được bắt             |
-| Crash isolation   | Mỗi consumer có try-catch riêng                   |
-
-### EmailJobHandler
+### AvatarUploadJob
 
 ```csharp
-// Presentation.Services/Jobs/Handlers/EmailJobHandler.cs
-namespace Presentation.Services.Jobs;
+// Presentation.Common/Jobs/Job/AvatarUploadJob.cs
+namespace Presentation.Common.Jobs.Job;
 
-public class EmailJobHandler : IJobHandler<EmailJob>
+public record AvatarUploadJob : JobBase
 {
-    private readonly SmtpConfiguration _options;
-    private readonly ILogger<EmailJobHandler> _logger;
-
-    public JobType JobType => JobType.Email;
-
-    public async Task<JobResult> HandleAsync(
-        EmailJob job,
-        CancellationToken cancellationToken = default)
-    {
-        if (!_options.EnableEmail || string.IsNullOrWhiteSpace(_options.Host))
-            return JobResult.Ok(job.Id);
-
-        using var client = new SmtpClient(_options.Host, _options.Port)
-        {
-            Credentials = new NetworkCredential(
-                _options.Username, _options.Password),
-            EnableSsl = _options.UseSsl
-        };
-
-        await client.SendMailAsync(mailMessage, cancellationToken);
-        return JobResult.Ok(job.Id);
-    }
+    public required string UserId { get; init; }
+    public required byte[] FileBytes { get; init; }
+    public required string ContentType { get; init; }
+    public required string Extension { get; init; }
+    public string? OldAvatarUrl { get; init; }
 }
 ```
 
-### VideoProcessingJobHandler
+> **Lưu ý về bộ nhớ:** `FileBytes` là `byte[]` giữ nguyên trong RAM suốt vòng đời job (từ publish, chờ queue, xử lý đến retry). Với queue bounded 1000, cần cân nhắc đổi sang mang `FilePath`/`Url` thay vì nội dung file khi tải cao.
+
+### AvatarUploadJobHandler
 
 ```csharp
-// Presentation.Services/Jobs/Handlers/VideoProcessingJobHandler.cs
+// Presentation.Services/Jobs/Handlers/AvatarUploadJobHandler.cs
 namespace Presentation.Services.Jobs.Handlers;
 
-public class VideoProcessingJobHandler : IJobHandler<VideoProcessingJob>
+public class AvatarUploadJobHandler : IJobHandler<AvatarUploadJob>
 {
-    // Pipeline 4 bước:
-    // 1. FFprobe → metadata (duration, width, height, codec, fps, bitrate...)
-    // 2. FFmpeg → encode sang WebM (AV1 360p 24fps Opus)
-    // 3. Upload lên Supabase Storage
-    // 4. Lưu CDN URL + metadata vào database
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ISupabaseService _supabaseService;
+    private readonly IOptions<SupabaseConfiguration> _supabaseConfig;
+    private readonly ILogger<AvatarUploadJobHandler> _logger;
+
+    public JobType JobType => JobType.AvatarUpload;
+
+    public AvatarUploadJobHandler(...) { ... }
 
     public async Task<JobResult> HandleAsync(
-        VideoProcessingJob job,
+        AvatarUploadJob job,
         CancellationToken cancellationToken = default)
     {
-        // Xem code đầy đủ tại file tương ứng
+        try
+        {
+            // 1. Xóa avatar cũ (nếu có) trên Supabase
+            if (!string.IsNullOrWhiteSpace(job.OldAvatarUrl))
+            {
+                await _supabaseService.DeleteFileAsync(
+                    job.OldAvatarUrl, cancellationToken);
+            }
+
+            // 2. Upload ảnh WebP mới lên Supabase Storage
+            var folderPath =
+                $"{_supabaseConfig.Value.UserAssetUrl}/" +
+                $"{_supabaseConfig.Value.BaseImage}/avatars";
+
+            var supabasePath = await _supabaseService.UploadProcessedFileAsync(
+                job.FileBytes, job.ContentType, job.Extension, folderPath,
+                cancellationToken);
+
+            var newAvatarUrl = _supabaseService.GetPublicUrl(supabasePath);
+
+            // 3. Cập nhật AvatarUrl trong DB
+            var user = await _userManager.FindByIdAsync(job.UserId);
+            if (user != null)
+            {
+                user.AvatarUrl = newAvatarUrl;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                var updateResult = await _userManager.UpdateAsync(user);
+                if (!updateResult.Succeeded)
+                    return JobResult.Fail("Failed to update DB", job.Id);
+            }
+            else
+            {
+                return JobResult.Fail("User not found in database", job.Id);
+            }
+
+            return JobResult.Ok(job.Id);
+        }
+        catch (OperationCanceledException)
+        {
+            return JobResult.Fail("Operation was cancelled", job.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Lỗi tiến trình upload avatar ngầm cho User {UserId}", job.UserId);
+            return JobResult.Fail(ex.Message, job.Id);
+        }
     }
 }
 ```
@@ -670,53 +771,59 @@ public sealed class JobProgressTracker : IJobProgressTracker, IDisposable
 ### Inject và xử lý trực tiếp
 
 ```csharp
-public class AuthService
+public class ProfileService
 {
-    private readonly IJobHandler<EmailJob> _emailHandler;
+    private readonly IJobHandler<AvatarUploadJob> _avatarHandler;
 
-    public AuthService(IJobHandler<EmailJob> emailHandler)
+    public ProfileService(IJobHandler<AvatarUploadJob> avatarHandler)
     {
-        _emailHandler = emailHandler;
+        _avatarHandler = avatarHandler;
     }
 
-    public async Task SendOtpAsync(string email, string otp)
+    public async Task<JobResult> HandleAvatarAsync(string userId, byte[] fileBytes)
     {
-        var result = await _emailHandler.HandleAsync(new EmailJob
+        var result = await _avatarHandler.HandleAsync(new AvatarUploadJob
         {
-            To = email,
-            Subject = "Mã OTP của bạn",
-            Body = $"Mã OTP là: <b>{otp}</b>"
+            UserId = userId,
+            FileBytes = fileBytes,
+            ContentType = "image/webp",
+            Extension = "webp"
         });
 
-        if (!result.Success)
-            // Xử lý thất bại
+        return result; // Success / Fail
     }
 }
 ```
 
 ### Publisher-Consumer (Fire & Forget)
 
+Đây là **cách đang dùng thực tế** trong `ProfileController.Avatar()`:
+
 ```csharp
-public class NotificationService
+[HttpPut("{userId}/avatar")]
+public async Task<IActionResult> Avatar(
+    string userId, IFormFile file, CancellationToken cancellationToken)
 {
-    private readonly IJobPublisher _publisher;
+    var (fileBytes, contentType, extension) =
+        await _imageProcessingUtil.ProcessToWebPAsync(file);
 
-    public NotificationService(IJobPublisher publisher)
+    var job = new AvatarUploadJob
     {
-        _publisher = publisher;
-    }
+        UserId = userId,
+        FileBytes = fileBytes,
+        ContentType = contentType,
+        Extension = extension,
+        OldAvatarUrl = user.AvatarUrl,
+        CorrelationId = Guid.NewGuid().ToString()
+    };
 
-    public async Task<string> SendWelcomeEmailAsync(string email)
+    var jobId = await _jobPublisher.PublishAsync(job, cancellationToken);
+
+    return Ok(new
     {
-        var jobId = await _publisher.PublishAsync(new EmailJob
-        {
-            To = email,
-            Subject = "Chào mừng bạn",
-            Body = "<h1>Welcome!</h1>"
-        });
-
-        return jobId; // Trả về ngay, không đợi gửi xong
-    }
+        JobId = jobId,
+        Message = "Avatar upload is processing in the background."
+    });
 }
 ```
 
@@ -755,6 +862,8 @@ public class JobController : ControllerBase
 }
 ```
 
+> **Lưu ý:** endpoint này **chưa tồn tại trong code hiện tại** — `IJobProgressTracker.GetProgress()` đã có nhưng chưa có API nào gọi. Đây là đoạn ví dụ để triển khai khi cần polling trạng thái job.
+
 ---
 
 ## DI Registration
@@ -777,9 +886,11 @@ public class ServicesModule : Autofac.Module
 {
     protected override void Load(ContainerBuilder builder)
     {
-        // Scan tất cả class trong Presentation.Services, trừ JobProgressTracker
+        // Scan tất cả class trong Presentation.Services,
+        // trừ JobProgressTracker và JobConsumerService
         builder.RegisterAssemblyTypes(Assembly.Load("Presentation.Services"))
             .Except<JobProgressTracker>()
+            .Except<JobConsumerService>()
             .AsImplementedInterfaces()
             .InstancePerLifetimeScope();
 
@@ -792,7 +903,13 @@ public class ServicesModule : Autofac.Module
 }
 ```
 
-🔴 **Quan trọng:** `JobProgressTracker` bị exclude khỏi assembly scan vì scan sẽ đăng ký nó với `InstancePerLifetimeScope`, nhưng tracker cần là `Singleton` (dùng chung toàn app). `.Except<T>()` loại bỏ khỏi batch scan, sau đó đăng ký thủ công với `.SingleInstance()`.
+🔴 **Quan trọng — bài học về trùng lặp đăng ký:**
+
+1. **`JobProgressTracker`** bị exclude khỏi assembly scan vì scan sẽ đăng ký nó với `InstancePerLifetimeScope`, nhưng tracker cần là `Singleton` (dùng chung toàn app). `.Except<T>()` loại bỏ khỏi batch scan, sau đó đăng ký thủ công với `.SingleInstance()`.
+
+2. **`JobConsumerService` cũng phải bị exclude.** Vì `BackgroundService` implement `IHostedService`, assembly scan với `.AsImplementedInterfaces()` sẽ **tự đăng ký** `JobConsumerService` thành `IHostedService` — trùng với `AddHostedService<JobConsumerService>()` ở `Program.cs`. Kết quả: `HostedServiceExecutor` resolve **2 instance** và chạy **8 consumer thay vì 4** (log startup thấy dòng `"Job consumer started | parallelism: 4"` xuất hiện **2 lần**). `.Except<JobConsumerService>()` đảm bảo chỉ còn `AddHostedService` là nguồn đăng ký duy nhất.
+
+3. **Quy tắc chung:** bất kỳ `BackgroundService` nào trong assembly bị scan bằng `.AsImplementedInterfaces()` đều phải thêm vào danh sách `.Except<T>()`, hoặc đặt nó trong assembly không bị scan.
 
 ---
 
@@ -820,6 +937,7 @@ public record DataSyncJob : JobBase
 public enum JobType
 {
     Email,
+    AvatarUpload,
     DataSync    // ← thêm
 }
 ```
@@ -851,9 +969,12 @@ public class DataSyncJobHandler : IJobHandler<DataSyncJob>
 }
 ```
 
+**Bước 4 (bắt buộc nếu job model mới không trùng loại đã có):** kiểm tra lại enum `JobType` — nếu handler không dùng `JobType` để định danh, bước 2 là **tuỳ chọn** vì consumer dispatch theo CLR type, không theo enum.
+
 **Kết quả:** Không cần:
 
 - Đăng ký DI thủ công (Autofac scan tự động)
+- Sửa consumer (`JobConsumerService`) — đã generic hoá sẵn
 - Sửa Program.cs (trừ khi có config mới)
 - Thêm NuGet package
 
@@ -870,12 +991,12 @@ private const int DegreeOfParallelism = 8; // tuỳ tài nguyên hệ thống
 
 ### Direct Handle
 
-1. **Inject generic handler, không inject implementation cụ thể** — `IJobHandler<EmailJob>` thay vì `EmailJobHandler`.
+1. **Inject generic handler, không inject implementation cụ thể** — `IJobHandler<AvatarUploadJob>` thay vì `AvatarUploadJobHandler`.
 2. **Dùng `CorrelationId`** để trace một nghiệp vụ xuyên suốt nhiều job.
 3. **Không throw exception từ handler** — luôn return `JobResult.Fail()`.
 4. **Dùng `JobResult.Ok/Fail` static factory**.
 5. **Config riêng từng handler** dùng Options pattern.
-6. **Thêm `JobType` enum value** trong `Presentation.Common.Constants.GeneralConstant` mỗi khi có loại job mới.
+6. **Thêm `JobType` enum value** trong `Presentation.Common.Constants.GeneralConstant` mỗi khi có loại job mới (nếu cần định danh).
 
 ### Publisher-Consumer
 
@@ -883,13 +1004,18 @@ private const int DegreeOfParallelism = 8; // tuỳ tài nguyên hệ thống
 8. **Dùng Handle trực tiếp khi cần kết quả ngay** — OTP, xác nhận.
 9. **Không inject `JobBuffer`** vào service layer — luôn qua `IJobPublisher`.
 10. **Log JobId** khi publish — trace được toàn bộ vòng đời job.
+11. **Tránh giữ `byte[]` lớn trong job** — cân nhắc dùng file path thay nội dung file.
 
 ### Progress Tracking
 
-11. **Không query DB để check job status** — dùng `JobProgressTracker.GetProgress(jobId)`.
-12. **Job tự động cleanup sau 2 phút** ở trạng thái `Completed`/`Failed`.
-13. **Duration trong RAM ngắn** — chỉ dùng cho polling real-time, không dùng cho audit.
-14. **Inject `JobProgressTracker` (concrete class)** ở nơi cần tra cứu, không inject interface trừ khi singleton scope.
+12. **Không query DB để check job status** — dùng `JobProgressTracker.GetProgress(jobId)`.
+13. **Job tự động cleanup sau 2 phút** ở trạng thái `Completed`/`Failed`.
+14. **Duration trong RAM ngắn** — chỉ dùng cho polling real-time, không dùng cho audit.
+15. **Inject `JobProgressTracker` (concrete class)** ở nơi cần tra cứu, không inject interface trừ khi singleton scope.
+
+### DI Registration
+
+16. **Mọi `BackgroundService` trong assembly bị scan đều phải `.Except<T>()`** — tránh trùng lặp với `AddHostedService` (8 consumer thay vì 4).
 
 ---
 
@@ -910,10 +1036,8 @@ Presentation.Common/Jobs/
 ├── IJobPublisher.cs        ← Interface enqueue job
 ├── IJobProgressTracker.cs  ← Interface track tiến độ
 ├── JobProgressInfo.cs      ← Model thông tin job trong RAM
-├── Job/
-│   └── EmailJob.cs         ← Job gửi email
-└── Video/
-    └── VideoProcessingJob.cs ← Job xử lý video
+└── Job/
+    └── AvatarUploadJob.cs  ← Job upload avatar (đã triển khai)
 
 Presentation.Services/Jobs/
 ├── JobBuffer.cs            ← Singleton queue (Channel<JobItem>)
@@ -921,23 +1045,23 @@ Presentation.Services/Jobs/
 ├── JobConsumerService.cs   ← BackgroundService đa luồng + Track lifecycle
 ├── JobProgressTracker.cs   ← ConcurrentDictionary + auto-cleanup
 └── Handlers/
-    ├── EmailJobHandler.cs      ← IJobHandler<EmailJob>
-    └── VideoProcessingJobHandler.cs ← IJobHandler<VideoProcessingJob>
+    └── AvatarUploadJobHandler.cs ← IJobHandler<AvatarUploadJob>
 
 Presentation.Extensions/AutofacDependencies/
-└── ServicesModule.cs       ← Register tracker as Singleton (excluded from scan)
+└── ServicesModule.cs       ← Register tracker/consumer as Singleton
+                              (cả hai đều excluded khỏi scan)
 
-Presentation.CourseManagement.API/
+Presentation.SystemManagement.API/
 └── Program.cs              ← Register JobBuffer + JobConsumerService
 ```
 
 ### Khi thêm job mới
 
 ```
-1. Thêm enum value vào GeneralConstant.cs (JobType)
+1. Thêm enum value vào GeneralConstant.cs (JobType) — tuỳ chọn nếu không cần định danh
 2. Tạo job model record trong Presentation.Common/Jobs/{Domain}/
 3. Tạo handler class implement IJobHandler<TJob> trong Services/Jobs/Handlers/
-4. (Không cần sửa Program.cs hay DI registration)
+4. (Không cần sửa Program.cs, DI registration, hay JobConsumerService)
 ```
 
 ### Quy tắc vàng
@@ -948,3 +1072,4 @@ Presentation.CourseManagement.API/
 - Luôn catch exception và return `JobResult.Fail()`, không throw ra ngoài.
 - `JobType` enum ở `Constants`, không ở `Jobs`.
 - `JobProgressTracker` là Singleton — inject concrete class, không inject interface (trừ khi cùng Singleton scope).
+- Dispatch handler theo **CLR type** của job, không theo enum `JobType`.
