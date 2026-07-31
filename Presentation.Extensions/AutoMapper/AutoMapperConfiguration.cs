@@ -98,6 +98,13 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CourseSection, CourseSectionVM>().ReverseMap();
             CreateMap<Lesson, LessonVM>().ReverseMap();
             CreateMap<Resource, ResourceVM>().ReverseMap();
+            CreateMap<Exam, ExamVM>()
+                .ForMember(dest => dest.TotalQuestions, opt => opt.MapFrom(src => src.ExamQuestions != null ? src.ExamQuestions.Count : 0))
+                
+                .ForMember(dest => dest.CourseName, opt => opt.MapFrom(src => src.Course != null ? src.Course.Title : null))
+                
+                .ForMember(dest => dest.Course, opt => opt.MapFrom(src => (object)null))
+                .ReverseMap();
         }
     }
 }
