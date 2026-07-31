@@ -94,6 +94,10 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Level, opt => opt.Ignore());
 
             CreateMap<ApplicationUser, ProfileVM>();
+            CreateMap<Course, CourseVM>().ReverseMap();
+            CreateMap<CourseSection, CourseSectionVM>().ReverseMap();
+            CreateMap<Lesson, LessonVM>().ReverseMap();
+            CreateMap<Resource, ResourceVM>().ReverseMap();
         }
     }
 }
