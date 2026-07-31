@@ -2192,7 +2192,7 @@ public interface IPasswordResetTokenRepository
 }
 ```
 
-### 23.4 SecurityConfiguration
+### 23.4 SecurityConfiguration  
 
 ```json
 {

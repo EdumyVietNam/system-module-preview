@@ -9,6 +9,8 @@ using Presentation.Common.Interfaces;
 using Presentation.Context.DTOs.Profile;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
+using Presentation.Common.Jobs;
+using Presentation.Common.Jobs.Job;
 using Presentation.Models.Configurations;
 using Presentation.Services.Interfaces;
 
@@ -27,6 +29,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IImageProcessingUtil _imageProcessingUtil;
         private readonly IOptions<SupabaseConfiguration> _supabaseConfig;
         private readonly IUserService _userService;
+        private readonly IJobPublisher _jobPublisher;
 
         public ProfileController(
             ILogger<ProfileController> logger,
@@ -37,7 +40,8 @@ namespace Presentation.SystemManagement.API.Controllers
             ISupabaseService supabaseService,
             IImageProcessingUtil imageProcessingUtil,
             IOptions<SupabaseConfiguration> supabaseConfig,
-            IUserService userService
+            IUserService userService,
+            IJobPublisher jobPublisher
         )
         {
             _logger = logger;
@@ -48,6 +52,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _imageProcessingUtil = imageProcessingUtil;
             _supabaseConfig = supabaseConfig;
             _userService = userService;
+            _jobPublisher = jobPublisher;
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
         }
 
@@ -89,7 +94,7 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         [HttpPut("{userId}/avatar")]
-        public async Task<IActionResult> Avatar(string userId, IFormFile file)
+        public async Task<IActionResult> Avatar(string userId, IFormFile file, CancellationToken cancellationToken)
         {
             try
             {
@@ -103,32 +108,30 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (user == null)
                     return NotFound(_localizer["user_not_found"].Value);
 
-                if (!string.IsNullOrEmpty(user.AvatarUrl))
-                {
-                    await _supabaseService.DeleteFileAsync(user.AvatarUrl);
-                }
-
                 var (fileBytes, contentType, extension) = await _imageProcessingUtil.ProcessToWebPAsync(file);
 
-                var folderPath = $"{_supabaseConfig.Value.UserAssetUrl}/{_supabaseConfig.Value.BaseImage}/avatars";
-                var supabasePath = await _supabaseService.UploadProcessedFileAsync(fileBytes, contentType, extension, folderPath);
-
-                user.AvatarUrl = _supabaseService.GetPublicUrl(supabasePath);
-                user.UpdatedAt = DateTime.UtcNow;
-
-                var result = await _userManager.UpdateAsync(user);
-                if (!result.Succeeded)
+                var job = new AvatarUploadJob
                 {
-                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    return BadRequest(errors);
-                }
+                    UserId = userId,
+                    FileBytes = fileBytes,
+                    ContentType = contentType,
+                    Extension = extension,
+                    OldAvatarUrl = user.AvatarUrl,
+                    CorrelationId = Guid.NewGuid().ToString()
+                };
 
-                return Ok(_mapper.Map<ProfileVM>(user));
+
+                var jobId = await _jobPublisher.PublishAsync(job, cancellationToken);
+                return Ok(new 
+                { 
+                    JobId = jobId, 
+                    Message = "Avatar upload is processing in the background." 
+                });
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                _logger.LogError(e.Message);
-                return StatusCode(500, _localizer["interal_server_error"].Value);
+                _logger.LogError(ex, "Lỗi đưa tác vụ upload avatar vào hàng đợi cho user {UserId}", userId);
+                return StatusCode(StatusCodes.Status500InternalServerError, _localizer["interal_server_error"].Value);
             }
         }
 

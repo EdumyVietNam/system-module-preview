@@ -69,6 +69,7 @@ namespace Presentation.Common.Constants
 
     public enum JobType
     {
-        Email
+        Email,
+        AvatarUpload
     }
 }
