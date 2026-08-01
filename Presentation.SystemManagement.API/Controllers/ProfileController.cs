@@ -157,7 +157,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return BadRequest(_localizer["error_handling_disable_references"].Value);
                 }
 
-                user.Status = (GeneralStatus)0;
+                user.Status = GeneralStatus.InActive;
                 user.UpdatedAt = DateTime.UtcNow;
 
                 var result = await _userManager.UpdateAsync(user);
@@ -198,7 +198,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return BadRequest(_localizer["error_handling_restore_references"].Value);
                 }
 
-                user.Status = (GeneralStatus)1;
+                user.Status = GeneralStatus.Active;
                 user.UpdatedAt = DateTime.UtcNow;
 
                 var result = await _userManager.UpdateAsync(user);

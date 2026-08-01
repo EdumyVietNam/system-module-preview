@@ -23,72 +23,69 @@ namespace Presentation.Services.Services
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var disableStatus = (GeneralStatus)0;
-                var deletedStatus = (GeneralStatus)(-1);
-
                 var courses = await _context.Set<Course>()
-                    .Where(c => c.CreatedBy == userId && c.Status != deletedStatus)
+                    .Where(c => c.CreatedBy == userId && c.Status != GeneralStatus.Deleted)
                     .ToListAsync();
                 foreach (var course in courses)
                 {
-                    course.Status = disableStatus;
+                    course.Status = GeneralStatus.InActive;
 
                     var sections = await _context.Set<CourseSection>()
-                        .Where(s => s.CourseId == course.Id && s.Status != deletedStatus)
+                        .Where(s => s.CourseId == course.Id && s.Status != GeneralStatus.Deleted)
                         .ToListAsync();
                     foreach (var section in sections)
                     {
-                        section.Status = disableStatus;
+                        section.Status = GeneralStatus.InActive;
 
                         var lessons = await _context.Set<Lesson>()
-                            .Where(l => l.SectionId == section.Id && l.Status != deletedStatus)
+                            .Where(l => l.SectionId == section.Id && l.Status != GeneralStatus.Deleted)
                             .ToListAsync();
                         foreach (var lesson in lessons)
                         {
-                            lesson.Status = disableStatus;
+                            lesson.Status = GeneralStatus.InActive;
 
                             var resources = await _context.Set<Resource>()
-                                .Where(r => r.LessonId == lesson.Id && r.Status != deletedStatus)
+                                .Where(r => r.LessonId == lesson.Id && r.Status != GeneralStatus.Deleted)
                                 .ToListAsync();
-                            resources.ForEach(r => r.Status = disableStatus);
+                            resources.ForEach(r => r.Status = GeneralStatus.InActive);
 
                             var videos = await _context.Set<Video>()
-                                .Where(v => v.LessonId == lesson.Id && v.Status != deletedStatus)
+                                .Where(v => v.LessonId == lesson.Id && v.Status != GeneralStatus.Deleted)
                                 .ToListAsync();
-                            videos.ForEach(v => v.Status = disableStatus);
+                            videos.ForEach(v => v.Status = GeneralStatus.InActive);
                         }
                     }
                 }
 
                 var exams = await _context.Set<Exam>()
-                    .Where(e => e.CreatedBy == userId && e.Status != deletedStatus)
+                    .Where(e => e.CreatedBy == userId && e.Status != GeneralStatus.Deleted)
                     .ToListAsync();
                 foreach (var exam in exams)
                 {
-                    exam.Status = disableStatus;
+                    exam.Status = GeneralStatus.InActive;
 
                     var attempts = await _context.Set<ExamAttempt>()
-                        .Where(a => a.ExamId == exam.Id && a.Status != deletedStatus)
+                        .Where(a => a.ExamId == exam.Id && a.Status != GeneralStatus.Deleted)
                         .ToListAsync();
-                    attempts.ForEach(a => a.Status = disableStatus);
+                    attempts.ForEach(a => a.Status = GeneralStatus.InActive);
                 }
 
                 var userAttempts = await _context.Set<ExamAttempt>()
-                    .Where(a => a.CreatedBy == userId && a.Status != deletedStatus)
+                    .Where(a => a.CreatedBy == userId && a.Status != GeneralStatus.Deleted)
                     .ToListAsync();
                 foreach (var attempt in userAttempts)
                 {
-                    attempt.Status = disableStatus;
+                    attempt.Status = GeneralStatus.InActive;
 
                     var attemptQuestions = await _context.Set<AttemptQuestion>()
-                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status != deletedStatus)
+                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status != GeneralStatus.Deleted)
                         .ToListAsync();
-                    attemptQuestions.ForEach(aq => aq.Status = disableStatus);
+                    attemptQuestions.ForEach(aq => aq.Status = GeneralStatus.InActive);
 
                     var attemptAnswers = await _context.Set<AttemptAnswer>()
-                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status != deletedStatus)
+                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status != GeneralStatus.Deleted)
                         .ToListAsync();
-                    attemptAnswers.ForEach(aa => aa.Status = disableStatus);
+                    attemptAnswers.ForEach(aa => aa.Status = GeneralStatus.InActive);
                 }
 
                 await _context.SaveChangesAsync();
@@ -108,72 +105,69 @@ namespace Presentation.Services.Services
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var activeStatus = (GeneralStatus)1;
-                var disableStatus = (GeneralStatus)0;
-
                 var courses = await _context.Set<Course>()
-                    .Where(c => c.CreatedBy == userId && c.Status == disableStatus)
+                    .Where(c => c.CreatedBy == userId && c.Status == GeneralStatus.InActive)
                     .ToListAsync();
                 foreach (var course in courses)
                 {
-                    course.Status = activeStatus;
+                    course.Status = GeneralStatus.Active;
 
                     var sections = await _context.Set<CourseSection>()
-                        .Where(s => s.CourseId == course.Id && s.Status == disableStatus)
+                        .Where(s => s.CourseId == course.Id && s.Status == GeneralStatus.InActive)
                         .ToListAsync();
                     foreach (var section in sections)
                     {
-                        section.Status = activeStatus;
+                        section.Status = GeneralStatus.Active;
 
                         var lessons = await _context.Set<Lesson>()
-                            .Where(l => l.SectionId == section.Id && l.Status == disableStatus)
+                            .Where(l => l.SectionId == section.Id && l.Status == GeneralStatus.InActive)
                             .ToListAsync();
                         foreach (var lesson in lessons)
                         {
-                            lesson.Status = activeStatus;
+                            lesson.Status = GeneralStatus.Active;
 
                             var resources = await _context.Set<Resource>()
-                                .Where(r => r.LessonId == lesson.Id && r.Status == disableStatus)
+                                .Where(r => r.LessonId == lesson.Id && r.Status == GeneralStatus.InActive)
                                 .ToListAsync();
-                            resources.ForEach(r => r.Status = activeStatus);
+                            resources.ForEach(r => r.Status = GeneralStatus.Active);
 
                             var videos = await _context.Set<Video>()
-                                .Where(v => v.LessonId == lesson.Id && v.Status == disableStatus)
+                                .Where(v => v.LessonId == lesson.Id && v.Status == GeneralStatus.InActive)
                                 .ToListAsync();
-                            videos.ForEach(v => v.Status = activeStatus);
+                            videos.ForEach(v => v.Status = GeneralStatus.Active);
                         }
                     }
                 }
 
                 var exams = await _context.Set<Exam>()
-                    .Where(e => e.CreatedBy == userId && e.Status == disableStatus)
+                    .Where(e => e.CreatedBy == userId && e.Status == GeneralStatus.InActive)
                     .ToListAsync();
                 foreach (var exam in exams)
                 {
-                    exam.Status = activeStatus;
+                    exam.Status = GeneralStatus.Active;
 
                     var attempts = await _context.Set<ExamAttempt>()
-                        .Where(a => a.ExamId == exam.Id && a.Status == disableStatus)
+                        .Where(a => a.ExamId == exam.Id && a.Status == GeneralStatus.InActive)
                         .ToListAsync();
-                    attempts.ForEach(a => a.Status = activeStatus);
+                    attempts.ForEach(a => a.Status = GeneralStatus.Active);
                 }
 
                 var userAttempts = await _context.Set<ExamAttempt>()
-                    .Where(a => a.CreatedBy == userId && a.Status == disableStatus)
+                    .Where(a => a.CreatedBy == userId && a.Status == GeneralStatus.InActive)
                     .ToListAsync();
                 foreach (var attempt in userAttempts)
                 {
-                    attempt.Status = activeStatus;
+                    attempt.Status = GeneralStatus.Active;
 
                     var attemptQuestions = await _context.Set<AttemptQuestion>()
-                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status == disableStatus)
+                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status == GeneralStatus.InActive)
                         .ToListAsync();
-                    attemptQuestions.ForEach(aq => aq.Status = activeStatus);
+                    attemptQuestions.ForEach(aq => aq.Status = GeneralStatus.Active);
 
                     var attemptAnswers = await _context.Set<AttemptAnswer>()
-                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status == disableStatus)
+                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status == GeneralStatus.InActive)
                         .ToListAsync();
-                    attemptAnswers.ForEach(aa => aa.Status = activeStatus);
+                    attemptAnswers.ForEach(aa => aa.Status = GeneralStatus.Active);
                 }
 
                 await _context.SaveChangesAsync();
