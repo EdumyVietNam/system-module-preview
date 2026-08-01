@@ -23,8 +23,10 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly ICourseService _courseService;
         private readonly IExamService _examService;
         private readonly IReferenceChecker _referenceChecker;
-        private readonly ApplicationDbContext _context;
         private readonly IEnrollmentService _enrollmentService;
+        private readonly ICourseSectionService _sectionService;
+        private readonly ILessonService _lessonService;
+        private readonly IResourceService _resourceService;
 
         public CourseController(
             ILogger<CourseController> logger,
@@ -33,8 +35,10 @@ namespace Presentation.SystemManagement.API.Controllers
             ICourseService courseService,
             IExamService examService,
             IReferenceChecker referenceChecker,
-            ApplicationDbContext context,
-            IEnrollmentService enrollmentService
+            IEnrollmentService enrollmentService,
+            ICourseSectionService sectionService,
+            ILessonService lessonService,
+            IResourceService resourceService
         )
         {
             _logger = logger;
@@ -42,8 +46,10 @@ namespace Presentation.SystemManagement.API.Controllers
             _courseService = courseService;
             _examService = examService;
             _referenceChecker = referenceChecker;
-            _context = context;
             _enrollmentService = enrollmentService;
+            _sectionService = sectionService;
+            _lessonService = lessonService;
+            _resourceService = resourceService;
             _localizer = stringLocalizerFactory.Create("CourseController", "Presentation.SystemManagement.API");
         }
 
@@ -60,20 +66,14 @@ namespace Presentation.SystemManagement.API.Controllers
                     .OrderBy(x => x.CreatedAt)
                     .ToList();
 
+                if (items.Count == 0)
+                {
+                    return Ok(new List<CourseVM>());
+                }
+
                 var courseVms = _mapper.Map<List<CourseVM>>(items);
 
-                var courseIds = items.Select(x => x.Id).ToList();
-                if (courseIds.Any())
-                {
-                    var examCounts = _examService.GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId ?? 0) && e.Status == (GeneralStatus)1)
-                        .GroupBy(e => e.CourseId ?? 0)
-                        .ToDictionary(g => g.Key, g => g.Count());
-
-                    foreach (var vm in courseVms)
-                    {
-                        vm.TotalExams = examCounts.TryGetValue(vm.Id, out var count) ? count : 0;
-                    }
-                }
+                EnrichCourseData(courseVms);
 
                 return Ok(courseVms);
             }
@@ -102,10 +102,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    record = record.Where(
-                            x => x.Title != null &&
-                            x.Title.Contains(request.Keyword)
-                    );
+                    record = record.Where(x => x.Title != null && x.Title.Contains(request.Keyword));
                 }
 
                 var items = record
@@ -115,18 +112,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 var courseVms = _mapper.Map<List<CourseVM>>(items);
 
-                var courseIds = items.Select(x => x.Id).ToList();
-                if (courseIds.Any())
-                {
-                    var examCounts = _examService.GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId ?? 0) && e.Status == (GeneralStatus)1)
-                        .GroupBy(e => e.CourseId ?? 0)
-                        .ToDictionary(g => g.Key, g => g.Count());
-
-                    foreach (var vm in courseVms)
-                    {
-                        vm.TotalExams = examCounts.TryGetValue(vm.Id, out var count) ? count : 0;
-                    }
-                }
+                EnrichCourseData(courseVms);
 
                 var res = new PagingResponse<CourseVM>()
                 {
@@ -145,21 +131,15 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Lấy thông tin chi tiết một khóa học (Bao gồm Lesson, Resource và đếm Exam)
-        /// Chỉ trả về những dữ liệu đang ở trạng thái Active (Status == 1)
+        /// Lấy thông tin chi tiết một khóa học
         /// </summary>
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
             try
             {
-                var activeStatus = (GeneralStatus)1;
-
-                var entity = _context.Set<Course>()
-                    .Where(c => c.Id == id && c.Status == activeStatus)
-                    .Include(c => c.Exams.Where(e => e.Status == activeStatus))
-                    .Include(c => c.Sections.Where(s => s.Status == activeStatus))
-                        .ThenInclude(s => s.Lessons.Where(l => l.Status == activeStatus))
+                var entity = _courseService
+                    .GetMany(c => c.Id == id && c.Status == GeneralStatus.Active)
                     .FirstOrDefault();
 
                 if (entity == null)
@@ -168,38 +148,8 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var courseVm = _mapper.Map<CourseVM>(entity);
-                courseVm.TotalExams = entity.Exams.Count;
 
-                var lessonIds = entity.Sections
-                    .SelectMany(s => s.Lessons)
-                    .Select(l => l.Id)
-                    .ToList();
-
-                if (lessonIds.Any())
-                {
-                    var activeResources = _context.Set<Resource>()
-                        .Where(r => lessonIds.Contains(r.LessonId) && r.Status == activeStatus)
-                        .ToList();
-
-                    var resourceDictionary = activeResources
-                        .GroupBy(r => r.LessonId)
-                        .ToDictionary(g => g.Key, g => g.ToList());
-
-                    foreach (var sectionVm in courseVm.Sections)
-                    {
-                        foreach (var lessonVm in sectionVm.Lessons)
-                        {
-                            if (resourceDictionary.TryGetValue(lessonVm.Id, out var resourcesForLesson))
-                            {
-                                lessonVm.Resources = _mapper.Map<List<ResourceVM>>(resourcesForLesson);
-                            }
-                            else
-                            {
-                                lessonVm.Resources = new List<ResourceVM>();
-                            }
-                        }
-                    }
-                }
+                EnrichCourseData(new List<CourseVM> { courseVm });
 
                 return Ok(courseVm);
             }
@@ -254,6 +204,73 @@ namespace Presentation.SystemManagement.API.Controllers
             {
                 _logger.LogError(e.Message);
                 return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Bổ sung dữ liệu cho các khóa học: đếm Exam Active và nạp Sections, Lessons, Resources đang Active
+        /// </summary>
+        private void EnrichCourseData(List<CourseVM> courseVms)
+        {
+            if (courseVms == null || courseVms.Count == 0) return;
+
+            var courseIds = courseVms.Select(x => x.Id).ToList();
+
+            var examCounts = _examService
+                .GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId.Value) && e.Status == GeneralStatus.Active)
+                .GroupBy(e => e.CourseId!.Value)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var sections = _sectionService
+                .GetMany(s => courseIds.Contains(s.CourseId) && s.Status == GeneralStatus.Active)
+                .OrderBy(s => s.Order)
+                .ToList();
+            var sectionDict = sections.GroupBy(s => s.CourseId).ToDictionary(g => g.Key, g => g.ToList());
+
+            var lessonDict = new Dictionary<int, List<Lesson>>();
+            var sectionIds = sections.Select(s => s.Id).ToList();
+            if (sectionIds.Count > 0)
+            {
+                var lessons = _lessonService
+                    .GetMany(l => sectionIds.Contains(l.SectionId) && l.Status == GeneralStatus.Active)
+                    .OrderBy(l => l.Order)
+                    .ToList();
+                lessonDict = lessons.GroupBy(l => l.SectionId).ToDictionary(g => g.Key, g => g.ToList());
+            }
+
+            var resourceDict = new Dictionary<int, List<Resource>>();
+            var lessonIds = lessonDict.Values.SelectMany(x => x).Select(x => x.Id).ToList();
+            if (lessonIds.Count > 0)
+            {
+                resourceDict = _resourceService
+                    .GetMany(r => lessonIds.Contains(r.LessonId) && r.Status == GeneralStatus.Active)
+                    .GroupBy(r => r.LessonId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+            }
+
+            foreach (var courseVm in courseVms)
+            {
+                courseVm.TotalExams = examCounts.TryGetValue(courseVm.Id, out var count) ? count : 0;
+
+                if (!sectionDict.TryGetValue(courseVm.Id, out var courseSections)) continue;
+
+                courseVm.Sections = courseSections.Select(section =>
+                {
+                    var sectionVm = _mapper.Map<CourseSectionVM>(section);
+                    if (lessonDict.TryGetValue(section.Id, out var sectionLessons))
+                    {
+                        sectionVm.Lessons = sectionLessons.Select(lesson =>
+                        {
+                            var lessonVm = _mapper.Map<LessonVM>(lesson);
+                            if (resourceDict.TryGetValue(lesson.Id, out var lessonResources))
+                            {
+                                lessonVm.Resources = _mapper.Map<List<ResourceVM>>(lessonResources);
+                            }
+                            return lessonVm;
+                        }).ToList();
+                    }
+                    return sectionVm;
+                }).ToList();
             }
         }
     }
