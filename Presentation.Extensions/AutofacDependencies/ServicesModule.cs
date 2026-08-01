@@ -10,7 +10,8 @@ namespace Presentation.Extensions.AutofacDependencies
         protected override void Load(ContainerBuilder builder)
         {
             builder.RegisterAssemblyTypes(Assembly.Load("Presentation.Services"))
-                .Except<JobProgressTracker>()
+                .Except<JobProgressTracker>()  
+                .Except<JobConsumerService>()
                 .AsImplementedInterfaces()
                 .InstancePerLifetimeScope();
 
