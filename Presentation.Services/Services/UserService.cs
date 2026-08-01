@@ -1,185 +1,141 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Presentation.Common.Constants;
-using Presentation.Context.CoreDBModelContext;
 using Presentation.Models;
+using Presentation.Repository;
 using Presentation.Services.Interfaces;
 
 namespace Presentation.Services.Services
 {
     public class UserService : IUserService
     {
-        private readonly ApplicationDbContext _context;
         private readonly ILogger<UserService> _logger;
+        private readonly ICourseService _courseService;
+        private readonly ICourseSectionService _sectionService;
+        private readonly ILessonService _lessonService;
+        private readonly IResourceService _resourceService;
+        private readonly IExamService _examService;
+        private readonly IRepository<Video> _videoRepository;
+        private readonly IRepository<ExamAttempt> _examAttemptRepository;
+        private readonly IRepository<AttemptQuestion> _attemptQuestionRepository;
+        private readonly IRepository<AttemptAnswer> _attemptAnswerRepository;
 
-        public UserService(ApplicationDbContext context, ILogger<UserService> logger)
+        public UserService(
+            ILogger<UserService> logger,
+            ICourseService courseService,
+            ICourseSectionService sectionService,
+            ILessonService lessonService,
+            IResourceService resourceService,
+            IExamService examService,
+            IRepository<Video> videoRepository,
+            IRepository<ExamAttempt> examAttemptRepository,
+            IRepository<AttemptQuestion> attemptQuestionRepository,
+            IRepository<AttemptAnswer> attemptAnswerRepository)
         {
-            _context = context;
             _logger = logger;
+            _courseService = courseService;
+            _sectionService = sectionService;
+            _lessonService = lessonService;
+            _resourceService = resourceService;
+            _examService = examService;
+            _videoRepository = videoRepository;
+            _examAttemptRepository = examAttemptRepository;
+            _attemptQuestionRepository = attemptQuestionRepository;
+            _attemptAnswerRepository = attemptAnswerRepository;
         }
 
-        public async Task<bool> HandleReferences(string userId)
+        public bool HandleReferences(string userId)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var courses = await _context.Set<Course>()
-                    .Where(c => c.CreatedBy == userId && c.Status != GeneralStatus.Deleted)
-                    .ToListAsync();
-                foreach (var course in courses)
-                {
-                    course.Status = GeneralStatus.InActive;
-
-                    var sections = await _context.Set<CourseSection>()
-                        .Where(s => s.CourseId == course.Id && s.Status != GeneralStatus.Deleted)
-                        .ToListAsync();
-                    foreach (var section in sections)
-                    {
-                        section.Status = GeneralStatus.InActive;
-
-                        var lessons = await _context.Set<Lesson>()
-                            .Where(l => l.SectionId == section.Id && l.Status != GeneralStatus.Deleted)
-                            .ToListAsync();
-                        foreach (var lesson in lessons)
-                        {
-                            lesson.Status = GeneralStatus.InActive;
-
-                            var resources = await _context.Set<Resource>()
-                                .Where(r => r.LessonId == lesson.Id && r.Status != GeneralStatus.Deleted)
-                                .ToListAsync();
-                            resources.ForEach(r => r.Status = GeneralStatus.InActive);
-
-                            var videos = await _context.Set<Video>()
-                                .Where(v => v.LessonId == lesson.Id && v.Status != GeneralStatus.Deleted)
-                                .ToListAsync();
-                            videos.ForEach(v => v.Status = GeneralStatus.InActive);
-                        }
-                    }
-                }
-
-                var exams = await _context.Set<Exam>()
-                    .Where(e => e.CreatedBy == userId && e.Status != GeneralStatus.Deleted)
-                    .ToListAsync();
-                foreach (var exam in exams)
-                {
-                    exam.Status = GeneralStatus.InActive;
-
-                    var attempts = await _context.Set<ExamAttempt>()
-                        .Where(a => a.ExamId == exam.Id && a.Status != GeneralStatus.Deleted)
-                        .ToListAsync();
-                    attempts.ForEach(a => a.Status = GeneralStatus.InActive);
-                }
-
-                var userAttempts = await _context.Set<ExamAttempt>()
-                    .Where(a => a.CreatedBy == userId && a.Status != GeneralStatus.Deleted)
-                    .ToListAsync();
-                foreach (var attempt in userAttempts)
-                {
-                    attempt.Status = GeneralStatus.InActive;
-
-                    var attemptQuestions = await _context.Set<AttemptQuestion>()
-                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status != GeneralStatus.Deleted)
-                        .ToListAsync();
-                    attemptQuestions.ForEach(aq => aq.Status = GeneralStatus.InActive);
-
-                    var attemptAnswers = await _context.Set<AttemptAnswer>()
-                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status != GeneralStatus.Deleted)
-                        .ToListAsync();
-                    attemptAnswers.ForEach(aa => aa.Status = GeneralStatus.InActive);
-                }
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
+                UpdateCourseTree(userId, GeneralStatus.InActive, restoring: false);
+                UpdateExamTree(userId, GeneralStatus.InActive, restoring: false);
+                _courseService.SaveChanges();
                 return true;
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 _logger.LogError(ex, "An error occurred while handling references for user {UserId}", userId);
                 return false;
             }
         }
 
-        public async Task<bool> RestoreReferences(string userId)
+        public bool RestoreReferences(string userId)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var courses = await _context.Set<Course>()
-                    .Where(c => c.CreatedBy == userId && c.Status == GeneralStatus.InActive)
-                    .ToListAsync();
-                foreach (var course in courses)
-                {
-                    course.Status = GeneralStatus.Active;
-
-                    var sections = await _context.Set<CourseSection>()
-                        .Where(s => s.CourseId == course.Id && s.Status == GeneralStatus.InActive)
-                        .ToListAsync();
-                    foreach (var section in sections)
-                    {
-                        section.Status = GeneralStatus.Active;
-
-                        var lessons = await _context.Set<Lesson>()
-                            .Where(l => l.SectionId == section.Id && l.Status == GeneralStatus.InActive)
-                            .ToListAsync();
-                        foreach (var lesson in lessons)
-                        {
-                            lesson.Status = GeneralStatus.Active;
-
-                            var resources = await _context.Set<Resource>()
-                                .Where(r => r.LessonId == lesson.Id && r.Status == GeneralStatus.InActive)
-                                .ToListAsync();
-                            resources.ForEach(r => r.Status = GeneralStatus.Active);
-
-                            var videos = await _context.Set<Video>()
-                                .Where(v => v.LessonId == lesson.Id && v.Status == GeneralStatus.InActive)
-                                .ToListAsync();
-                            videos.ForEach(v => v.Status = GeneralStatus.Active);
-                        }
-                    }
-                }
-
-                var exams = await _context.Set<Exam>()
-                    .Where(e => e.CreatedBy == userId && e.Status == GeneralStatus.InActive)
-                    .ToListAsync();
-                foreach (var exam in exams)
-                {
-                    exam.Status = GeneralStatus.Active;
-
-                    var attempts = await _context.Set<ExamAttempt>()
-                        .Where(a => a.ExamId == exam.Id && a.Status == GeneralStatus.InActive)
-                        .ToListAsync();
-                    attempts.ForEach(a => a.Status = GeneralStatus.Active);
-                }
-
-                var userAttempts = await _context.Set<ExamAttempt>()
-                    .Where(a => a.CreatedBy == userId && a.Status == GeneralStatus.InActive)
-                    .ToListAsync();
-                foreach (var attempt in userAttempts)
-                {
-                    attempt.Status = GeneralStatus.Active;
-
-                    var attemptQuestions = await _context.Set<AttemptQuestion>()
-                        .Where(aq => aq.AttemptId == attempt.Id && aq.Status == GeneralStatus.InActive)
-                        .ToListAsync();
-                    attemptQuestions.ForEach(aq => aq.Status = GeneralStatus.Active);
-
-                    var attemptAnswers = await _context.Set<AttemptAnswer>()
-                        .Where(aa => aa.AttemptId == attempt.Id && aa.Status == GeneralStatus.InActive)
-                        .ToListAsync();
-                    attemptAnswers.ForEach(aa => aa.Status = GeneralStatus.Active);
-                }
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
+                UpdateCourseTree(userId, GeneralStatus.Active, restoring: true);
+                UpdateExamTree(userId, GeneralStatus.Active, restoring: true);
+                _courseService.SaveChanges();
                 return true;
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 _logger.LogError(ex, "An error occurred while restoring references for user {UserId}", userId);
                 return false;
             }
+        }
+
+        private void UpdateCourseTree(string userId, GeneralStatus newStatus, bool restoring)
+        {
+            var courses = _courseService
+                .GetMany(c => c.CreatedBy == userId && (restoring ? c.Status == GeneralStatus.InActive : c.Status != GeneralStatus.Deleted))
+                .ToList();
+            if (courses.Count == 0) return;
+
+            var courseIds = courses.Select(c => c.Id).ToList();
+
+            var sections = _sectionService
+                .GetMany(s => courseIds.Contains(s.CourseId) && (restoring ? s.Status == GeneralStatus.InActive : s.Status != GeneralStatus.Deleted))
+                .ToList();
+            var sectionIds = sections.Select(s => s.Id).ToList();
+
+            var lessons = _lessonService
+                .GetMany(l => sectionIds.Contains(l.SectionId) && (restoring ? l.Status == GeneralStatus.InActive : l.Status != GeneralStatus.Deleted))
+                .ToList();
+            var lessonIds = lessons.Select(l => l.Id).ToList();
+
+            var resources = _resourceService
+                .GetMany(r => lessonIds.Contains(r.LessonId) && (restoring ? r.Status == GeneralStatus.InActive : r.Status != GeneralStatus.Deleted))
+                .ToList();
+            var videos = _videoRepository
+                .GetMany(v => lessonIds.Contains(v.LessonId) && (restoring ? v.Status == GeneralStatus.InActive : v.Status != GeneralStatus.Deleted))
+                .ToList();
+
+            courses.ForEach(c => c.Status = newStatus);
+            sections.ForEach(s => s.Status = newStatus);
+            lessons.ForEach(l => l.Status = newStatus);
+            resources.ForEach(r => r.Status = newStatus);
+            videos.ForEach(v => v.Status = newStatus);
+        }
+
+        private void UpdateExamTree(string userId, GeneralStatus newStatus, bool restoring)
+        {
+            var exams = _examService
+                .GetMany(e => e.CreatedBy == userId && (restoring ? e.Status == GeneralStatus.InActive : e.Status != GeneralStatus.Deleted))
+                .ToList();
+            var examIds = exams.Select(e => e.Id).ToList();
+
+            var examAttempts = _examAttemptRepository
+                .GetMany(a => examIds.Contains(a.ExamId) && (restoring ? a.Status == GeneralStatus.InActive : a.Status != GeneralStatus.Deleted))
+                .ToList();
+
+            var userAttempts = _examAttemptRepository
+                .GetMany(a => a.CreatedBy == userId && (restoring ? a.Status == GeneralStatus.InActive : a.Status != GeneralStatus.Deleted))
+                .ToList();
+            var userAttemptIds = userAttempts.Select(a => a.Id).ToList();
+
+            var attemptQuestions = _attemptQuestionRepository
+                .GetMany(aq => userAttemptIds.Contains(aq.AttemptId) && (restoring ? aq.Status == GeneralStatus.InActive : aq.Status != GeneralStatus.Deleted))
+                .ToList();
+            var attemptAnswers = _attemptAnswerRepository
+                .GetMany(aa => userAttemptIds.Contains(aa.AttemptId) && (restoring ? aa.Status == GeneralStatus.InActive : aa.Status != GeneralStatus.Deleted))
+                .ToList();
+
+            exams.ForEach(e => e.Status = newStatus);
+            examAttempts.ForEach(a => a.Status = newStatus);
+            userAttempts.ForEach(a => a.Status = newStatus);
+            attemptQuestions.ForEach(aq => aq.Status = newStatus);
+            attemptAnswers.ForEach(aa => aa.Status = newStatus);
         }
     }
 }

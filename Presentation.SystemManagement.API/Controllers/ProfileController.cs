@@ -151,7 +151,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return NotFound(_localizer["user_not_found"].Value);
                 }
 
-                var isHandleDisableReferencesSuccess = await _userService.HandleReferences(id);
+                var isHandleDisableReferencesSuccess = _userService.HandleReferences(id);
                 if (!isHandleDisableReferencesSuccess)
                 {
                     return BadRequest(_localizer["error_handling_disable_references"].Value);
@@ -192,7 +192,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return NotFound(_localizer["user_not_found"].Value);
                 }
 
-                var isHandleRestoreReferencesSuccess = await _userService.RestoreReferences(id);
+                var isHandleRestoreReferencesSuccess = _userService.RestoreReferences(id);
                 if (!isHandleRestoreReferencesSuccess)
                 {
                     return BadRequest(_localizer["error_handling_restore_references"].Value);
