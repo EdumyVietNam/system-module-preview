@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.2.0...v2.3.0) (2026-08-01)
+
+
+### Features
+
+* **sys-module:** implement read and soft delete for exam ([3eef652](https://github.com/EdumyVietNam/SystemManagementModule/commit/3eef65294f74d29e5c8d593a0787cb2cc9cc253b))
+
+
+### Bug Fixes
+
+* ignore unused register consummer ([eb25790](https://github.com/EdumyVietNam/SystemManagementModule/commit/eb257905a176a01a20d2a5bf1527c1ed7b2f9d82))
+
 ## [2.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.1.0...v2.2.0) (2026-07-31)
 
 
