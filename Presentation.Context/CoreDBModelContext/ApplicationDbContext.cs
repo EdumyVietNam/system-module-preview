@@ -85,6 +85,9 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Đăng ký khóa học</summary>
         public DbSet<Enrollment> Enrollments { get; set; }
 
+        /// <summary>Ghi danh đề thi bán lẻ</summary>
+        public DbSet<ExamEnrollment> ExamEnrollments { get; set; }
+
         /// <summary>Chương khóa học</summary>
         public DbSet<CourseSection> CourseSections { get; set; }
 
@@ -328,6 +331,11 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Exams)
                     .HasForeignKey(e => e.CourseId)
                     .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.Lesson)
+                    .WithOne()
+                    .HasForeignKey<Exam>(e => e.LessonId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // === Question ===
@@ -444,6 +452,25 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasOne(e => e.Course)
                     .WithMany(e => e.Enrollments)
                     .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === ExamEnrollment ===
+            builder.Entity<ExamEnrollment>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.ExamId });
+
+                entity.HasIndex(e => e.ExamId);
+                entity.HasIndex(e => e.Status);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.ExamEnrollments)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Exam)
+                    .WithMany(e => e.Enrollments)
+                    .HasForeignKey(e => e.ExamId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
 

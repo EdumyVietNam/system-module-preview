@@ -115,6 +115,10 @@ namespace Presentation.Models
         [InverseProperty(nameof(ExamAttempt.User))]
         public virtual ICollection<ExamAttempt> ExamAttempts { get; set; } = new List<ExamAttempt>();
 
+        /// <summary>Danh sách đề thi bán lẻ người dùng đã mua/đăng ký</summary>
+        [InverseProperty(nameof(ExamEnrollment.User))]
+        public virtual ICollection<ExamEnrollment> ExamEnrollments { get; set; } = new List<ExamEnrollment>();
+
         /// <summary>Danh sách tài liệu người dùng đã upload (CV, bằng cấp, ...)</summary>
         [InverseProperty(nameof(UserDocument.User))]
         public virtual ICollection<UserDocument> UserDocuments { get; set; } = new List<UserDocument>();
