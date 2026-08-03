@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.4.0...v2.5.0) (2026-08-03)
+
+
+### Features
+
+* **exam:** add standalone selling and lesson binding ([9ed2a9b](https://github.com/EdumyVietNam/SystemManagementModule/commit/9ed2a9b516ceda3b49bd7d52b67f73e2a00aebd9))
+* **exam:** enforce unique attempt answers, drop essay type ([68727e0](https://github.com/EdumyVietNam/SystemManagementModule/commit/68727e064759b876e8d1a89f614864404d6bc22e))
+
+
+### Bug Fixes
+
+* **exam:** remove dead VM fields and align detail filter ([e763551](https://github.com/EdumyVietNam/SystemManagementModule/commit/e76355182954c7e499365ecc1730bfcaf4884a12))
+
 ## [2.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.3.0...v2.4.0) (2026-08-02)
 
 
