@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
 using Presentation.Model.Interfaces;
 
 namespace Presentation.Models
@@ -28,8 +29,8 @@ namespace Presentation.Models
         public int Order { get; set; } = 0;
 
         /// <summary>
-        /// Loại bài học: 0 = Video, 1 = Tài liệu, 2 = Bài viết, 3 = Bài kiểm tra
+        /// Loại bài học
         /// </summary>
-        public int Type { get; set; } = 0;
+        public LessonType Type { get; set; } = LessonType.Video;
     }
 }
