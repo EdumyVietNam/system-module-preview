@@ -1,5 +1,125 @@
 # Changelog
 
+## [2.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.4.0...v2.5.0) (2026-08-03)
+
+
+### Features
+
+* **exam:** add standalone selling and lesson binding ([9ed2a9b](https://github.com/EdumyVietNam/SystemManagementModule/commit/9ed2a9b516ceda3b49bd7d52b67f73e2a00aebd9))
+* **exam:** enforce unique attempt answers, drop essay type ([68727e0](https://github.com/EdumyVietNam/SystemManagementModule/commit/68727e064759b876e8d1a89f614864404d6bc22e))
+
+
+### Bug Fixes
+
+* **exam:** remove dead VM fields and align detail filter ([e763551](https://github.com/EdumyVietNam/SystemManagementModule/commit/e76355182954c7e499365ecc1730bfcaf4884a12))
+
+## [2.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.3.0...v2.4.0) (2026-08-02)
+
+
+### Features
+
+* **course:** add repositories and services for course sections, lessons, and resources ([d248fdf](https://github.com/EdumyVietNam/SystemManagementModule/commit/d248fdfcec6c4397af9ecfb8f317171a8e4fda46))
+
+
+### Bug Fixes
+
+* **profile:** add missing error_handling_restore_references localization ([7ed7385](https://github.com/EdumyVietNam/SystemManagementModule/commit/7ed7385521c1d1acf2ffc768cca786cd64c0e9c1))
+
+## [2.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.2.0...v2.3.0) (2026-08-01)
+
+
+### Features
+
+* **sys-module:** implement read and soft delete for exam ([3eef652](https://github.com/EdumyVietNam/SystemManagementModule/commit/3eef65294f74d29e5c8d593a0787cb2cc9cc253b))
+
+
+### Bug Fixes
+
+* ignore unused register consummer ([eb25790](https://github.com/EdumyVietNam/SystemManagementModule/commit/eb257905a176a01a20d2a5bf1527c1ed7b2f9d82))
+
+## [2.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.1.0...v2.2.0) (2026-07-31)
+
+
+### Features
+
+* **CourseManagement:** implement Course API and ViewModels ([0625724](https://github.com/EdumyVietNam/SystemManagementModule/commit/06257240cebeb9acde9e00a31fcb8a5789784ae2))
+* **system:** apply background job processing for avatar upload ([fc0344f](https://github.com/EdumyVietNam/SystemManagementModule/commit/fc0344ff27931536ea0be1a6fdfe2cd1e34c7b11))
+
+## [2.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.0.0...v2.1.0) (2026-07-26)
+
+
+### Features
+
+* add repository and service layers for Course, Exam, Voucher entities ([7126ea9](https://github.com/EdumyVietNam/SystemManagementModule/commit/7126ea956af99ca53530c89663624f17973dfaec))
+* **ProfileController:** add restore endpoint and update timestamp in delete endpoint ([9bca0ac](https://github.com/EdumyVietNam/SystemManagementModule/commit/9bca0ac7eba50477dcfbc29a9cd318e19fb7b98a))
+* **system-management:** migrate delete user endpoint and implement cascading disable ([7dccf5f](https://github.com/EdumyVietNam/SystemManagementModule/commit/7dccf5fa28f082667493bf6aa60b7576aaed7e20))
+
+## [2.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.11.0...v2.0.0) (2026-07-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* define core entities
+
+### Features
+
+* define core entities ([145f505](https://github.com/EdumyVietNam/SystemManagementModule/commit/145f505a6f5d548c86132054a717bd0290009b13))
+
+## [1.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.10.0...v1.11.0) (2026-07-19)
+
+
+### Features
+
+* add Presentation.Common assembly scanning to Autofac CommonModule ([1ede0ff](https://github.com/EdumyVietNam/SystemManagementModule/commit/1ede0ff90f156469d76e7a91c44f51463927f964))
+* Hoàn thành CRUD API cho các module Course, Document và Exam (Category & Type) ([e621387](https://github.com/EdumyVietNam/SystemManagementModule/commit/e621387f74813e879f35362f46358acfdec898e1))
+* implement Avatar endpoint with image processing and Supabase upload ([017fa8f](https://github.com/EdumyVietNam/SystemManagementModule/commit/017fa8f3457093b1fa6ab47151038a17178bc4dc))
+
+
+### Bug Fixes
+
+* Bổ sung 10 file Resource Localization cho các Controllers ([e7a4591](https://github.com/EdumyVietNam/SystemManagementModule/commit/e7a45918b70a46de78301a499452ea2ede42891d))
+* downgrade SixLabors.ImageSharp to v3.1.11 to resolve license build error ([4c8c66b](https://github.com/EdumyVietNam/SystemManagementModule/commit/4c8c66b5939377f3464a542b7732643d71674850))
+
+## [1.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.9.0...v1.10.0) (2026-07-19)
+
+
+### Features
+
+* add image processing utility with WebP conversion support ([9e7614d](https://github.com/EdumyVietNam/SystemManagementModule/commit/9e7614d4bc7557255d48df8e3f07b06687cfc30c))
+* add Supabase configuration and storage service ([d6fc4f5](https://github.com/EdumyVietNam/SystemManagementModule/commit/d6fc4f5d46903c1fe47d5d35b5f665e3f4c546ed))
+* integrate Supabase service into API with configuration ([e89befb](https://github.com/EdumyVietNam/SystemManagementModule/commit/e89befb965c3e2c53034b92dabb210a78b6c732c))
+
+
+### Bug Fixes
+
+* supabase public url ([c3dfc96](https://github.com/EdumyVietNam/SystemManagementModule/commit/c3dfc962f76076a29fe9ce4e2ef2f502d27f3aa4))
+
+## [1.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.8.0...v1.9.0) (2026-07-18)
+
+
+### Features
+
+* add GetActive flat endpoint for GradingRule, Tag, VoucherType, InstructorAppRequirement ([d26fdd9](https://github.com/EdumyVietNam/SystemManagementModule/commit/d26fdd94aa45e4abf027d3c666009bdeb8b0fcc1))
+* add GetActive tree endpoint for Occupation and SubjectCategory ([b4c130d](https://github.com/EdumyVietNam/SystemManagementModule/commit/b4c130d43799270891393238ab88ed8063ce91db))
+* add missing resource files (en/vi) for all controllers ([030049e](https://github.com/EdumyVietNam/SystemManagementModule/commit/030049e38b0326c1988205b11181a2f676cd1cfb))
+* add Parent/ParentId/Children to Occupation and SubjectCategory VMs, update AutoMapper ([8b66198](https://github.com/EdumyVietNam/SystemManagementModule/commit/8b6619813378757e9de830dc5b3f5a8b20286102))
+* complete Profile/update endpoint with AutoMapper mapping ([2e23cfc](https://github.com/EdumyVietNam/SystemManagementModule/commit/2e23cfca9282def161462ec1680a9ae7ee0403f4))
+* update CatProvinceVM hierarchy and GetActive endpoint ([91a7ed3](https://github.com/EdumyVietNam/SystemManagementModule/commit/91a7ed38ad69195efbd54372b39050e04f3734b8))
+
+## [1.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.7.0...v1.8.0) (2026-07-17)
+
+
+### Features
+
+* add PR Telegram notification workflow ([841a5fe](https://github.com/EdumyVietNam/SystemManagementModule/commit/841a5fe71487f73696fe54f3ae685cd2c2ca9303))
+* add resource files for OccupationController and CatProvinceController ([132c03c](https://github.com/EdumyVietNam/SystemManagementModule/commit/132c03cc0ea2d9421f72f5157718725a9499c885))
+* complete CRUD endpoints for province, add xml comments for all endpoints ([673371c](https://github.com/EdumyVietNam/SystemManagementModule/commit/673371cefb2809d58cfd98e144fc5f027013aca4))
+* **system-management:** implement CatSubjectCategory module and fix ReferenceChecker ([0d5dc9f](https://github.com/EdumyVietNam/SystemManagementModule/commit/0d5dc9fea6f11b02a024945f67ea58a0a6cc4f9f))
+* **system-management:** implement GradingRule module ([0d440d2](https://github.com/EdumyVietNam/SystemManagementModule/commit/0d440d2a534db47d93ac93e15bdd441e16a9a4b3))
+* **system-management:** implement InstructorApplicationRequirement module ([1cb4290](https://github.com/EdumyVietNam/SystemManagementModule/commit/1cb42900836f41ed066689626c0c55f8a2144211))
+* **system-management:** implement Tag module ([da4d824](https://github.com/EdumyVietNam/SystemManagementModule/commit/da4d8247fb6cacd03899c94d2f7e0b3957fee6d3))
+* **system-management:** implement VoucherType module ([bc29b8f](https://github.com/EdumyVietNam/SystemManagementModule/commit/bc29b8fd83dbd53dd1f4105d1ad8a92ffd18e7fe))
+
 ## [1.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v1.6.0...v1.7.0) (2026-07-14)
 
 
