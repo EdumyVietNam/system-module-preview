@@ -31,22 +31,22 @@ SystemManagementModule sử dụng **Entity Framework Core 8** với **MySQL** q
 
 Kiến trúc database được chia làm 4 phần:
 
-| Phần | Công nghệ | Số bảng | Mục đích |
-|------|-----------|---------|----------|
-| **Identity tables** | ASP.NET Core Identity | 7 | Quản lý user, role, login, claim, token |
-| **Catalog tables (CAT_\*)** | Entity Framework Core | 13 | Danh mục dùng chung cho toàn hệ thống |
-| **Core business tables** | Entity Framework Core | 19 | Khóa học, bài học, đề thi, câu hỏi, ghi danh, voucher,... |
-| **Custom table** | Entity Framework Core | 1 | `UserActionTokens` — token cho refresh/verify/reset |
+| Phần                         | Công nghệ             | Số bảng | Mục đích                                                  |
+| ---------------------------- | --------------------- | ------- | --------------------------------------------------------- |
+| **Identity tables**          | ASP.NET Core Identity | 7       | Quản lý user, role, login, claim, token                   |
+| **Catalog tables (CAT\_\*)** | Entity Framework Core | 13      | Danh mục dùng chung cho toàn hệ thống                     |
+| **Core business tables**     | Entity Framework Core | 19      | Khóa học, bài học, đề thi, câu hỏi, ghi danh, voucher,... |
+| **Custom table**             | Entity Framework Core | 1       | `UserActionTokens` — token cho refresh/verify/reset       |
 
 **Các project liên quan:**
 
-| Project | Vai trò |
-|---------|---------|
-| `Presentation.Models` | Entity models, BaseEntity, interfaces |
-| `Presentation.Context` | DbContext (`ApplicationDbContext`), Migrations, DTOs |
-| `Presentation.Repository` | Generic Repository + Custom Repositories |
-| `Presentation.Services` | Generic EntityServices + Business Services |
-| `Presentation.Extensions` | Autofac modules đăng ký DI |
+| Project                   | Vai trò                                              |
+| ------------------------- | ---------------------------------------------------- |
+| `Presentation.Models`     | Entity models, BaseEntity, interfaces                |
+| `Presentation.Context`    | DbContext (`ApplicationDbContext`), Migrations, DTOs |
+| `Presentation.Repository` | Generic Repository + Custom Repositories             |
+| `Presentation.Services`   | Generic EntityServices + Business Services           |
+| `Presentation.Extensions` | Autofac modules đăng ký DI                           |
 
 ---
 
@@ -58,9 +58,9 @@ File: `Presentation.SystemManagement.API/appsettings.json`
 
 ```json
 {
-  "ConnectionStrings": {
-    "DbConnection": "Server=db.nhathungdev.site;Port=3306;Database=lxctpfwi_edumy_master;User=...;Password=...;SslMode=none;"
-  }
+    "ConnectionStrings": {
+        "DbConnection": "Server=db.nhathungdev.site;Port=3306;Database=lxctpfwi_edumy_master;User=...;Password=...;SslMode=none;"
+    }
 }
 ```
 
@@ -134,18 +134,18 @@ public class BaseEntity : IBaseEntity
 }
 ```
 
-| Field | Type | Default | Ghi chú |
-|-------|------|---------|---------|
-| `Id` | `int` | Auto-increment | Khóa chính |
-| `Code` | `string?` | `""` | Mã duy nhất (có unique index) |
-| `Name` | `string?` | `""` | Tên danh mục |
-| `Description` | `string?` | `null` | Mô tả |
-| `IsDefault` | `bool?` | `false` | Có phải giá trị mặc định không |
-| `SortOrder` | `int?` | `0` | Thứ tự sắp xếp |
-| `CreatedAt` | `DateTime` | `DateTime.UtcNow` | Thời gian tạo |
-| `CreatedBy` | `string?` | `""` | Người tạo |
-| `UpdatedAt` | `DateTime?` | `DateTime.UtcNow` | Thời gian cập nhật |
-| `Status` | `GeneralStatus` | `Active` | Soft delete enum |
+| Field         | Type            | Default           | Ghi chú                        |
+| ------------- | --------------- | ----------------- | ------------------------------ |
+| `Id`          | `int`           | Auto-increment    | Khóa chính                     |
+| `Code`        | `string?`       | `""`              | Mã duy nhất (có unique index)  |
+| `Name`        | `string?`       | `""`              | Tên danh mục                   |
+| `Description` | `string?`       | `null`            | Mô tả                          |
+| `IsDefault`   | `bool?`         | `false`           | Có phải giá trị mặc định không |
+| `SortOrder`   | `int?`          | `0`               | Thứ tự sắp xếp                 |
+| `CreatedAt`   | `DateTime`      | `DateTime.UtcNow` | Thời gian tạo                  |
+| `CreatedBy`   | `string?`       | `""`              | Người tạo                      |
+| `UpdatedAt`   | `DateTime?`     | `DateTime.UtcNow` | Thời gian cập nhật             |
+| `Status`      | `GeneralStatus` | `Active`          | Soft delete enum               |
 
 ### 3.2 ApplicationUser
 
@@ -242,20 +242,20 @@ public class UserActionToken : BaseEntity
 }
 ```
 
-### 3.4 Catalog Entities (CAT_*)
+### 3.4 Catalog Entities (CAT\_\*)
 
 13 entity danh mục, tất cả đều kế thừa `BaseEntity`. Chia làm 2 loại:
 
 #### Tree entities (có cấu trúc cây — self-referencing FK)
 
-| Entity | Bảng | FK cha | Ghi chú |
-|--------|------|--------|---------|
-| `CAT_CourseCategory` | `CAT_CourseCategories` | `ParentId` | Phân loại khóa học (Công nghệ thông tin → Lập trình backend → .NET) |
-| `CAT_DocumentCategory` | `CAT_DocumentCategories` | `ParentId` | Phân loại tài liệu |
-| `CAT_ExamCategory` | `CAT_ExamCategories` | `ParentId` | Phân loại đề thi |
-| `CAT_SubjectCategory` | `CAT_SubjectCategories` | `ParentId` | Phân loại môn học |
-| `CAT_Province` | `CAT_Provinces` | `ParentId` | Địa bàn hành chính (Tỉnh → Huyện → Xã) |
-| `CAT_Occupation` | `CAT_Occupations` | `ParentId` | Ngành nghề (cấp cha → cấp con) |
+| Entity                 | Bảng                     | FK cha     | Ghi chú                                                             |
+| ---------------------- | ------------------------ | ---------- | ------------------------------------------------------------------- |
+| `CAT_CourseCategory`   | `CAT_CourseCategories`   | `ParentId` | Phân loại khóa học (Công nghệ thông tin → Lập trình backend → .NET) |
+| `CAT_DocumentCategory` | `CAT_DocumentCategories` | `ParentId` | Phân loại tài liệu                                                  |
+| `CAT_ExamCategory`     | `CAT_ExamCategories`     | `ParentId` | Phân loại đề thi                                                    |
+| `CAT_SubjectCategory`  | `CAT_SubjectCategories`  | `ParentId` | Phân loại môn học                                                   |
+| `CAT_Province`         | `CAT_Provinces`          | `ParentId` | Địa bàn hành chính (Tỉnh → Huyện → Xã)                              |
+| `CAT_Occupation`       | `CAT_Occupations`        | `ParentId` | Ngành nghề (cấp cha → cấp con)                                      |
 
 ```csharp
 // Ví dụ: CAT_CourseCategory
@@ -275,15 +275,15 @@ public class CAT_CourseCategory : BaseEntity
 
 #### Flat entities (không phân cấp)
 
-| Entity | Bảng | Ghi chú |
-|--------|------|---------|
-| `CAT_CourseType` | `CAT_CourseTypes` | Loại khóa học (Online, Offline, Hybrid) |
-| `CAT_DocumentType` | `CAT_DocumentTypes` | Loại tài liệu (PDF, Video, Link) |
-| `CAT_VoucherType` | `CAT_VoucherTypes` | Loại voucher (Giảm giá, Tặng kèm) |
-| `CAT_Tag` | `CAT_Tags` | Thẻ gắn cho khóa học/bài viết |
-| `CAT_InstructorApplicationRequirement` | `CAT_InstructorApplicationRequirements` | Yêu cầu khi đăng ký giảng viên |
-| `CAT_Level` | `CAT_Levels` | Trình độ học vấn (Cử nhân, Thạc sĩ, ...) |
-| `CAT_GradingRule` | `CAT_GradingRules` | Thang điểm (kèm check constraint `MinScore <= MaxScore`) |
+| Entity                                 | Bảng                                    | Ghi chú                                                  |
+| -------------------------------------- | --------------------------------------- | -------------------------------------------------------- |
+| `CAT_CourseType`                       | `CAT_CourseTypes`                       | Loại khóa học (Online, Offline, Hybrid)                  |
+| `CAT_DocumentType`                     | `CAT_DocumentTypes`                     | Loại tài liệu (PDF, Video, Link)                         |
+| `CAT_VoucherType`                      | `CAT_VoucherTypes`                      | Loại voucher (Giảm giá, Tặng kèm)                        |
+| `CAT_Tag`                              | `CAT_Tags`                              | Thẻ gắn cho khóa học/bài viết                            |
+| `CAT_InstructorApplicationRequirement` | `CAT_InstructorApplicationRequirements` | Yêu cầu khi đăng ký giảng viên                           |
+| `CAT_Level`                            | `CAT_Levels`                            | Trình độ học vấn (Cử nhân, Thạc sĩ, ...)                 |
+| `CAT_GradingRule`                      | `CAT_GradingRules`                      | Thang điểm (kèm check constraint `MinScore <= MaxScore`) |
 
 ```csharp
 // Ví dụ: CAT_GradingRule (có check constraint)
@@ -302,54 +302,54 @@ public class CAT_GradingRule : BaseEntity
 
 #### Khóa học (Course / Section / Lesson)
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `Course` | `Courses` | → `CAT_CourseTypes`, → `AspNetUsers` (Creator), → `CAT_Tags`, → `CAT_SubjectCategories` | Khóa học: Title, Price, PromotionPrice, ThumbnailUrl |
-| `CourseSection` | `CourseSections` | → Courses (Cascade) | Chương khóa học: Title, Order |
-| `Lesson` | `Lessons` | → CourseSections (Cascade) | Bài học: Order, `Type` (`LessonType` enum) |
+| Entity          | Bảng             | FK                                                                                      | Ghi chú                                              |
+| --------------- | ---------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `Course`        | `Courses`        | → `CAT_CourseTypes`, → `AspNetUsers` (Creator), → `CAT_Tags`, → `CAT_SubjectCategories` | Khóa học: Title, Price, PromotionPrice, ThumbnailUrl |
+| `CourseSection` | `CourseSections` | → Courses (Cascade)                                                                     | Chương khóa học: Title, Order                        |
+| `Lesson`        | `Lessons`        | → CourseSections (Cascade)                                                              | Bài học: Order, `Type` (`LessonType` enum)           |
 
 #### Nội dung bài học (mỗi Lesson có tối đa 1 loại nội dung — quan hệ 1:1)
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `Video` | `Videos` | → Lessons (Cascade, 1:1) | Video/encode: Url, YoutubeEmbed, VideoStatus, các field encode |
-| `Resource` | `Resources` | → Lessons (Cascade, 1:1), → `CAT_DocumentTypes` | Tài liệu tải về (pdf, word, excel) |
-| `Article` | `Articles` | → Lessons (Cascade, 1:1) | Bài viết Markdown |
+| Entity     | Bảng        | FK                                              | Ghi chú                                                        |
+| ---------- | ----------- | ----------------------------------------------- | -------------------------------------------------------------- |
+| `Video`    | `Videos`    | → Lessons (Cascade, 1:1)                        | Video/encode: Url, YoutubeEmbed, VideoStatus, các field encode |
+| `Resource` | `Resources` | → Lessons (Cascade, 1:1), → `CAT_DocumentTypes` | Tài liệu tải về (pdf, word, excel)                             |
+| `Article`  | `Articles`  | → Lessons (Cascade, 1:1)                        | Bài viết Markdown                                              |
 
 #### Đề thi & Câu hỏi
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `Exam` | `Exams` | → AspNetUsers (Creator), → Courses, → Lessons | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl khi bán lẻ |
-| `Question` | `Questions` | → AspNetUsers (Creator) | Câu hỏi trong ngân hàng đề: Content, Point |
-| `QuestionOption` | `QuestionOptions` | → Questions (Cascade) | Lựa chọn trả lời: Content, IsCorrect |
-| `ExamQuestion` | `ExamQuestions` | → Exams (Cascade), → Questions (Restrict) | Bảng trung gian N:N, PK `(ExamId, QuestionId)`, ghi đè Point, SortOrder |
+| Entity           | Bảng              | FK                                            | Ghi chú                                                                                                                                     |
+| ---------------- | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Exam`           | `Exams`           | → AspNetUsers (Creator), → Courses, → Lessons | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl khi bán lẻ |
+| `Question`       | `Questions`       | → AspNetUsers (Creator)                       | Câu hỏi trong ngân hàng đề: Content, Point                                                                                                  |
+| `QuestionOption` | `QuestionOptions` | → Questions (Cascade)                         | Lựa chọn trả lời: Content, IsCorrect                                                                                                        |
+| `ExamQuestion`   | `ExamQuestions`   | → Exams (Cascade), → Questions (Restrict)     | Bảng trung gian N:N, PK `(ExamId, QuestionId)`, ghi đè Point, SortOrder                                                                     |
 
 #### Làm bài thi
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `ExamAttempt` | `ExamAttempts` | → Exams (Cascade), → AspNetUsers (Restrict) | Lịch sử làm bài: StartAt, SubmitAt, Score, TotalCorrect |
-| `AttemptQuestion` | `AttemptQuestions` | → ExamAttempts (Cascade), → Questions (Restrict) | Câu hỏi thực tế sau random: Order |
-| `AttemptAnswer` | `AttemptAnswers` | → ExamAttempts (Cascade), → Questions (Restrict), → QuestionOptions (SetNull) | Đáp án đã chọn: SelectedOptionId |
+| Entity            | Bảng               | FK                                                                            | Ghi chú                                                 |
+| ----------------- | ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `ExamAttempt`     | `ExamAttempts`     | → Exams (Cascade), → AspNetUsers (Restrict)                                   | Lịch sử làm bài: StartAt, SubmitAt, Score, TotalCorrect |
+| `AttemptQuestion` | `AttemptQuestions` | → ExamAttempts (Cascade), → Questions (Restrict)                              | Câu hỏi thực tế sau random: Order                       |
+| `AttemptAnswer`   | `AttemptAnswers`   | → ExamAttempts (Cascade), → Questions (Restrict), → QuestionOptions (SetNull) | Đáp án đã chọn: SelectedOptionId                        |
 
 > `AttemptQuestion` và `AttemptAnswer` đều có **unique index** `(AttemptId, QuestionId)` — mỗi câu hỏi chỉ xuất hiện 1 lần trong 1 bài làm.
 
 #### Ghi danh & Voucher
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `Enrollment` | `Enrollments` | → AspNetUsers (Restrict), → Courses (Cascade) | Ghi danh khóa học, PK `(UserId, CourseId)` |
-| `ExamEnrollment` | `ExamEnrollments` | → AspNetUsers (Restrict), → Exams (Cascade) | Ghi danh đề bán lẻ, PK `(UserId, ExamId)` |
-| `Voucher` | `Vouchers` | → `CAT_VoucherTypes` (Restrict) | Mã giảm giá: DiscountType, DiscountValue, MaxUsage |
-| `UserVoucher` | `UserVouchers` | → AspNetUsers (Restrict), → Vouchers (Cascade) | Voucher user nhận được, PK `(UserId, VoucherId)` |
+| Entity           | Bảng              | FK                                             | Ghi chú                                            |
+| ---------------- | ----------------- | ---------------------------------------------- | -------------------------------------------------- |
+| `Enrollment`     | `Enrollments`     | → AspNetUsers (Restrict), → Courses (Cascade)  | Ghi danh khóa học, PK `(UserId, CourseId)`         |
+| `ExamEnrollment` | `ExamEnrollments` | → AspNetUsers (Restrict), → Exams (Cascade)    | Ghi danh đề bán lẻ, PK `(UserId, ExamId)`          |
+| `Voucher`        | `Vouchers`        | → `CAT_VoucherTypes` (Restrict)                | Mã giảm giá: DiscountType, DiscountValue, MaxUsage |
+| `UserVoucher`    | `UserVouchers`    | → AspNetUsers (Restrict), → Vouchers (Cascade) | Voucher user nhận được, PK `(UserId, VoucherId)`   |
 
 #### Giảng viên
 
-| Entity | Bảng | FK | Ghi chú |
-|--------|------|----|---------|
-| `UserDocument` | `UserDocuments` | → AspNetUsers (Cascade), → `CAT_InstructorApplicationRequirements` (Restrict) | CV, bằng cấp khi đăng ký giảng viên |
-| `InstructorRequest` | `InstructorRequests` | → AspNetUsers (Cascade) | Yêu cầu trở thành giảng viên: RequestStatus, Note |
+| Entity              | Bảng                 | FK                                                                            | Ghi chú                                           |
+| ------------------- | -------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| `UserDocument`      | `UserDocuments`      | → AspNetUsers (Cascade), → `CAT_InstructorApplicationRequirements` (Restrict) | CV, bằng cấp khi đăng ký giảng viên               |
+| `InstructorRequest` | `InstructorRequests` | → AspNetUsers (Cascade)                                                       | Yêu cầu trở thành giảng viên: RequestStatus, Note |
 
 ### 3.6 Enums
 
@@ -478,147 +478,147 @@ CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
 
 ### 4.2 Chi tiết bảng
 
-| Bảng | PK | FK | Mục đích |
-|------|----|----|----------|
-| `AspNetUsers` | `Id` (string) | → Provinces, Occupations, Levels | Người dùng |
-| `AspNetRoles` | `Id` (string) | — | Danh sách Role |
-| `AspNetUserRoles` | `UserId` + `RoleId` | → Users, → Roles | User-Role mapping |
-| `AspNetUserClaims` | `Id` (int) | → Users.Id | Claims của user |
-| `AspNetRoleClaims` | `Id` (int) | → Roles.Id | Claims của role |
-| `AspNetUserLogins` | `LoginProvider` + `ProviderKey` | → Users.Id | External logins (Google) |
-| `AspNetUserTokens` | `UserId` + `LoginProvider` + `Name` | → Users.Id | External tokens |
-| `UserActionTokens` | `Id` (int) | → Users.Id (Cascade) | Refresh/Verify/Reset tokens |
-| `CAT_CourseCategories` | `Id` (int) | → ParentId (self, NoAction) | Danh mục khóa học (cây) |
-| `CAT_CourseTypes` | `Id` (int) | — | Loại khóa học |
-| `CAT_DocumentCategories` | `Id` (int) | → ParentId (self, NoAction) | Danh mục tài liệu (cây) |
-| `CAT_DocumentTypes` | `Id` (int) | — | Loại tài liệu |
-| `CAT_ExamCategories` | `Id` (int) | → ParentId (self, NoAction) | Danh mục đề thi (cây) |
-| `CAT_GradingRules` | `Id` (int) | — (CHECK: MinScore <= MaxScore) | Thang điểm |
-| `CAT_InstructorApplicationRequirements` | `Id` (int) | — | Yêu cầu giảng viên |
-| `CAT_Levels` | `Id` (int) | — | Trình độ học vấn |
-| `CAT_Occupations` | `Id` (int) | → ParentId (self, NoAction) | Ngành nghề (cây) |
-| `CAT_Provinces` | `Id` (int) | → ParentId (self, NoAction) | Địa bàn hành chính (cây) |
-| `CAT_SubjectCategories` | `Id` (int) | → ParentId (self, NoAction) | Danh mục môn học (cây) |
-| `CAT_Tags` | `Id` (int) | — | Thẻ |
-| `CAT_VoucherTypes` | `Id` (int) | — | Loại voucher |
-| `Courses` | `Id` (int) | → CourseTypes, Users (Creator), Tags, SubjectCategories | Khóa học |
-| `CourseSections` | `Id` (int) | → Courses (Cascade) | Chương khóa học |
-| `Lessons` | `Id` (int) | → CourseSections (Cascade) | Bài học (có `Type` = LessonType) |
-| `Videos` | `Id` (int) | → Lessons (Cascade, 1:1) | Video bài học + metadata encode |
-| `Resources` | `Id` (int) | → Lessons (Cascade, 1:1), → CAT_DocumentTypes | Tài liệu bài học |
-| `Articles` | `Id` (int) | → Lessons (Cascade, 1:1) | Bài viết Markdown |
-| `Exams` | `Id` (int) | → Users (Creator), → Courses, → Lessons | Đề thi (2 loại: đi kèm/bán lẻ) |
-| `Questions` | `Id` (int) | → Users (Creator) | Câu hỏi ngân hàng đề |
-| `QuestionOptions` | `Id` (int) | → Questions (Cascade) | Lựa chọn trả lời |
-| `ExamQuestions` | `ExamId` + `QuestionId` | → Exams (Cascade), → Questions (Restrict) | N:N đề thi — câu hỏi |
-| `ExamAttempts` | `Id` (int) | → Exams (Cascade), → Users (Restrict) | Lịch sử làm bài |
-| `AttemptQuestions` | `Id` (int) | → ExamAttempts (Cascade), → Questions (Restrict) | Câu hỏi thực tế trong bài làm |
-| `AttemptAnswers` | `Id` (int) | → ExamAttempts (Cascade), → Questions (Restrict), → QuestionOptions (SetNull) | Đáp án đã chọn |
-| `Enrollments` | `UserId` + `CourseId` | → Users (Restrict), → Courses (Cascade) | Ghi danh khóa học |
-| `ExamEnrollments` | `UserId` + `ExamId` | → Users (Restrict), → Exams (Cascade) | Ghi danh đề bán lẻ |
-| `Vouchers` | `Id` (int) | → CAT_VoucherTypes (Restrict) | Mã giảm giá |
-| `UserVouchers` | `UserId` + `VoucherId` | → Users (Restrict), → Vouchers (Cascade) | Voucher của user |
-| `UserDocuments` | `Id` (int) | → Users (Cascade), → CAT_InstructorApplicationRequirements (Restrict) | Tài liệu giảng viên |
-| `InstructorRequests` | `Id` (int) | → Users (Cascade) | Yêu cầu trở thành giảng viên |
+| Bảng                                    | PK                                  | FK                                                                            | Mục đích                         |
+| --------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- | -------------------------------- |
+| `AspNetUsers`                           | `Id` (string)                       | → Provinces, Occupations, Levels                                              | Người dùng                       |
+| `AspNetRoles`                           | `Id` (string)                       | —                                                                             | Danh sách Role                   |
+| `AspNetUserRoles`                       | `UserId` + `RoleId`                 | → Users, → Roles                                                              | User-Role mapping                |
+| `AspNetUserClaims`                      | `Id` (int)                          | → Users.Id                                                                    | Claims của user                  |
+| `AspNetRoleClaims`                      | `Id` (int)                          | → Roles.Id                                                                    | Claims của role                  |
+| `AspNetUserLogins`                      | `LoginProvider` + `ProviderKey`     | → Users.Id                                                                    | External logins (Google)         |
+| `AspNetUserTokens`                      | `UserId` + `LoginProvider` + `Name` | → Users.Id                                                                    | External tokens                  |
+| `UserActionTokens`                      | `Id` (int)                          | → Users.Id (Cascade)                                                          | Refresh/Verify/Reset tokens      |
+| `CAT_CourseCategories`                  | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục khóa học (cây)          |
+| `CAT_CourseTypes`                       | `Id` (int)                          | —                                                                             | Loại khóa học                    |
+| `CAT_DocumentCategories`                | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục tài liệu (cây)          |
+| `CAT_DocumentTypes`                     | `Id` (int)                          | —                                                                             | Loại tài liệu                    |
+| `CAT_ExamCategories`                    | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục đề thi (cây)            |
+| `CAT_GradingRules`                      | `Id` (int)                          | — (CHECK: MinScore <= MaxScore)                                               | Thang điểm                       |
+| `CAT_InstructorApplicationRequirements` | `Id` (int)                          | —                                                                             | Yêu cầu giảng viên               |
+| `CAT_Levels`                            | `Id` (int)                          | —                                                                             | Trình độ học vấn                 |
+| `CAT_Occupations`                       | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Ngành nghề (cây)                 |
+| `CAT_Provinces`                         | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Địa bàn hành chính (cây)         |
+| `CAT_SubjectCategories`                 | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục môn học (cây)           |
+| `CAT_Tags`                              | `Id` (int)                          | —                                                                             | Thẻ                              |
+| `CAT_VoucherTypes`                      | `Id` (int)                          | —                                                                             | Loại voucher                     |
+| `Courses`                               | `Id` (int)                          | → CourseTypes, Users (Creator), Tags, SubjectCategories                       | Khóa học                         |
+| `CourseSections`                        | `Id` (int)                          | → Courses (Cascade)                                                           | Chương khóa học                  |
+| `Lessons`                               | `Id` (int)                          | → CourseSections (Cascade)                                                    | Bài học (có `Type` = LessonType) |
+| `Videos`                                | `Id` (int)                          | → Lessons (Cascade, 1:1)                                                      | Video bài học + metadata encode  |
+| `Resources`                             | `Id` (int)                          | → Lessons (Cascade, 1:1), → CAT_DocumentTypes                                 | Tài liệu bài học                 |
+| `Articles`                              | `Id` (int)                          | → Lessons (Cascade, 1:1)                                                      | Bài viết Markdown                |
+| `Exams`                                 | `Id` (int)                          | → Users (Creator), → Courses, → Lessons                                       | Đề thi (2 loại: đi kèm/bán lẻ)   |
+| `Questions`                             | `Id` (int)                          | → Users (Creator)                                                             | Câu hỏi ngân hàng đề             |
+| `QuestionOptions`                       | `Id` (int)                          | → Questions (Cascade)                                                         | Lựa chọn trả lời                 |
+| `ExamQuestions`                         | `ExamId` + `QuestionId`             | → Exams (Cascade), → Questions (Restrict)                                     | N:N đề thi — câu hỏi             |
+| `ExamAttempts`                          | `Id` (int)                          | → Exams (Cascade), → Users (Restrict)                                         | Lịch sử làm bài                  |
+| `AttemptQuestions`                      | `Id` (int)                          | → ExamAttempts (Cascade), → Questions (Restrict)                              | Câu hỏi thực tế trong bài làm    |
+| `AttemptAnswers`                        | `Id` (int)                          | → ExamAttempts (Cascade), → Questions (Restrict), → QuestionOptions (SetNull) | Đáp án đã chọn                   |
+| `Enrollments`                           | `UserId` + `CourseId`               | → Users (Restrict), → Courses (Cascade)                                       | Ghi danh khóa học                |
+| `ExamEnrollments`                       | `UserId` + `ExamId`                 | → Users (Restrict), → Exams (Cascade)                                         | Ghi danh đề bán lẻ               |
+| `Vouchers`                              | `Id` (int)                          | → CAT_VoucherTypes (Restrict)                                                 | Mã giảm giá                      |
+| `UserVouchers`                          | `UserId` + `VoucherId`              | → Users (Restrict), → Vouchers (Cascade)                                      | Voucher của user                 |
+| `UserDocuments`                         | `Id` (int)                          | → Users (Cascade), → CAT_InstructorApplicationRequirements (Restrict)         | Tài liệu giảng viên              |
+| `InstructorRequests`                    | `Id` (int)                          | → Users (Cascade)                                                             | Yêu cầu trở thành giảng viên     |
 
 ### 4.3 Indexes
 
-| Bảng | Index | Unique |
-|------|-------|--------|
-| `AspNetUsers` | `IX_AspNetUsers_GoogleId` | Yes |
-| `AspNetUsers` | `IX_AspNetUsers_CreatedAt` | No |
-| `AspNetUsers` | `UserNameIndex` (`NormalizedUserName`) | Yes |
-| `AspNetUsers` | `EmailIndex` (`NormalizedEmail`) | No |
-| `AspNetUsers` | `IX_AspNetUsers_LevelId` | No |
-| `AspNetUsers` | `IX_AspNetUsers_OccupationId` | No |
-| `AspNetUsers` | `IX_AspNetUsers_ProvinceId` | No |
-| `AspNetRoles` | `RoleNameIndex` (`NormalizedName`) | Yes |
-| `UserActionTokens` | `IX_UserActionTokens_TokenHash` | Yes |
-| `UserActionTokens` | `IX_UserActionTokens_UserId` | No |
-| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Code` | Yes |
-| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Name` | No |
-| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Status` | No |
-| Tree entities | `IX_CAT_{Entity}_ParentId` | No |
-| `Courses` | `IX_Courses_CourseTypeId` | No |
-| `Courses` | `IX_Courses_CreatorId` | No |
-| `Courses` | `IX_Courses_TagId` | No |
-| `Courses` | `IX_Courses_SubjectCategoryId` | No |
-| `Courses` | `IX_Courses_Status` | No |
-| `CourseSections` | `IX_CourseSections_CourseId` | No |
-| `Lessons` | `IX_Lessons_SectionId` | No |
-| `Videos` | `IX_Videos_LessonId` | Yes |
-| `Videos` | `IX_Videos_VideoStatus` | No |
-| `Videos` | `IX_Videos_JobId` | No |
-| `Resources` | `IX_Resources_LessonId` | Yes |
-| `Resources` | `IX_Resources_DocumentTypeId` | No |
-| `Articles` | `IX_Articles_LessonId` | Yes |
-| `Exams` | `IX_Exams_CreatorId` | No |
-| `Exams` | `IX_Exams_CourseId` | No |
-| `Exams` | `IX_Exams_LessonId` | Yes |
-| `Exams` | `IX_Exams_Status` | No |
-| `Questions` | `IX_Questions_CreatorId` | No |
-| `Questions` | `IX_Questions_Status` | No |
-| `QuestionOptions` | `IX_QuestionOptions_QuestionId` | No |
-| `ExamQuestions` | PK (`ExamId` + `QuestionId`) | Yes |
-| `ExamQuestions` | `IX_ExamQuestions_QuestionId` | No |
-| `ExamAttempts` | `IX_ExamAttempts_ExamId` | No |
-| `ExamAttempts` | `IX_ExamAttempts_UserId` | No |
-| `AttemptQuestions` | `IX_AttemptQuestions_AttemptId_QuestionId` | Yes |
-| `AttemptQuestions` | `IX_AttemptQuestions_QuestionId` | No |
-| `AttemptAnswers` | `IX_AttemptAnswers_AttemptId_QuestionId` | Yes |
-| `AttemptAnswers` | `IX_AttemptAnswers_QuestionId` | No |
-| `AttemptAnswers` | `IX_AttemptAnswers_SelectedOptionId` | No |
-| `Enrollments` | PK (`UserId` + `CourseId`) | Yes |
-| `Enrollments` | `IX_Enrollments_CourseId` | No |
-| `Enrollments` | `IX_Enrollments_Status` | No |
-| `ExamEnrollments` | PK (`UserId` + `ExamId`) | Yes |
-| `ExamEnrollments` | `IX_ExamEnrollments_ExamId` | No |
-| `ExamEnrollments` | `IX_ExamEnrollments_Status` | No |
-| `Vouchers` | `IX_Vouchers_Code` | Yes |
-| `Vouchers` | `IX_Vouchers_VoucherTypeId` | No |
-| `Vouchers` | `IX_Vouchers_Status` | No |
-| `UserVouchers` | PK (`UserId` + `VoucherId`) | Yes |
-| `UserVouchers` | `IX_UserVouchers_VoucherId` | No |
-| `UserDocuments` | `IX_UserDocuments_UserId` | No |
-| `UserDocuments` | `IX_UserDocuments_ApplicationTypeId` | No |
-| `UserDocuments` | `IX_UserDocuments_Status` | No |
-| `InstructorRequests` | `IX_InstructorRequests_UserId` | No |
+| Bảng                 | Index                                      | Unique |
+| -------------------- | ------------------------------------------ | ------ |
+| `AspNetUsers`        | `IX_AspNetUsers_GoogleId`                  | Yes    |
+| `AspNetUsers`        | `IX_AspNetUsers_CreatedAt`                 | No     |
+| `AspNetUsers`        | `UserNameIndex` (`NormalizedUserName`)     | Yes    |
+| `AspNetUsers`        | `EmailIndex` (`NormalizedEmail`)           | No     |
+| `AspNetUsers`        | `IX_AspNetUsers_LevelId`                   | No     |
+| `AspNetUsers`        | `IX_AspNetUsers_OccupationId`              | No     |
+| `AspNetUsers`        | `IX_AspNetUsers_ProvinceId`                | No     |
+| `AspNetRoles`        | `RoleNameIndex` (`NormalizedName`)         | Yes    |
+| `UserActionTokens`   | `IX_UserActionTokens_TokenHash`            | Yes    |
+| `UserActionTokens`   | `IX_UserActionTokens_UserId`               | No     |
+| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Code`                     | Yes    |
+| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Name`                     | No     |
+| `CAT_*` (mỗi entity) | `IX_CAT_{Entity}_Status`                   | No     |
+| Tree entities        | `IX_CAT_{Entity}_ParentId`                 | No     |
+| `Courses`            | `IX_Courses_CourseTypeId`                  | No     |
+| `Courses`            | `IX_Courses_CreatorId`                     | No     |
+| `Courses`            | `IX_Courses_TagId`                         | No     |
+| `Courses`            | `IX_Courses_SubjectCategoryId`             | No     |
+| `Courses`            | `IX_Courses_Status`                        | No     |
+| `CourseSections`     | `IX_CourseSections_CourseId`               | No     |
+| `Lessons`            | `IX_Lessons_SectionId`                     | No     |
+| `Videos`             | `IX_Videos_LessonId`                       | Yes    |
+| `Videos`             | `IX_Videos_VideoStatus`                    | No     |
+| `Videos`             | `IX_Videos_JobId`                          | No     |
+| `Resources`          | `IX_Resources_LessonId`                    | Yes    |
+| `Resources`          | `IX_Resources_DocumentTypeId`              | No     |
+| `Articles`           | `IX_Articles_LessonId`                     | Yes    |
+| `Exams`              | `IX_Exams_CreatorId`                       | No     |
+| `Exams`              | `IX_Exams_CourseId`                        | No     |
+| `Exams`              | `IX_Exams_LessonId`                        | Yes    |
+| `Exams`              | `IX_Exams_Status`                          | No     |
+| `Questions`          | `IX_Questions_CreatorId`                   | No     |
+| `Questions`          | `IX_Questions_Status`                      | No     |
+| `QuestionOptions`    | `IX_QuestionOptions_QuestionId`            | No     |
+| `ExamQuestions`      | PK (`ExamId` + `QuestionId`)               | Yes    |
+| `ExamQuestions`      | `IX_ExamQuestions_QuestionId`              | No     |
+| `ExamAttempts`       | `IX_ExamAttempts_ExamId`                   | No     |
+| `ExamAttempts`       | `IX_ExamAttempts_UserId`                   | No     |
+| `AttemptQuestions`   | `IX_AttemptQuestions_AttemptId_QuestionId` | Yes    |
+| `AttemptQuestions`   | `IX_AttemptQuestions_QuestionId`           | No     |
+| `AttemptAnswers`     | `IX_AttemptAnswers_AttemptId_QuestionId`   | Yes    |
+| `AttemptAnswers`     | `IX_AttemptAnswers_QuestionId`             | No     |
+| `AttemptAnswers`     | `IX_AttemptAnswers_SelectedOptionId`       | No     |
+| `Enrollments`        | PK (`UserId` + `CourseId`)                 | Yes    |
+| `Enrollments`        | `IX_Enrollments_CourseId`                  | No     |
+| `Enrollments`        | `IX_Enrollments_Status`                    | No     |
+| `ExamEnrollments`    | PK (`UserId` + `ExamId`)                   | Yes    |
+| `ExamEnrollments`    | `IX_ExamEnrollments_ExamId`                | No     |
+| `ExamEnrollments`    | `IX_ExamEnrollments_Status`                | No     |
+| `Vouchers`           | `IX_Vouchers_Code`                         | Yes    |
+| `Vouchers`           | `IX_Vouchers_VoucherTypeId`                | No     |
+| `Vouchers`           | `IX_Vouchers_Status`                       | No     |
+| `UserVouchers`       | PK (`UserId` + `VoucherId`)                | Yes    |
+| `UserVouchers`       | `IX_UserVouchers_VoucherId`                | No     |
+| `UserDocuments`      | `IX_UserDocuments_UserId`                  | No     |
+| `UserDocuments`      | `IX_UserDocuments_ApplicationTypeId`       | No     |
+| `UserDocuments`      | `IX_UserDocuments_Status`                  | No     |
+| `InstructorRequests` | `IX_InstructorRequests_UserId`             | No     |
 
 ### 4.4 Delete Behaviors
 
-| Relationship | Behavior | Ghi chú |
-|-------------|----------|---------|
-| UserActionToken → ApplicationUser | Cascade | Xóa user → xóa token |
-| ApplicationUser → Province/Occupation/Level | SetNull | Xóa danh mục → user giữ nguyên, FK về null |
-| Tree entity → Parent (self) | NoAction | Không tự động xóa cha khi xóa con |
-| Course → CourseType | Restrict | Không xóa loại khóa học đang có khóa học |
-| Course → Creator (User) | Restrict | Không xóa user đang là tác giả khóa học |
-| Course → Tag / SubjectCategory | SetNull | Xóa tag/danh mục → khóa học giữ nguyên |
-| CourseSection → Course | Cascade | Xóa khóa học → xóa các chương |
-| Lesson → CourseSection | Cascade | Xóa chương → xóa bài học |
-| Video / Resource / Article → Lesson | Cascade | Xóa bài học → xóa nội dung (1:1) |
-| Exam → Creator (User) | Restrict | Không xóa user đang là tác giả đề thi |
-| Exam → Course | SetNull | Xóa khóa học → đề thi vẫn còn (chuyển về bán lẻ) |
-| Exam → Lesson | SetNull | Xóa bài học → đề thi vẫn còn |
-| Question → Creator (User) | Restrict | Không xóa user đang là tác giả câu hỏi |
-| QuestionOption → Question | Cascade | Xóa câu hỏi → xóa lựa chọn |
-| ExamQuestion → Exam | Cascade | Xóa đề thi → xóa liên kết câu hỏi |
-| ExamQuestion → Question | Restrict | Không xóa câu hỏi đang được dùng trong đề thi |
-| ExamAttempt → Exam | Cascade | Xóa đề thi → xóa lịch sử làm bài |
-| ExamAttempt → User | Restrict | Không xóa user có lịch sử thi |
-| AttemptQuestion / AttemptAnswer → ExamAttempt | Cascade | Xóa bài làm → xóa chi tiết |
-| AttemptQuestion / AttemptAnswer → Question | Restrict | Không xóa câu hỏi đang có trong bài làm |
-| AttemptAnswer → QuestionOption | SetNull | Xóa lựa chọn → đáp án giữ nguyên |
-| Enrollment → User | Restrict | Không xóa user đã ghi danh |
-| Enrollment → Course | Cascade | Xóa khóa học → xóa ghi danh |
-| ExamEnrollment → User | Restrict | Không xóa user đã mua đề |
-| ExamEnrollment → Exam | Cascade | Xóa đề bán lẻ → xóa ghi danh |
-| UserDocument → User | Cascade | Xóa user → xóa tài liệu |
-| UserDocument → CAT_InstructorApplicationRequirement | Restrict | Không xóa yêu cầu đang có tài liệu |
-| InstructorRequest → User | Cascade | Xóa user → xóa yêu cầu |
-| Voucher → CAT_VoucherType | Restrict | Không xóa loại voucher đang có voucher |
-| UserVoucher → User | Restrict | Không xóa user đã nhận voucher |
-| UserVoucher → Voucher | Cascade | Xóa voucher → xóa bản ghi nhận voucher |
+| Relationship                                        | Behavior | Ghi chú                                          |
+| --------------------------------------------------- | -------- | ------------------------------------------------ |
+| UserActionToken → ApplicationUser                   | Cascade  | Xóa user → xóa token                             |
+| ApplicationUser → Province/Occupation/Level         | SetNull  | Xóa danh mục → user giữ nguyên, FK về null       |
+| Tree entity → Parent (self)                         | NoAction | Không tự động xóa cha khi xóa con                |
+| Course → CourseType                                 | Restrict | Không xóa loại khóa học đang có khóa học         |
+| Course → Creator (User)                             | Restrict | Không xóa user đang là tác giả khóa học          |
+| Course → Tag / SubjectCategory                      | SetNull  | Xóa tag/danh mục → khóa học giữ nguyên           |
+| CourseSection → Course                              | Cascade  | Xóa khóa học → xóa các chương                    |
+| Lesson → CourseSection                              | Cascade  | Xóa chương → xóa bài học                         |
+| Video / Resource / Article → Lesson                 | Cascade  | Xóa bài học → xóa nội dung (1:1)                 |
+| Exam → Creator (User)                               | Restrict | Không xóa user đang là tác giả đề thi            |
+| Exam → Course                                       | SetNull  | Xóa khóa học → đề thi vẫn còn (chuyển về bán lẻ) |
+| Exam → Lesson                                       | SetNull  | Xóa bài học → đề thi vẫn còn                     |
+| Question → Creator (User)                           | Restrict | Không xóa user đang là tác giả câu hỏi           |
+| QuestionOption → Question                           | Cascade  | Xóa câu hỏi → xóa lựa chọn                       |
+| ExamQuestion → Exam                                 | Cascade  | Xóa đề thi → xóa liên kết câu hỏi                |
+| ExamQuestion → Question                             | Restrict | Không xóa câu hỏi đang được dùng trong đề thi    |
+| ExamAttempt → Exam                                  | Cascade  | Xóa đề thi → xóa lịch sử làm bài                 |
+| ExamAttempt → User                                  | Restrict | Không xóa user có lịch sử thi                    |
+| AttemptQuestion / AttemptAnswer → ExamAttempt       | Cascade  | Xóa bài làm → xóa chi tiết                       |
+| AttemptQuestion / AttemptAnswer → Question          | Restrict | Không xóa câu hỏi đang có trong bài làm          |
+| AttemptAnswer → QuestionOption                      | SetNull  | Xóa lựa chọn → đáp án giữ nguyên                 |
+| Enrollment → User                                   | Restrict | Không xóa user đã ghi danh                       |
+| Enrollment → Course                                 | Cascade  | Xóa khóa học → xóa ghi danh                      |
+| ExamEnrollment → User                               | Restrict | Không xóa user đã mua đề                         |
+| ExamEnrollment → Exam                               | Cascade  | Xóa đề bán lẻ → xóa ghi danh                     |
+| UserDocument → User                                 | Cascade  | Xóa user → xóa tài liệu                          |
+| UserDocument → CAT_InstructorApplicationRequirement | Restrict | Không xóa yêu cầu đang có tài liệu               |
+| InstructorRequest → User                            | Cascade  | Xóa user → xóa yêu cầu                           |
+| Voucher → CAT_VoucherType                           | Restrict | Không xóa loại voucher đang có voucher           |
+| UserVoucher → User                                  | Restrict | Không xóa user đã nhận voucher                   |
+| UserVoucher → Voucher                               | Cascade  | Xóa voucher → xóa bản ghi nhận voucher           |
 
 ---
 
@@ -998,7 +998,7 @@ builder.Entity<ApplicationUser>()
     .HasQueryFilter(x => x.Status != GeneralStatus.Deleted);
 ```
 
-Các entity CAT_* mặc định không có global filter — soft delete do repository xử lý qua `IsDuplicateCode`.
+Các entity CAT\_\* mặc định không có global filter — soft delete do repository xử lý qua `IsDuplicateCode`.
 
 ### 5.4 SaveChangesAsync override
 
@@ -1028,13 +1028,13 @@ Xử lý tự động cho **tất cả entity kế thừa BaseEntity** (13 CAT +
 
 ### 5.5 Các điểm quan trọng
 
-| Thành phần | Mô tả |
-|------------|-------|
-| `IdentityDbContext<ApplicationUser>` | Kế thừa Identity, tự động tạo 7 bảng AspNet* |
-| 33 DbSet | 13 CAT + 1 UserActionToken + 19 core business |
-| Fluent API | Indexes, delete behaviors, check constraint, PK composite |
-| `HasQueryFilter` | Global filter: loại trừ user có `Status == Deleted` |
-| `SaveChangesAsync` override | Auto-assign `CreatedAt`/`UpdatedAt` cho mọi entity |
+| Thành phần                           | Mô tả                                                     |
+| ------------------------------------ | --------------------------------------------------------- |
+| `IdentityDbContext<ApplicationUser>` | Kế thừa Identity, tự động tạo 7 bảng AspNet\*             |
+| 33 DbSet                             | 13 CAT + 1 UserActionToken + 19 core business             |
+| Fluent API                           | Indexes, delete behaviors, check constraint, PK composite |
+| `HasQueryFilter`                     | Global filter: loại trừ user có `Status == Deleted`       |
+| `SaveChangesAsync` override          | Auto-assign `CreatedAt`/`UpdatedAt` cho mọi entity        |
 
 ---
 
@@ -1053,29 +1053,30 @@ Presentation.Context/                          # DbContext project
 ```
 
 **Giải thích file migration:**
+
 - `{Timestamp}_{Name}.cs` — code Up/Down do developer viết + auto-gen
 - `{Timestamp}_{Name}.Designer.cs` — EF tự sinh, **không sửa tay** (chứa metadata của migration)
 - `ApplicationDbContextModelSnapshot.cs` — ảnh chụp toàn bộ model, **không sửa tay**, EF dùng để diff khi add migration mới
 
 ### 6.2 Migration hiện có
 
-| Migration | Mô tả |
-|-----------|-------|
-| `20260712074947_InitialCreate` | Tạo **toàn bộ** 21 bảng: 7 Identity + 13 CAT + UserActionTokens + __EFMigrationsHistory |
-| `20260721063530_AddCoreBusinessEntities` | Tạo 18 bảng nghiệp vụ: Courses, Exams, Questions, QuestionOptions, ExamQuestions, ExamAttempts, AttemptQuestions, AttemptAnswers, Enrollments, CourseSections, Lessons, Videos, Resources, Articles, UserDocuments, InstructorRequests, Vouchers, UserVouchers. Thêm cột `UpdatedAt` cho 14 bảng BaseEntity |
-| `20260727084726_addFieldVideoManagementBuffer` | Thêm các field encode video vào `Videos` (Duration, Codec, VideoStatus, JobId, OriginalFileName, EncodedFileName, StoragePath,...) + index `IX_Videos_JobId`, `IX_Videos_VideoStatus` |
-| `20260803032834_AddUniqueAttemptIndexesAndRemoveQuestionType` | Xóa cột `QuestionType` khỏi `Questions`; thay index `IX_AttemptQuestions_AttemptId`/`IX_AttemptAnswers_AttemptId` bằng unique composite `IX_AttemptQuestions_AttemptId_QuestionId` và `IX_AttemptAnswers_AttemptId_QuestionId` |
-| `20260803034455_AddExamSellingFields` | Thêm vào `Exams`: `LessonId` (unique, 1:1 với Lesson, FK SetNull), `Price`, `PromotionPrice`, `ThumbnailUrl`. Tạo bảng `ExamEnrollments` (PK `UserId`+`ExamId`, FK User Restrict — Exam Cascade) |
+| Migration                                                     | Mô tả                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20260712074947_InitialCreate`                                | Tạo **toàn bộ** 21 bảng: 7 Identity + 13 CAT + UserActionTokens + \_\_EFMigrationsHistory                                                                                                                                                                                                                   |
+| `20260721063530_AddCoreBusinessEntities`                      | Tạo 18 bảng nghiệp vụ: Courses, Exams, Questions, QuestionOptions, ExamQuestions, ExamAttempts, AttemptQuestions, AttemptAnswers, Enrollments, CourseSections, Lessons, Videos, Resources, Articles, UserDocuments, InstructorRequests, Vouchers, UserVouchers. Thêm cột `UpdatedAt` cho 14 bảng BaseEntity |
+| `20260727084726_addFieldVideoManagementBuffer`                | Thêm các field encode video vào `Videos` (Duration, Codec, VideoStatus, JobId, OriginalFileName, EncodedFileName, StoragePath,...) + index `IX_Videos_JobId`, `IX_Videos_VideoStatus`                                                                                                                       |
+| `20260803032834_AddUniqueAttemptIndexesAndRemoveQuestionType` | Xóa cột `QuestionType` khỏi `Questions`; thay index `IX_AttemptQuestions_AttemptId`/`IX_AttemptAnswers_AttemptId` bằng unique composite `IX_AttemptQuestions_AttemptId_QuestionId` và `IX_AttemptAnswers_AttemptId_QuestionId`                                                                              |
+| `20260803034455_AddExamSellingFields`                         | Thêm vào `Exams`: `LessonId` (unique, 1:1 với Lesson, FK SetNull), `Price`, `PromotionPrice`, `ThumbnailUrl`. Tạo bảng `ExamEnrollments` (PK `UserId`+`ExamId`, FK User Restrict — Exam Cascade)                                                                                                            |
 
 ### 6.3 Cấu hình dự án (quan trọng)
 
-| Yếu tố | Giá trị |
-|--------|---------|
-| **DbContext project** | `Presentation.Context` |
-| **Startup project** | `Presentation.SystemManagement.API` |
-| **Namespace migrations** | `Presentation.Context.Migrations` |
-| **Design package** | `Microsoft.EntityFrameworkCore.Design 8.0.14` (trong API project, `PrivateAssets=all`) |
-| **Output migrations** | Mặc định: thư mục `Migrations/` trong DbContext project |
+| Yếu tố                   | Giá trị                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| **DbContext project**    | `Presentation.Context`                                                                 |
+| **Startup project**      | `Presentation.SystemManagement.API`                                                    |
+| **Namespace migrations** | `Presentation.Context.Migrations`                                                      |
+| **Design package**       | `Microsoft.EntityFrameworkCore.Design 8.0.14` (trong API project, `PrivateAssets=all`) |
+| **Output migrations**    | Mặc định: thư mục `Migrations/` trong DbContext project                                |
 
 ### 6.4 Các thao tác Migration
 
@@ -1088,6 +1089,7 @@ dotnet ef migrations add {MigrationName} \
 ```
 
 Ví dụ:
+
 ```bash
 dotnet ef migrations add AddNewCatalogField \
   --project Presentation.Context \
@@ -1095,6 +1097,7 @@ dotnet ef migrations add AddNewCatalogField \
 ```
 
 **Quy tắc đặt tên Migration:**
+
 - PascalCase, mô tả rõ hành động + đối tượng
 - Ví dụ: `AddEmailIndex`, `UpdateUserTable`, `SeedDefaultRoles`, `AddUserActionTokenStatusColumn`
 
@@ -1210,11 +1213,11 @@ public class RoleConfiguration : IEntityTypeConfiguration<IdentityRole>
 
 #### 6.5.2 Khi nào cần migration mới cho seed data
 
-| Tình huống | Cách làm |
-|------------|----------|
-| Thêm role mới | Thêm vào `HasData()`, tạo migration mới |
+| Tình huống    | Cách làm                                          |
+| ------------- | ------------------------------------------------- |
+| Thêm role mới | Thêm vào `HasData()`, tạo migration mới           |
 | Sửa role name | Tạo migration tay `migrationBuilder.UpdateData()` |
-| Xoá role | Tạo migration tay `migrationBuilder.DeleteData()` |
+| Xoá role      | Tạo migration tay `migrationBuilder.DeleteData()` |
 
 ### 6.6 Migration và Git
 
@@ -1245,31 +1248,32 @@ git diff --cached
 Với môi trường production, **không dùng** `dotnet ef database update` tự động. Thay vào đó:
 
 1. **Tạo script SQL** từ migration:
-   ```bash
-   dotnet ef migrations script --idempotent -o deploy/migration.sql
-   ```
+
+    ```bash
+    dotnet ef migrations script --idempotent -o deploy/migration.sql
+    ```
 
 2. **Chạy script thủ công** hoặc qua công cụ database migration (Flyway, Liquibase, GitHub Actions)
 
 3. Hoặc dùng **code-first** với `context.Database.Migrate()` trong startup (chỉ development):
-   ```csharp
-   if (app.Environment.IsDevelopment())
-   {
-       using var scope = app.Services.CreateScope();
-       var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-       db.Database.Migrate();
-   }
-   ```
+    ```csharp
+    if (app.Environment.IsDevelopment())
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.Database.Migrate();
+    }
+    ```
 
 ### 6.8 Xử lý lỗi thường gặp
 
-| Lỗi | Nguyên nhân | Cách xử lý |
-|-----|-------------|-------------|
-| `No project was found` | Sai `--project` path | Kiểm tra đường dẫn đến `.csproj` |
-| `No DbContext found` | Sai `--startup-project` hoặc DbContext không được register | Kiểm tra `AddDbContext<>()` trong Program.cs |
-| `Cannot remove migration '{name}'` | Migration đã được apply vào DB | `dotnet ef database update {PreviousMigration}` rồi mới remove |
-| `An error occurred while accessing the database` | Connection string sai hoặc DB offline | Kiểm tra `ConnectionStrings:DbConnection` |
-| `There is no __EFMigrationsHistory table` | Chưa apply migration nào | Chạy `dotnet ef database update` |
+| Lỗi                                              | Nguyên nhân                                                | Cách xử lý                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------- |
+| `No project was found`                           | Sai `--project` path                                       | Kiểm tra đường dẫn đến `.csproj`                               |
+| `No DbContext found`                             | Sai `--startup-project` hoặc DbContext không được register | Kiểm tra `AddDbContext<>()` trong Program.cs                   |
+| `Cannot remove migration '{name}'`               | Migration đã được apply vào DB                             | `dotnet ef database update {PreviousMigration}` rồi mới remove |
+| `An error occurred while accessing the database` | Connection string sai hoặc DB offline                      | Kiểm tra `ConnectionStrings:DbConnection`                      |
+| `There is no __EFMigrationsHistory table`        | Chưa apply migration nào                                   | Chạy `dotnet ef database update`                               |
 
 ---
 
@@ -1441,7 +1445,7 @@ builder.Entity<ApplicationUser>()
     .HasQueryFilter(x => x.Status != GeneralStatus.Deleted);
 ```
 
-Chỉ áp dụng cho `ApplicationUser`. Các entity CAT_* hiện không có global filter.
+Chỉ áp dụng cho `ApplicationUser`. Các entity CAT\_\* hiện không có global filter.
 
 ### 9.3 IsDuplicateCode
 
@@ -1488,11 +1492,11 @@ public override Task<int> SaveChangesAsync(CancellationToken cancellationToken =
 
 ### 10.2 Behavior
 
-| Hành động | CreatedAt | UpdatedAt |
-|-----------|-----------|-----------|
-| `Add` | Set `DateTime.UtcNow` | Set `DateTime.UtcNow` |
-| `Modify` | Không đổi | Set `DateTime.UtcNow` |
-| `Delete` (soft) | Không đổi | Set `DateTime.UtcNow` |
+| Hành động       | CreatedAt             | UpdatedAt             |
+| --------------- | --------------------- | --------------------- |
+| `Add`           | Set `DateTime.UtcNow` | Set `DateTime.UtcNow` |
+| `Modify`        | Không đổi             | Set `DateTime.UtcNow` |
+| `Delete` (soft) | Không đổi             | Set `DateTime.UtcNow` |
 
 ---
 
@@ -1746,25 +1750,26 @@ Database: lxctpfwi_edumy_master
 
 ```json
 {
-  "ConnectionStrings": {
-    "DbConnection": "Server=db.nhathungdev.site;Port=3306;Database=lxctpfwi_edumy_master;User=lxctpfwi_edumy_root;Password=...;SslMode=none;"
-  }
+    "ConnectionStrings": {
+        "DbConnection": "Server=db.nhathungdev.site;Port=3306;Database=lxctpfwi_edumy_master;User=lxctpfwi_edumy_root;Password=...;SslMode=none;"
+    }
 }
 ```
 
 ### C. NuGet Packages
 
-| Package | Phiên bản |
-|---------|-----------|
-| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 8.0.11 |
-| `Pomelo.EntityFrameworkCore.MySql` | 8.0.2 |
-| `Microsoft.EntityFrameworkCore.Design` | 8.0.14 |
-| `AutoMapper` | 16.1.1 |
-| `Autofac` | 8.3.0 |
+| Package                                             | Phiên bản |
+| --------------------------------------------------- | --------- |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 8.0.11    |
+| `Pomelo.EntityFrameworkCore.MySql`                  | 8.0.2     |
+| `Microsoft.EntityFrameworkCore.Design`              | 8.0.14    |
+| `AutoMapper`                                        | 16.1.1    |
+| `Autofac`                                           | 8.3.0     |
 
 ---
 
 > **Tài liệu tham khảo:**
+>
 > - [Entity Standards](docs/rules/EntityStandards.md)
 > - [Database Standards](docs/rules/Database.md)
 > - [Patterns (Repository, Unit of Work)](docs/rules/Patterns.md)
