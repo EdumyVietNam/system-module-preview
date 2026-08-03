@@ -64,7 +64,7 @@ namespace Presentation.Services.Services
             var entity = _repository.AsQueryable()
                 .Include(x => x.Course)
                 .Include(x => x.ExamQuestions)
-                .FirstOrDefault(x => x.Id == id && x.Status == GeneralStatus.Active);
+                .FirstOrDefault(x => x.Id == id && x.Status != GeneralStatus.Deleted);
 
             if (entity == null)
             {

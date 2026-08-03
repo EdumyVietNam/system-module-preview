@@ -6,7 +6,7 @@ namespace Presentation.Models
 {
     /// <summary>
     /// Đề thi trên hệ thống
-    /// <para>Mỗi đề thi có thể thuộc về một khóa học hoặc không (đề thi độc lập)</para>
+    /// <para>Đề thi có 2 loại: đi kèm khóa học (có CourseId hoặc LessonId) hoặc bán lẻ (không thuộc khóa học/lesson nào)</para>
     /// Exams
     /// </summary>
     [Table("Exams")]
@@ -31,7 +31,7 @@ namespace Presentation.Models
         public virtual ApplicationUser? Creator { get; set; }
 
         /// <summary>
-        /// FK đến khóa học (null nếu đề thi độc lập, không thuộc khóa học nào)
+        /// FK đến khóa học (null nếu đề thi bán lẻ, không thuộc khóa học nào)
         /// </summary>
         public int? CourseId { get; set; }
 
@@ -40,6 +40,35 @@ namespace Presentation.Models
         /// </summary>
         [ForeignKey(nameof(CourseId))]
         public virtual Course? Course { get; set; }
+
+        /// <summary>
+        /// FK đến bài học (null nếu đề thi không gắn vào lesson)
+        /// </summary>
+        public int? LessonId { get; set; }
+
+        /// <summary>
+        /// Bài học chứa đề thi này (nếu đề thi được gắn vào lesson kiểu Bài kiểm tra)
+        /// </summary>
+        [ForeignKey(nameof(LessonId))]
+        public virtual Lesson? Lesson { get; set; }
+
+        /// <summary>
+        /// Giá bán đề thi (chỉ dùng cho đề thi bán lẻ)
+        /// </summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Price { get; set; } = 0;
+
+        /// <summary>
+        /// Giá khuyến mãi (chỉ dùng cho đề thi bán lẻ)
+        /// </summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? PromotionPrice { get; set; }
+
+        /// <summary>
+        /// URL ảnh thumbnail đại diện đề thi (phục vụ trang bán đề)
+        /// </summary>
+        [Column(TypeName = "varchar(500)")]
+        public string? ThumbnailUrl { get; set; }
 
         /// <summary>
         /// Thời gian làm bài tối đa (phút)
@@ -69,5 +98,11 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(ExamAttempt.Exam))]
         public virtual ICollection<ExamAttempt> Attempts { get; set; } = new List<ExamAttempt>();
+
+        /// <summary>
+        /// Danh sách người dùng đã mua/ghi danh đề thi bán lẻ
+        /// </summary>
+        [InverseProperty(nameof(ExamEnrollment.Exam))]
+        public virtual ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();
     }
 }

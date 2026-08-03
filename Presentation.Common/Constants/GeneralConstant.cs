@@ -36,6 +36,14 @@ namespace Presentation.Common.Constants
         Other = 3 //khac
     }
 
+    public enum LessonType
+    {
+        Video = 0,      // Video
+        Document = 1,   // Tài liệu (PDF, Slide)
+        Article = 2,    // Bài viết (Markdown)
+        Quiz = 3        // Bài kiểm tra
+    }
+
     public enum VideoStatus : byte
     {
         /// <summary>

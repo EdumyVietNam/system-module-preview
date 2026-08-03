@@ -34,7 +34,7 @@ namespace Presentation.Models
         public virtual Question? Question { get; set; }
 
         /// <summary>
-        /// FK đến lựa chọn người dùng đã chọn (null nếu câu hỏi tự luận hoặc bỏ qua)
+        /// FK đến lựa chọn người dùng đã chọn (null nếu bỏ qua câu hỏi)
         /// </summary>
         public int? SelectedOptionId { get; set; }
 

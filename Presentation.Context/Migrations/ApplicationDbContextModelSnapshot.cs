@@ -365,11 +365,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttemptId");
-
                     b.HasIndex("QuestionId");
 
                     b.HasIndex("SelectedOptionId");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("AttemptAnswers");
                 });
@@ -420,9 +421,10 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttemptId");
-
                     b.HasIndex("QuestionId");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("AttemptQuestions");
                 });
@@ -1270,10 +1272,19 @@ namespace Presentation.Context.Migrations
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<int?>("LessonId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
 
                     b.Property<decimal?>("PassingScore")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PromotionPrice")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("SortOrder")
@@ -1281,6 +1292,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -1297,6 +1311,9 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("CourseId");
 
                     b.HasIndex("CreatorId");
+
+                    b.HasIndex("LessonId")
+                        .IsUnique();
 
                     b.HasIndex("Status");
 
@@ -1367,6 +1384,29 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ExamAttempts");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ExamEnrollment", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "ExamId");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("ExamEnrollments");
                 });
 
             modelBuilder.Entity("Presentation.Models.ExamQuestion", b =>
@@ -1529,9 +1569,6 @@ namespace Presentation.Context.Migrations
 
                     b.Property<decimal>("Point")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("QuestionType")
-                        .HasColumnType("int");
 
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");
@@ -2281,9 +2318,16 @@ namespace Presentation.Context.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Presentation.Models.Lesson", "Lesson")
+                        .WithOne()
+                        .HasForeignKey("Presentation.Models.Exam", "LessonId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Course");
 
                     b.Navigation("Creator");
+
+                    b.Navigation("Lesson");
                 });
 
             modelBuilder.Entity("Presentation.Models.ExamAttempt", b =>
@@ -2296,6 +2340,25 @@ namespace Presentation.Context.Migrations
 
                     b.HasOne("Presentation.Models.ApplicationUser", "User")
                         .WithMany("ExamAttempts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ExamEnrollment", b =>
+                {
+                    b.HasOne("Presentation.Models.Exam", "Exam")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany("ExamEnrollments")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2469,6 +2532,8 @@ namespace Presentation.Context.Migrations
 
                     b.Navigation("ExamAttempts");
 
+                    b.Navigation("ExamEnrollments");
+
                     b.Navigation("InstructorRequests");
 
                     b.Navigation("ListUserActionToken");
@@ -2552,6 +2617,8 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.Exam", b =>
                 {
                     b.Navigation("Attempts");
+
+                    b.Navigation("Enrollments");
 
                     b.Navigation("ExamQuestions");
                 });
