@@ -391,7 +391,7 @@ namespace Presentation.Context.CoreDBModelContext
             // === AttemptQuestion ===
             builder.Entity<AttemptQuestion>(entity =>
             {
-                entity.HasIndex(e => e.AttemptId);
+                entity.HasIndex(e => new { e.AttemptId, e.QuestionId }).IsUnique();
                 entity.HasIndex(e => e.QuestionId);
 
                 entity.HasOne(e => e.Attempt)
@@ -408,7 +408,7 @@ namespace Presentation.Context.CoreDBModelContext
             // === AttemptAnswer ===
             builder.Entity<AttemptAnswer>(entity =>
             {
-                entity.HasIndex(e => e.AttemptId);
+                entity.HasIndex(e => new { e.AttemptId, e.QuestionId }).IsUnique();
                 entity.HasIndex(e => e.QuestionId);
                 entity.HasIndex(e => e.SelectedOptionId);
 

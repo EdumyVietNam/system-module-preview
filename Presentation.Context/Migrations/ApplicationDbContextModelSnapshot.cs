@@ -365,11 +365,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttemptId");
-
                     b.HasIndex("QuestionId");
 
                     b.HasIndex("SelectedOptionId");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("AttemptAnswers");
                 });
@@ -420,9 +421,10 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AttemptId");
-
                     b.HasIndex("QuestionId");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
 
                     b.ToTable("AttemptQuestions");
                 });
@@ -1529,9 +1531,6 @@ namespace Presentation.Context.Migrations
 
                     b.Property<decimal>("Point")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("QuestionType")
-                        .HasColumnType("int");
 
                     b.Property<int?>("SortOrder")
                         .HasColumnType("int");

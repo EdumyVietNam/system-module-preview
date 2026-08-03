@@ -37,12 +37,7 @@ namespace Presentation.Models
         public decimal Point { get; set; } = 1;
 
         /// <summary>
-        /// Loại câu hỏi: 0 = Trắc nghiệm, 1 = Tự luận
-        /// </summary>
-        public int QuestionType { get; set; } = 0;
-
-        /// <summary>
-        /// Danh sách lựa chọn trả lời (dành cho câu hỏi trắc nghiệm)
+        /// Danh sách lựa chọn trả lời
         /// </summary>
         [InverseProperty(nameof(QuestionOption.Question))]
         public virtual ICollection<QuestionOption> Options { get; set; } = new List<QuestionOption>();
