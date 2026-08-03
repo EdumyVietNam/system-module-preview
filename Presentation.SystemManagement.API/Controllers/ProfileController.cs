@@ -151,13 +151,13 @@ namespace Presentation.SystemManagement.API.Controllers
                     return NotFound(_localizer["user_not_found"].Value);
                 }
 
-                var isHandleDisableReferencesSuccess = await _userService.HandleReferences(id);
+                var isHandleDisableReferencesSuccess = _userService.HandleReferences(id);
                 if (!isHandleDisableReferencesSuccess)
                 {
                     return BadRequest(_localizer["error_handling_disable_references"].Value);
                 }
 
-                user.Status = (GeneralStatus)0;
+                user.Status = GeneralStatus.InActive;
                 user.UpdatedAt = DateTime.UtcNow;
 
                 var result = await _userManager.UpdateAsync(user);
@@ -192,13 +192,13 @@ namespace Presentation.SystemManagement.API.Controllers
                     return NotFound(_localizer["user_not_found"].Value);
                 }
 
-                var isHandleRestoreReferencesSuccess = await _userService.RestoreReferences(id);
+                var isHandleRestoreReferencesSuccess = _userService.RestoreReferences(id);
                 if (!isHandleRestoreReferencesSuccess)
                 {
                     return BadRequest(_localizer["error_handling_restore_references"].Value);
                 }
 
-                user.Status = (GeneralStatus)1;
+                user.Status = GeneralStatus.Active;
                 user.UpdatedAt = DateTime.UtcNow;
 
                 var result = await _userManager.UpdateAsync(user);
