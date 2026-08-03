@@ -10,11 +10,7 @@ namespace Presentation.Context.ViewModels
         public int DurationMinutes { get; set; }
         public decimal TotalPoints { get; set; }
         public decimal? PassingScore { get; set; }
-        public bool ShuffleQuestions { get; set; }
-        public bool ShuffleOptions { get; set; }
-        public int MaxAttempts { get; set; }
-        public bool ShowResult { get; set; }
-        
+
         public GeneralStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
