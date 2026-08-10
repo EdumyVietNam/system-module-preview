@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Security.Claims;
 using System.Text;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
@@ -10,6 +11,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Presentation.Common.Constants;
+using Presentation.Common.Extensions;
 using Presentation.Extensions;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
@@ -121,11 +124,41 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtConfig.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(jwtConfig.SecretKey)),
-        ClockSkew = TimeSpan.FromMinutes(jwtConfig.ClockSkewMinutes)
+        ClockSkew = TimeSpan.FromMinutes(jwtConfig.ClockSkewMinutes),
+        RoleClaimType = ClaimTypes.Role,
+        NameClaimType = ClaimTypes.NameIdentifier
     };
 });
 
 #endregion Authentication Configuration
+
+#region Authorization Configuration
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+
+    // Chính sách role cho các endpoint trong hệ thống
+    options.AddPolicy("AdminOnly",
+        policy => policy.RequireRole(SystemRole.Admin.ToRoleName()));
+
+    options.AddPolicy("AdminOrMaintainer",
+        policy => policy.RequireRole(
+            SystemRole.Admin.ToRoleName(),
+            SystemRole.Maintainer.ToRoleName()));
+
+    options.AddPolicy("InstructorOnly",
+        policy => policy.RequireRole(SystemRole.Instructor.ToRoleName()));
+
+    options.AddPolicy("AdminOrInstructor",
+        policy => policy.RequireRole(
+            SystemRole.Admin.ToRoleName(),
+            SystemRole.Instructor.ToRoleName()));
+});
+
+#endregion Authorization Configuration
 
 #region Caching & Context Configuration
 
