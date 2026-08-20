@@ -1224,6 +1224,9 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("PaymentOrderId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Progress")
                         .HasColumnType("decimal(5,2)");
 
@@ -1233,6 +1236,8 @@ namespace Presentation.Context.Migrations
                     b.HasKey("UserId", "CourseId");
 
                     b.HasIndex("CourseId");
+
+                    b.HasIndex("PaymentOrderId");
 
                     b.HasIndex("Status");
 
@@ -1397,12 +1402,17 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("PaymentOrderId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("UserId", "ExamId");
 
                     b.HasIndex("ExamId");
+
+                    b.HasIndex("PaymentOrderId");
 
                     b.HasIndex("Status");
 
@@ -1531,6 +1541,184 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("SectionId");
 
                     b.ToTable("Lessons");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("ExpiredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("OrderStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("QrUrl")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int?>("VoucherId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("OrderStatus");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VoucherId");
+
+                    b.ToTable("PaymentOrders");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Gateway")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("GatewayTransactionId")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PaymentCode")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int?>("PaymentOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProcessStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("RawPayload")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ReferenceCode")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubAccount")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("TransactionDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("TransferAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TransferType")
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GatewayTransactionId")
+                        .IsUnique();
+
+                    b.HasIndex("PaymentCode");
+
+                    b.HasIndex("PaymentOrderId");
+
+                    b.HasIndex("ProcessStatus");
+
+                    b.ToTable("PaymentTransactions");
                 });
 
             modelBuilder.Entity("Presentation.Models.Question", b =>
@@ -1844,13 +2032,15 @@ namespace Presentation.Context.Migrations
                     b.Property<bool>("IsUsed")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<string>("OrderId")
-                        .HasColumnType("varchar(36)");
+                    b.Property<int?>("PaymentOrderId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("UserId", "VoucherId");
+
+                    b.HasIndex("PaymentOrderId");
 
                     b.HasIndex("VoucherId");
 
@@ -2294,6 +2484,11 @@ namespace Presentation.Context.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Presentation.Models.ApplicationUser", "User")
                         .WithMany("Enrollments")
                         .HasForeignKey("UserId")
@@ -2301,6 +2496,8 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+
+                    b.Navigation("PaymentOrder");
 
                     b.Navigation("User");
                 });
@@ -2357,6 +2554,11 @@ namespace Presentation.Context.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany("ExamEnrollments")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Presentation.Models.ApplicationUser", "User")
                         .WithMany("ExamEnrollments")
                         .HasForeignKey("UserId")
@@ -2364,6 +2566,8 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Exam");
+
+                    b.Navigation("PaymentOrder");
 
                     b.Navigation("User");
                 });
@@ -2407,6 +2611,34 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
+                {
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.Voucher", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("User");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentTransaction", b =>
+                {
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany("Transactions")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("PaymentOrder");
                 });
 
             modelBuilder.Entity("Presentation.Models.Question", b =>
@@ -2481,6 +2713,11 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany()
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Presentation.Models.ApplicationUser", "User")
                         .WithMany("UserVouchers")
                         .HasForeignKey("UserId")
@@ -2492,6 +2729,8 @@ namespace Presentation.Context.Migrations
                         .HasForeignKey("VoucherId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("PaymentOrder");
 
                     b.Navigation("User");
 
@@ -2628,6 +2867,15 @@ namespace Presentation.Context.Migrations
                     b.Navigation("AttemptAnswers");
 
                     b.Navigation("AttemptQuestions");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
+                {
+                    b.Navigation("Enrollments");
+
+                    b.Navigation("ExamEnrollments");
+
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("Presentation.Models.Question", b =>
