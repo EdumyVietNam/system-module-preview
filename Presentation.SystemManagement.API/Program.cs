@@ -141,18 +141,18 @@ builder.Services.AddAuthorization(options =>
             .Build();
 
     // Chính sách role cho các endpoint trong hệ thống
-    options.AddPolicy("AdminOnly",
+    options.AddPolicy(AuthorizePolicies.AdminOnly,
         policy => policy.RequireRole(SystemRole.Admin.ToRoleName()));
 
-    options.AddPolicy("AdminOrMaintainer",
+    options.AddPolicy(AuthorizePolicies.AdminOrMaintainer,
         policy => policy.RequireRole(
             SystemRole.Admin.ToRoleName(),
             SystemRole.Maintainer.ToRoleName()));
 
-    options.AddPolicy("InstructorOnly",
+    options.AddPolicy(AuthorizePolicies.InstructorOnly,
         policy => policy.RequireRole(SystemRole.Instructor.ToRoleName()));
 
-    options.AddPolicy("AdminOrInstructor",
+    options.AddPolicy(AuthorizePolicies.AdminOrInstructor,
         policy => policy.RequireRole(
             SystemRole.Admin.ToRoleName(),
             SystemRole.Instructor.ToRoleName()));
