@@ -80,4 +80,23 @@ namespace Presentation.Common.Constants
         Email,
         AvatarUpload
     }
+
+    public enum OrderStatus
+    {
+        Pending = 0,
+        Paid = 1,
+        Failed = 2,
+        Cancelled = 3,
+        Expired = 4
+    }
+
+    public enum TransactionProcessStatus
+    {
+        Pending = 0,
+        Matched = 1,
+        Unmatched = 2,
+        AmountMismatch = 3,
+        Duplicate = 4,
+        Ignored = 5
+    }
 }

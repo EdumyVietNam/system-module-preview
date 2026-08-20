@@ -56,5 +56,16 @@ namespace Presentation.Models
         /// Trạng thái: Active = đã đăng ký, InActive = trong giỏ hàng/chưa kích hoạt
         /// </summary>
         public GeneralStatus Status { get; set; } = GeneralStatus.Active;
+
+        /// <summary>
+        /// FK đến đơn thanh toán chứa ghi danh này (null khi chưa thuộc đơn thanh toán nào)
+        /// </summary>
+        public int? PaymentOrderId { get; set; }
+
+        /// <summary>
+        /// Đơn thanh toán chứa ghi danh này
+        /// </summary>
+        [ForeignKey(nameof(PaymentOrderId))]
+        public virtual PaymentOrder? PaymentOrder { get; set; }
     }
 }

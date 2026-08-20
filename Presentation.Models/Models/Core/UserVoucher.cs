@@ -52,10 +52,15 @@ namespace Presentation.Models
         public DateTime? UsedAt { get; set; }
 
         /// <summary>
-        /// FK đến đơn hàng đã sử dụng voucher (nếu có)
+        /// FK đến đơn thanh toán đã sử dụng voucher (nếu có)
         /// </summary>
-        [Column(TypeName = "varchar(36)")]
-        public string? OrderId { get; set; }
+        public int? PaymentOrderId { get; set; }
+
+        /// <summary>
+        /// Đơn thanh toán đã sử dụng voucher
+        /// </summary>
+        [ForeignKey(nameof(PaymentOrderId))]
+        public virtual PaymentOrder? PaymentOrder { get; set; }
 
         /// <summary>
         /// Thời gian nhận voucher

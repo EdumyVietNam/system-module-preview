@@ -115,6 +115,12 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Voucher người dùng</summary>
         public DbSet<UserVoucher> UserVouchers { get; set; }
 
+        /// <summary>Đơn thanh toán</summary>
+        public DbSet<PaymentOrder> PaymentOrders { get; set; }
+
+        /// <summary>Giao dịch thanh toán (webhook SePay)</summary>
+        public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
+
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
@@ -443,6 +449,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.HasIndex(e => e.CourseId);
                 entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.PaymentOrderId);
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.Enrollments)
@@ -453,6 +460,11 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Enrollments)
                     .HasForeignKey(e => e.CourseId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany(e => e.Enrollments)
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // === ExamEnrollment ===
@@ -462,6 +474,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.HasIndex(e => e.ExamId);
                 entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.PaymentOrderId);
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.ExamEnrollments)
@@ -472,6 +485,11 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Enrollments)
                     .HasForeignKey(e => e.ExamId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany(e => e.ExamEnrollments)
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // === CourseSection ===
@@ -585,6 +603,7 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasKey(e => new { e.UserId, e.VoucherId });
 
                 entity.HasIndex(e => e.VoucherId);
+                entity.HasIndex(e => e.PaymentOrderId);
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.UserVouchers)
@@ -595,6 +614,44 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.UserVouchers)
                     .HasForeignKey(e => e.VoucherId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany()
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === PaymentOrder ===
+            builder.Entity<PaymentOrder>(entity =>
+            {
+                entity.HasIndex(e => e.Code).IsUnique();
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.VoucherId);
+                entity.HasIndex(e => e.OrderStatus);
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Voucher)
+                    .WithMany()
+                    .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === PaymentTransaction ===
+            builder.Entity<PaymentTransaction>(entity =>
+            {
+                entity.HasIndex(e => e.GatewayTransactionId).IsUnique();
+                entity.HasIndex(e => e.PaymentOrderId);
+                entity.HasIndex(e => e.PaymentCode);
+                entity.HasIndex(e => e.ProcessStatus);
+
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany(e => e.Transactions)
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // === UserActionToken ===
