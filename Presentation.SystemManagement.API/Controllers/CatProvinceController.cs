@@ -11,7 +11,7 @@ using Presentation.Services.interfaces;
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class CatProvinceController : ControllerBase
     {
         private readonly ILogger<CatProvinceController> _logger;

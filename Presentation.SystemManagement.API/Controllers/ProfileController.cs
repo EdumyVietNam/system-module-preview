@@ -17,7 +17,7 @@ using Presentation.Services.Interfaces;
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class ProfileController : ControllerBase
     {
         private readonly ILogger<ProfileController> _logger;

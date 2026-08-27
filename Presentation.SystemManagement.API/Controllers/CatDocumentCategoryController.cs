@@ -12,7 +12,7 @@ using Presentation.Services.Interfaces;
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class CatDocumentCategoryController : ControllerBase
     {
         private readonly ILogger<CatDocumentCategoryController> _logger;
