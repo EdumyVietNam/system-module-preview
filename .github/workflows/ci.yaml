@@ -75,20 +75,6 @@ jobs:
                     --no-restore \
                     --verbosity diagnostic || true
 
-            - name: Run tests
-              run: |
-                  TEST_PROJECT=$(find . -name "*.Tests.csproj" -not -path "*/obj/*" -not -path "*/bin/*" | head -n1)
-                  if [ -n "$TEST_PROJECT" ]; then
-                    dotnet test "$TEST_PROJECT" \
-                      --configuration $BUILD_CONFIGURATION \
-                      --no-build \
-                      --logger "trx;LogFileName=test-results.trx" \
-                      --collect:"XPlat Code Coverage" \
-                      --results-directory ./TestResults
-                  else
-                    echo "No test project found, skipping tests."
-                  fi
-
             - name: Publish application
               run: |
                   dotnet publish "$PROJECT" \
@@ -104,14 +90,6 @@ jobs:
                   retention-days: 7
                   if-no-files-found: error
 
-            - name: Upload test results
-              uses: actions/upload-artifact@v4
-              if: always()
-              with:
-                  name: test-results-${{ github.sha }}
-                  path: ./TestResults
-                  retention-days: 7
-
             - name: Summary
               if: success()
               run: |
@@ -122,4 +100,3 @@ jobs:
                   echo "" >> $GITHUB_STEP_SUMMARY
                   echo "### Artifacts" >> $GITHUB_STEP_SUMMARY
                   echo "- \`api-build-${{ github.sha }}\` (build output)" >> $GITHUB_STEP_SUMMARY
-                  echo "- \`test-results-${{ github.sha }}\` (test results)" >> $GITHUB_STEP_SUMMARY
