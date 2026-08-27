@@ -3,8 +3,6 @@
 **/.vs/
 migration.prod.md
 .fake
-.dockerignore
-Dockerfile
 .vscode/*
 .claude/*
 .agents/*
