@@ -23,6 +23,9 @@ RUN dotnet publish Presentation.SystemManagement.API/Presentation.SystemManageme
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
 
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:5243
+
 RUN apk add --no-cache curl \
     && addgroup -g 1001 -S appgroup \
     && adduser -u 1001 -S appuser -G appgroup \
