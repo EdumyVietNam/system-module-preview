@@ -25,11 +25,15 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
 
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:5243
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
-RUN apk add --no-cache curl \
+RUN apk add --no-cache \
+    curl \
+    icu-libs \
     && addgroup -g 1001 -S appgroup \
     && adduser -u 1001 -S appuser -G appgroup \
-    && mkdir -p /app && chown -R appuser:appgroup /app
+    && mkdir -p /app \
+    && chown -R appuser:appgroup /app
 
 WORKDIR /app
 
