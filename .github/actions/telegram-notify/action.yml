@@ -1,0 +1,33 @@
+name: 'Telegram Notify'
+description: 'Send Telegram notification with customizable message'
+
+inputs:
+  bot_token:
+    description: 'Telegram Bot Token'
+    required: true
+  chat_id:
+    description: 'Telegram Chat ID'
+    required: true
+  message:
+    description: 'Message to send (HTML format)'
+    required: true
+  disable_preview:
+    description: 'Disable web page preview'
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Send Telegram Message
+      shell: bash
+      env:
+        TELEGRAM_BOT_TOKEN: ${{ inputs.bot_token }}
+        TELEGRAM_CHAT_ID: ${{ inputs.chat_id }}
+        TELEGRAM_MESSAGE: ${{ inputs.message }}
+        TELEGRAM_DISABLE_PREVIEW: ${{ inputs.disable_preview }}
+      run: |
+        curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          -d "chat_id=${TELEGRAM_CHAT_ID}" \
+          -d "parse_mode=HTML" \
+          -d "disable_web_page_preview=${TELEGRAM_DISABLE_PREVIEW}" \
+          --data-urlencode "text=${TELEGRAM_MESSAGE}"
