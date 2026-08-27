@@ -261,7 +261,7 @@ var localizationOptions = new RequestLocalizationOptions()
 
 app.UseRequestLocalization(localizationOptions);
 
-app.Map("/health", () => Results.Ok(new { status = "healthy", service = "system" }));
+app.Map("/health", () => Results.Ok(new { status = "healthy", service = "system" })).AllowAnonymous();
 
 app.UseAuthentication();
 app.UseAuthorization();
