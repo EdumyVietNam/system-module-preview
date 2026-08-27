@@ -21,6 +21,19 @@ using Presentation.Models.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
 
+#region Configuration
+
+var currentDirectory = builder.Environment.ContentRootPath;
+var environmentName = builder.Environment.EnvironmentName;
+
+builder.Configuration
+    .SetBasePath(currentDirectory)
+    .AddJsonFile("appsettings.json", false, true)
+    .AddJsonFile($"appsettings.{environmentName}.json", true, true)
+    .AddEnvironmentVariables();
+
+#endregion Configuration
+
 #region AppSettings Configuration
 
 builder.Services.Configure<JwtConfiguration>(
