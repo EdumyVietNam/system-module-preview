@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Presentation.Common.Constants;
 using Presentation.Common.Extensions;
+using Presentation.Configurations;
 using Presentation.Extensions;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
@@ -50,6 +51,7 @@ builder.Services.AddControllers(options =>
     options.Filters.Add(typeof(ApiExceptionFilterAttribute));
     options.Filters.Add(typeof(ReturnResponseAttribute));
     options.Filters.Add(new AuthorizeFilter());
+    options.Conventions.Insert(0, new RoutingConfiguration(new Microsoft.AspNetCore.Mvc.RouteAttribute("system-module/api/v1")));
 });
 
 builder.Services.AddEndpointsApiExplorer();
@@ -243,6 +245,9 @@ var localizationOptions = new RequestLocalizationOptions()
     .AddSupportedUICultures("vi", "en");
 
 app.UseRequestLocalization(localizationOptions);
+
+app.Map("/health", () => Results.Ok(new { status = "healthy", service = "system" }));
+
 app.UseAuthentication();
 app.UseAuthorization();
 
