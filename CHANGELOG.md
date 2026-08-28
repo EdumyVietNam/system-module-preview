@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.3](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.2...v3.0.3) (2026-08-28)
+
+
+### Bug Fixes
+
+* comment addserver and configure swaggerroute for nginx proxy ([a74504e](https://github.com/EdumyVietNam/SystemManagementModule/commit/a74504effb31895f44736d2564c90af50d14e251))
+
 ## [3.0.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.1...v3.0.2) (2026-08-28)
 
 
