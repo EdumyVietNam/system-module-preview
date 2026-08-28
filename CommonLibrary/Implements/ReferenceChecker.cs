@@ -47,8 +47,8 @@ namespace CommonLibrary.Implements
                 var sql = $@"
                 SELECT EXISTS (
                     SELECT 1
-                    FROM `{dependentTable}`
-                    WHERE `{dependentProperty}` = {{0}}
+                    FROM ""{dependentTable}""
+                    WHERE ""{dependentProperty}"" = {{0}}
                 ) AS Value";
 
                 var exists = await _context.Database
