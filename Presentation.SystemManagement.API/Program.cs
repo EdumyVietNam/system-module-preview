@@ -64,16 +64,16 @@ builder.Services.AddControllers(options =>
     options.Filters.Add(typeof(ApiExceptionFilterAttribute));
     options.Filters.Add(typeof(ReturnResponseAttribute));
     options.Filters.Add(new AuthorizeFilter());
-    options.Conventions.Insert(0, new RoutingConfiguration(new Microsoft.AspNetCore.Mvc.RouteAttribute("system-module/api/v1")));
+    options.Conventions.Insert(0, new RoutingConfiguration(new Microsoft.AspNetCore.Mvc.RouteAttribute("system-module/api/v2")));
 });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
+    options.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "Edumy SystemManagement API",
-        Version = "v1",
+        Version = "v2",
         Description = "API quản lý hệ thống cho nền tảng Edumy"
     });
 
@@ -196,7 +196,7 @@ var connectionString = builder.Configuration.GetConnectionString("DbConnection")
 
 builder.Services.AddDbContext<Presentation.Context.CoreDBModelContext.ApplicationDbContext>(options =>
 {
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+    options.UseNpgsql(connectionString);
 });
 
 builder.Services.AddDataProtection();
