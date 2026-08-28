@@ -37,7 +37,7 @@ namespace Presentation.Models
         /// <summary>
         /// Điều kiện áp dụng (VD: đơn tối thiểu 100,000đ)
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string? Condition { get; set; }
 
         /// <summary>
@@ -53,13 +53,13 @@ namespace Presentation.Models
         /// <summary>
         /// Ngày bắt đầu có hiệu lực (null = không giới hạn)
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? StartDate { get; set; }
 
         /// <summary>
         /// Ngày kết thúc hiệu lực (null = không giới hạn)
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? EndDate { get; set; }
 
         /// <summary>

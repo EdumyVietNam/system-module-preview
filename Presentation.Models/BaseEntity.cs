@@ -33,13 +33,13 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Mô tả chi tiết danh mục
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string? Description { get; set; }
 
         /// <summary>
         /// Là danh mục mặc định (chỉ 1 bản ghi được set mặc định trong mỗi catalog)
         /// </summary>
-        [Column(TypeName = "tinyint(1)")]
+        [Column(TypeName = "boolean")]
         public bool? IsDefault { get; set; } = false;
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Thời gian tạo bản ghi
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
@@ -62,7 +62,7 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Thời gian tạo bản ghi
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>

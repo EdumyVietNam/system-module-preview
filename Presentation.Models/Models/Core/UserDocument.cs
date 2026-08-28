@@ -50,7 +50,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian upload tài liệu
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
     }
 }

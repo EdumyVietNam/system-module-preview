@@ -36,19 +36,19 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian hết hạn của voucher đối với người dùng này
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? ExpireAt { get; set; }
 
         /// <summary>
         /// Đã sử dụng voucher chưa
         /// </summary>
-        [Column(TypeName = "tinyint(1)")]
+        [Column(TypeName = "boolean")]
         public bool IsUsed { get; set; } = false;
 
         /// <summary>
         /// Thời điểm sử dụng voucher (null nếu chưa dùng)
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? UsedAt { get; set; }
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian nhận voucher
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
