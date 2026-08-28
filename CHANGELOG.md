@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.0...v3.0.1) (2026-08-28)
+
+
+### Bug Fixes
+
+* retrigger wf ([82c662d](https://github.com/EdumyVietNam/SystemManagementModule/commit/82c662d285e666637ed7b28a261d5e4912a1c944))
+
 ## [3.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.5.0...v3.0.0) (2026-08-28)
 
 
