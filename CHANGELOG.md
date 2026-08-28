@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.1...v3.0.2) (2026-08-28)
+
+
+### Bug Fixes
+
+* add icu-data-full for globalization and configure swagger for nginx ([c672c26](https://github.com/EdumyVietNam/SystemManagementModule/commit/c672c269bafcc8bea9e83b27010b0d256cf06138))
+
 ## [3.0.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.0...v3.0.1) (2026-08-28)
 
 
