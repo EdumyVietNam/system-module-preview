@@ -30,6 +30,7 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 RUN apk add --no-cache \
     curl \
     icu-libs \
+    icu-data-full \
     && addgroup -g 1001 -S appgroup \
     && adduser -u 1001 -S appuser -G appgroup \
     && mkdir -p /app \
