@@ -56,7 +56,8 @@ namespace Presentation.SystemManagement.API.Controllers
         }
         
         /// <summary>
-        /// Lấy danh sách các loại khóa học trong một trang, hỗ trợ tìm kiếm và sắp xếp
+        /// Lấy danh sách các loại khóa học trong một trang, hỗ trợ tìm kiếm 
+        /// và sắp xếp
         /// </summary>
         [HttpPost("[action]")]
         public async Task<IActionResult> Pagination([FromBody] PagingRequest request)
