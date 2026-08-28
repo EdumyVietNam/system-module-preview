@@ -1,5 +1,31 @@
 # Changelog
 
+## [3.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.5.0...v3.0.0) (2026-08-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to postgresql
+
+### Features
+
+* **auth:** use AuthorizePolicies constants for role policies ([9fbdd43](https://github.com/EdumyVietNam/SystemManagementModule/commit/9fbdd43ec454e98b12eea68b284973351ae6d2e6))
+* configuration for prefix routing ([9272d63](https://github.com/EdumyVietNam/SystemManagementModule/commit/9272d63875f9e0a7fae75f912d13ab5ef0c642ed))
+* configure role-based authorization middleware ([f760bbd](https://github.com/EdumyVietNam/SystemManagementModule/commit/f760bbddbaa520ae78b298062278c293b21b9a4e))
+* migrate to postgresql ([bf1ecdc](https://github.com/EdumyVietNam/SystemManagementModule/commit/bf1ecdc6b64c3bbc20535b8f9a7f163db303fe1e))
+* **payment:** add migration for payment entities ([e4613ca](https://github.com/EdumyVietNam/SystemManagementModule/commit/e4613ca83a63913d1ee2772c684e5aaf3fd69173))
+* **payment:** add payment order entities and voucher/enrollment links ([26d4683](https://github.com/EdumyVietNam/SystemManagementModule/commit/26d4683bc806069ef394aaa6a33315fda20f1316))
+
+
+### Bug Fixes
+
+* allow check health anonymous ([942dc85](https://github.com/EdumyVietNam/SystemManagementModule/commit/942dc859bba8e0d14f605b99ac13c579535103df))
+* alow display swagger at production enviroment ([f020a68](https://github.com/EdumyVietNam/SystemManagementModule/commit/f020a68e09b9608484ad09f31916057a66ee3245))
+* aspnet:8.0-alpine doesn't support culture ([f3c9dff](https://github.com/EdumyVietNam/SystemManagementModule/commit/f3c9dff47ff74b0a27d34418f1c7830a2d3caa6c))
+* configuration dev setting ([bc6df68](https://github.com/EdumyVietNam/SystemManagementModule/commit/bc6df6887db517dec0e1290fb6aa06fd1460c78b))
+* **program.cs:** update api prefix and typo function db connection ([5096269](https://github.com/EdumyVietNam/SystemManagementModule/commit/509626980cc1a66339789a4e6f747fb293c62027))
+* **reference-checker:** sync syntax from mysql to postgres ([466f9e3](https://github.com/EdumyVietNam/SystemManagementModule/commit/466f9e3e332e355f042e91e7bdc96881a35ed836))
+
 ## [2.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v2.4.0...v2.5.0) (2026-08-03)
 
 
