@@ -94,3 +94,61 @@ jobs:
           format: 'table'
           severity: 'CRITICAL,HIGH'
           exit-code: '0'
+
+  gitops:
+    needs: [build, scan]
+    if: ${{ github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Infra-cicd repository
+        uses: actions/checkout@v4
+        with:
+          repository: EdumyVietNam/Infra-cicd
+          token: ${{ secrets.CI_PAT }}
+          fetch-depth: 1
+
+      - name: Get image tag from build output
+        id: tag
+        run: |
+          if [ -n "${{ needs.build.outputs.image_tag }}" ]; then
+            echo "IMAGE_TAG=${{ needs.build.outputs.image_tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "IMAGE_TAG=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
+          fi
+        shell: bash
+
+      - name: Update SYSTEM_TAG in .env.example
+        run: |
+          IMAGE_TAG="${{ steps.tag.outputs.IMAGE_TAG }}"
+          echo "📝 Updating SYSTEM_TAG to: ${IMAGE_TAG}"
+
+          sed -i "s/^SYSTEM_TAG=.*/SYSTEM_TAG=${IMAGE_TAG}/" .env.example
+
+          echo "✅ Updated content:"
+          grep "^SYSTEM_TAG=" .env.example
+        shell: bash
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        shell: bash
+
+      - name: Commit and push changes
+        run: |
+          git add .env.example
+
+          if git diff --staged --quiet; then
+            echo "⚠️  No changes detected - tag may already be up to date"
+            exit 0
+          fi
+
+          IMAGE_TAG="${{ steps.tag.outputs.IMAGE_TAG }}"
+          git commit -m "chore(gitops): update system tag to ${IMAGE_TAG}"
+          git push origin main
+
+          echo "✅ Successfully pushed GitOps update"
+        shell: bash
