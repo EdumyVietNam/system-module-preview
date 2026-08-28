@@ -70,10 +70,10 @@ builder.Services.AddControllers(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    if (!builder.Environment.IsDevelopment())
-    {
-        options.AddServer(new OpenApiServer { Url = "/system-module" });
-    }
+    // if (!builder.Environment.IsDevelopment())
+    // {
+    //     options.AddServer(new OpenApiServer { Url = "/system-module" });
+    // }
     options.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "Edumy SystemManagement API",
@@ -255,7 +255,13 @@ var app = builder.Build();
 //     app.UseSwagger();
 //     app.UseSwaggerUI();
 // }
-app.UseSwagger();
+app.UseSwagger(options =>
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        options.RouteTemplate = "system-module/swagger/{documentName}/swagger.json";
+    }
+});
 app.UseSwaggerUI(options =>
 {
     if (app.Environment.IsDevelopment())
