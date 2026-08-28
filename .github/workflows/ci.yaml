@@ -4,6 +4,9 @@ on:
     push:
         branches:
             - main
+    pull_request:
+        branches:
+            - main
 
 permissions:
     contents: read
@@ -36,6 +39,14 @@ jobs:
               with:
                   dotnet-version: ${{ env.DOTNET_VERSION }}
 
+            - name: Cache NuGet packages
+              uses: actions/cache@v4
+              with:
+                  path: ~/.nuget/packages
+                  key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+                  restore-keys: |
+                      ${{ runner.os }}-nuget-
+
             - name: Find API Project
               id: find_project
               shell: bash
@@ -55,9 +66,37 @@ jobs:
               run: |
                   dotnet build "$PROJECT" \
                     --configuration $BUILD_CONFIGURATION \
+                    --no-restore
+
+            - name: Check code formatting
+              run: |
+                  dotnet format "$PROJECT" \
+                    --verify-no-changes \
                     --no-restore \
+                    --verbosity diagnostic || true
+
+            - name: Publish application
+              run: |
+                  dotnet publish "$PROJECT" \
+                    --configuration $BUILD_CONFIGURATION \
+                    --no-build \
+                    --output ./publish
+
+            - name: Upload build artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: api-build-${{ github.sha }}
+                  path: ./publish
+                  retention-days: 7
+                  if-no-files-found: error
 
             - name: Summary
               if: success()
               run: |
-                  echo "Build Success"
+                  echo "## Build Summary" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Status:** ✅ Success" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Project:** $PROJECT" >> $GITHUB_STEP_SUMMARY
+                  echo "- **Configuration:** $BUILD_CONFIGURATION" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "### Artifacts" >> $GITHUB_STEP_SUMMARY
+                  echo "- \`api-build-${{ github.sha }}\` (build output)" >> $GITHUB_STEP_SUMMARY

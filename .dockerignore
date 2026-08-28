@@ -1,0 +1,59 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vs
+.vscode
+.idea
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+**/bin
+**/obj
+
+# Dependencies
+**/node_modules
+
+# Tests
+Tests
+
+# Documentation
+docs
+*.md
+
+# CI/CD
+.github
+
+# Config files
+.editorconfig
+docker-compose*.yml
+.env*
+
+# OpenCode / Agent tools
+.opencode
+.agent
+
+# Temp files
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+*.cache
+*.swp
+*.swo
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Docker
+Dockerfile
+.dockerignore

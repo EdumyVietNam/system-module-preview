@@ -25,13 +25,13 @@ namespace Presentation.Models
         /// <summary>
         /// Nội dung của lựa chọn
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string Content { get; set; } = string.Empty;
 
         /// <summary>
         /// Là đáp án đúng (true/false), có thể có nhiều đáp án đúng
         /// </summary>
-        [Column(TypeName = "tinyint(1)")]
+        [Column(TypeName = "boolean")]
         public bool IsCorrect { get; set; } = false;
     }
 }

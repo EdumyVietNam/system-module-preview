@@ -25,7 +25,7 @@ namespace Presentation.Models
         /// <summary>
         /// Nội dung bài viết (định dạng Markdown, sẽ render ra HTML khi hiển thị)
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string Content { get; set; } = string.Empty;
     }
 }

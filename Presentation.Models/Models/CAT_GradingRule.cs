@@ -26,7 +26,7 @@ namespace Presentation.Models
         /// <summary>
         /// Là điểm đạt (true = đạt, false = không đạt)
         /// </summary>
-        [Column(TypeName = "tinyint(1)")]
+        [Column(TypeName = "boolean")]
         public bool IsPass { get; set; } = false;
     }
 }

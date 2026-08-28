@@ -1,10 +1,11 @@
 **/obj/
 **/bin/
 **/.vs/
+.env
+.env.local
+.env.*.local
 migration.prod.md
 .fake
-.dockerignore
-Dockerfile
 .vscode/*
 .claude/*
 .agents/*

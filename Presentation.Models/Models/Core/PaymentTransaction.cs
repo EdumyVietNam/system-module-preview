@@ -80,13 +80,13 @@ namespace Presentation.Models
         /// <summary>
         /// Thời điểm giao dịch bên ngân hàng
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? TransactionDate { get; set; }
 
         /// <summary>
         /// Toàn bộ payload JSON của webhook (phục vụ audit)
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string? RawPayload { get; set; }
 
         /// <summary>
@@ -97,7 +97,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời điểm xử lý giao dịch (null nếu chưa xử lý)
         /// </summary>
-        [Column(TypeName = "datetime(6)")]
+        [Column(TypeName = "timestamp")]
         public DateTime? ProcessedAt { get; set; }
     }
 }

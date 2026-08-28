@@ -13,12 +13,26 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Presentation.Common.Constants;
 using Presentation.Common.Extensions;
+using Presentation.Configurations;
 using Presentation.Extensions;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
 using Presentation.Models.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
+
+#region Configuration
+
+var currentDirectory = builder.Environment.ContentRootPath;
+var environmentName = builder.Environment.EnvironmentName;
+
+builder.Configuration
+    .SetBasePath(currentDirectory)
+    .AddJsonFile("appsettings.json", false, true)
+    .AddJsonFile($"appsettings.{environmentName}.json", true, true)
+    .AddEnvironmentVariables();
+
+#endregion Configuration
 
 #region AppSettings Configuration
 
@@ -50,15 +64,16 @@ builder.Services.AddControllers(options =>
     options.Filters.Add(typeof(ApiExceptionFilterAttribute));
     options.Filters.Add(typeof(ReturnResponseAttribute));
     options.Filters.Add(new AuthorizeFilter());
+    options.Conventions.Insert(0, new RoutingConfiguration(new Microsoft.AspNetCore.Mvc.RouteAttribute("system-module/api/v2")));
 });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
+    options.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "Edumy SystemManagement API",
-        Version = "v1",
+        Version = "v2",
         Description = "API quản lý hệ thống cho nền tảng Edumy"
     });
 
@@ -181,7 +196,7 @@ var connectionString = builder.Configuration.GetConnectionString("DbConnection")
 
 builder.Services.AddDbContext<Presentation.Context.CoreDBModelContext.ApplicationDbContext>(options =>
 {
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+    options.UseNpgsql(connectionString);
 });
 
 builder.Services.AddDataProtection();
@@ -231,11 +246,13 @@ var app = builder.Build();
 
 #region Middleware Pipeline
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// if (app.Environment.IsDevelopment())
+// {
+//     app.UseSwagger();
+//     app.UseSwaggerUI();
+// }
+app.UseSwagger();
+app.UseSwaggerUI();
 
 var localizationOptions = new RequestLocalizationOptions()
     .SetDefaultCulture("vi")
@@ -243,6 +260,9 @@ var localizationOptions = new RequestLocalizationOptions()
     .AddSupportedUICultures("vi", "en");
 
 app.UseRequestLocalization(localizationOptions);
+
+app.Map("/health", () => Results.Ok(new { status = "healthy", service = "system" })).AllowAnonymous();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

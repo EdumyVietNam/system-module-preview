@@ -32,7 +32,7 @@ namespace Presentation.Models
         /// <summary>
         /// Ghi chú từ admin/giảng viên (lý do từ chối, yêu cầu bổ sung)
         /// </summary>
-        [Column(TypeName = "longtext")]
+        [Column(TypeName = "text")]
         public string? Note { get; set; }
     }
 }

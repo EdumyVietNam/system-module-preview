@@ -12,7 +12,7 @@ using Presentation.Services.interfaces;
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class OccupationController : ControllerBase
     {
         private readonly ILogger<OccupationController> _logger;
