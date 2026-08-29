@@ -50,7 +50,7 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Thời gian tạo bản ghi
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
@@ -62,7 +62,7 @@ namespace Presentation.Model.Interfaces
         /// <summary>
         /// Thời gian tạo bản ghi
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>

@@ -80,7 +80,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời điểm giao dịch bên ngân hàng
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? TransactionDate { get; set; }
 
         /// <summary>
@@ -97,7 +97,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời điểm xử lý giao dịch (null nếu chưa xử lý)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? ProcessedAt { get; set; }
     }
 }

@@ -37,13 +37,13 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian đăng ký/ghi danh
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Thời gian hoàn thành khóa học (null nếu chưa hoàn thành)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? CompletedAt { get; set; }
 
         /// <summary>
