@@ -34,6 +34,22 @@ namespace Presentation.Models
         public int Order { get; set; } = 0;
 
         /// <summary>
+        /// Bắt buộc phải hoàn thành chương này để hoàn thành khóa học
+        /// </summary>
+        [Column(TypeName = "boolean")]
+        public bool IsRequired { get; set; } = true;
+
+        /// <summary>
+        /// Tổng số bài học trong chương (được tự động cập nhật khi thêm/xóa bài học)
+        /// </summary>
+        public int TotalLessons { get; set; } = 0;
+
+        /// <summary>
+        /// Số bài học đã hoàn thành (được tự động cập nhật khi người dùng hoàn thành bài học)
+        /// </summary>
+        public int CompletedLessons { get; set; } = 0;
+
+        /// <summary>
         /// Danh sách bài học trong chương
         /// </summary>
         [InverseProperty(nameof(Lesson.Section))]

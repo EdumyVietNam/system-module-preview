@@ -766,6 +766,50 @@ namespace Presentation.Context.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CourseComments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    UserId = table.Column<string>(type: "varchar(36)", nullable: false),
+                    CourseId = table.Column<int>(type: "integer", nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    ParentCommentId = table.Column<int>(type: "integer", nullable: true),
+                    Rating = table.Column<int>(type: "integer", nullable: true),
+                    Code = table.Column<string>(type: "varchar(50)", nullable: true),
+                    Name = table.Column<string>(type: "varchar(255)", nullable: true),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    IsDefault = table.Column<bool>(type: "boolean", nullable: true),
+                    SortOrder = table.Column<int>(type: "integer", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp", nullable: false),
+                    CreatedBy = table.Column<string>(type: "varchar(255)", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp", nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CourseComments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CourseComments_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CourseComments_CourseComments_ParentCommentId",
+                        column: x => x.ParentCommentId,
+                        principalTable: "CourseComments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CourseComments_Courses_CourseId",
+                        column: x => x.CourseId,
+                        principalTable: "Courses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CourseSections",
                 columns: table => new
                 {
@@ -774,6 +818,9 @@ namespace Presentation.Context.Migrations
                     CourseId = table.Column<int>(type: "integer", nullable: false),
                     Title = table.Column<string>(type: "varchar(255)", nullable: false),
                     Order = table.Column<int>(type: "integer", nullable: false),
+                    IsRequired = table.Column<bool>(type: "boolean", nullable: false),
+                    TotalLessons = table.Column<int>(type: "integer", nullable: false),
+                    CompletedLessons = table.Column<int>(type: "integer", nullable: false),
                     Code = table.Column<string>(type: "varchar(50)", nullable: true),
                     Name = table.Column<string>(type: "varchar(255)", nullable: true),
                     Description = table.Column<string>(type: "text", nullable: true),
@@ -835,6 +882,7 @@ namespace Presentation.Context.Migrations
                     CompletedAt = table.Column<DateTime>(type: "timestamp", nullable: true),
                     Progress = table.Column<decimal>(type: "numeric(5,2)", nullable: false),
                     Status = table.Column<int>(type: "integer", nullable: false),
+                    IsCertificateIssued = table.Column<bool>(type: "boolean", nullable: false),
                     PaymentOrderId = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
@@ -1134,6 +1182,51 @@ namespace Presentation.Context.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Certificates",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    UserId = table.Column<string>(type: "varchar(36)", nullable: false),
+                    CourseId = table.Column<int>(type: "integer", nullable: true),
+                    ExamId = table.Column<int>(type: "integer", nullable: true),
+                    CertificateNumber = table.Column<string>(type: "varchar(50)", nullable: true),
+                    CertificateUrl = table.Column<string>(type: "varchar(1000)", nullable: true),
+                    IssuedAt = table.Column<DateTime>(type: "timestamp", nullable: false),
+                    Code = table.Column<string>(type: "varchar(50)", nullable: true),
+                    Name = table.Column<string>(type: "varchar(255)", nullable: true),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    IsDefault = table.Column<bool>(type: "boolean", nullable: true),
+                    SortOrder = table.Column<int>(type: "integer", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp", nullable: false),
+                    CreatedBy = table.Column<string>(type: "varchar(255)", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp", nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Certificates", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Certificates_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Certificates_Courses_CourseId",
+                        column: x => x.CourseId,
+                        principalTable: "Courses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_Certificates_Exams_ExamId",
+                        column: x => x.ExamId,
+                        principalTable: "Exams",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ExamAttempts",
                 columns: table => new
                 {
@@ -1167,6 +1260,50 @@ namespace Presentation.Context.Migrations
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_ExamAttempts_Exams_ExamId",
+                        column: x => x.ExamId,
+                        principalTable: "Exams",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ExamComments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    UserId = table.Column<string>(type: "varchar(36)", nullable: false),
+                    ExamId = table.Column<int>(type: "integer", nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    ParentCommentId = table.Column<int>(type: "integer", nullable: true),
+                    Rating = table.Column<int>(type: "integer", nullable: true),
+                    Code = table.Column<string>(type: "varchar(50)", nullable: true),
+                    Name = table.Column<string>(type: "varchar(255)", nullable: true),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    IsDefault = table.Column<bool>(type: "boolean", nullable: true),
+                    SortOrder = table.Column<int>(type: "integer", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp", nullable: false),
+                    CreatedBy = table.Column<string>(type: "varchar(255)", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp", nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ExamComments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ExamComments_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ExamComments_ExamComments_ParentCommentId",
+                        column: x => x.ParentCommentId,
+                        principalTable: "ExamComments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ExamComments_Exams_ExamId",
                         column: x => x.ExamId,
                         principalTable: "Exams",
                         principalColumn: "Id",
@@ -1645,6 +1782,42 @@ namespace Presentation.Context.Migrations
                 column: "Status");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Certificates_CertificateNumber",
+                table: "Certificates",
+                column: "CertificateNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Certificates_CourseId",
+                table: "Certificates",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Certificates_ExamId",
+                table: "Certificates",
+                column: "ExamId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Certificates_UserId",
+                table: "Certificates",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseComments_CourseId",
+                table: "CourseComments",
+                column: "CourseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseComments_ParentCommentId",
+                table: "CourseComments",
+                column: "ParentCommentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CourseComments_UserId",
+                table: "CourseComments",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Courses_CourseTypeId",
                 table: "Courses",
                 column: "CourseTypeId");
@@ -1697,6 +1870,21 @@ namespace Presentation.Context.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ExamAttempts_UserId",
                 table: "ExamAttempts",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ExamComments_ExamId",
+                table: "ExamComments",
+                column: "ExamId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ExamComments_ParentCommentId",
+                table: "ExamComments",
+                column: "ParentCommentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ExamComments_UserId",
+                table: "ExamComments",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
@@ -1927,7 +2115,16 @@ namespace Presentation.Context.Migrations
                 name: "CAT_GradingRules");
 
             migrationBuilder.DropTable(
+                name: "Certificates");
+
+            migrationBuilder.DropTable(
+                name: "CourseComments");
+
+            migrationBuilder.DropTable(
                 name: "Enrollments");
+
+            migrationBuilder.DropTable(
+                name: "ExamComments");
 
             migrationBuilder.DropTable(
                 name: "ExamEnrollments");

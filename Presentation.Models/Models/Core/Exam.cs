@@ -104,5 +104,17 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(ExamEnrollment.Exam))]
         public virtual ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();
+
+        /// <summary>
+        /// Danh sách bình luận đánh giá đề thi
+        /// </summary>
+        [InverseProperty(nameof(ExamComment.Exam))]
+        public virtual ICollection<ExamComment> Comments { get; set; } = new List<ExamComment>();
+
+        /// <summary>
+        /// Danh sách chứng chỉ cấp cho đề thi này
+        /// </summary>
+        [InverseProperty(nameof(Certificate.Exam))]
+        public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     }
 }

@@ -58,6 +58,12 @@ namespace Presentation.Models
         public GeneralStatus Status { get; set; } = GeneralStatus.Active;
 
         /// <summary>
+        /// Đã cấp chứng chỉ cho enrollment này chưa
+        /// </summary>
+        [Column(TypeName = "boolean")]
+        public bool IsCertificateIssued { get; set; } = false;
+
+        /// <summary>
         /// FK đến đơn thanh toán chứa ghi danh này (null khi chưa thuộc đơn thanh toán nào)
         /// </summary>
         public int? PaymentOrderId { get; set; }

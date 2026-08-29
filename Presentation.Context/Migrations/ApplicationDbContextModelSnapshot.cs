@@ -1082,6 +1082,74 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CAT_VoucherTypes");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CertificateNumber")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("CertificateUrl")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ExamId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Certificates");
+                });
+
             modelBuilder.Entity("Presentation.Models.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -1158,7 +1226,7 @@ namespace Presentation.Context.Migrations
                     b.ToTable("Courses");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CourseSection", b =>
+            modelBuilder.Entity("Presentation.Models.CourseComment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1168,6 +1236,10 @@ namespace Presentation.Context.Migrations
 
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
@@ -1187,6 +1259,71 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int?>("ParentCommentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("ParentCommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CourseComments");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseSection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("CompletedLessons")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
@@ -1199,6 +1336,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("TotalLessons")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp");
@@ -1223,6 +1363,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp");
+
+                    b.Property<bool>("IsCertificateIssued")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("PaymentOrderId")
                         .HasColumnType("integer");
@@ -1389,6 +1532,69 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ExamAttempts");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ExamComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int?>("ParentCommentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("ParentCommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ExamComments");
                 });
 
             modelBuilder.Entity("Presentation.Models.ExamEnrollment", b =>
@@ -2432,6 +2638,31 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Certificate", b =>
+                {
+                    b.HasOne("Presentation.Models.Course", "Course")
+                        .WithMany("Certificates")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Presentation.Models.Exam", "Exam")
+                        .WithMany("Certificates")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany("Certificates")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Presentation.Models.Course", b =>
                 {
                     b.HasOne("Presentation.Models.CAT_CourseType", "CourseType")
@@ -2463,6 +2694,32 @@ namespace Presentation.Context.Migrations
                     b.Navigation("SubjectCategory");
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseComment", b =>
+                {
+                    b.HasOne("Presentation.Models.Course", "Course")
+                        .WithMany("Comments")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.CourseComment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany("CourseComments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("ParentComment");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Presentation.Models.CourseSection", b =>
@@ -2542,6 +2799,32 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Exam");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ExamComment", b =>
+                {
+                    b.HasOne("Presentation.Models.Exam", "Exam")
+                        .WithMany("Comments")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ExamComment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany("ExamComments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("ParentComment");
 
                     b.Navigation("User");
                 });
@@ -2761,6 +3044,10 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("Certificates");
+
+                    b.Navigation("CourseComments");
+
                     b.Navigation("CreatedCourses");
 
                     b.Navigation("CreatedExams");
@@ -2770,6 +3057,8 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("ExamAttempts");
+
+                    b.Navigation("ExamComments");
 
                     b.Navigation("ExamEnrollments");
 
@@ -2841,11 +3130,20 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.Course", b =>
                 {
+                    b.Navigation("Certificates");
+
+                    b.Navigation("Comments");
+
                     b.Navigation("Enrollments");
 
                     b.Navigation("Exams");
 
                     b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseComment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("Presentation.Models.CourseSection", b =>
@@ -2857,6 +3155,10 @@ namespace Presentation.Context.Migrations
                 {
                     b.Navigation("Attempts");
 
+                    b.Navigation("Certificates");
+
+                    b.Navigation("Comments");
+
                     b.Navigation("Enrollments");
 
                     b.Navigation("ExamQuestions");
@@ -2867,6 +3169,11 @@ namespace Presentation.Context.Migrations
                     b.Navigation("AttemptAnswers");
 
                     b.Navigation("AttemptQuestions");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ExamComment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>

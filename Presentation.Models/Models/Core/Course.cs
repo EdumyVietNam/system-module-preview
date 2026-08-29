@@ -94,5 +94,17 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(CourseSection.Course))]
         public virtual ICollection<CourseSection> Sections { get; set; } = new List<CourseSection>();
+
+        /// <summary>
+        /// Danh sách bình luận đánh giá khóa học
+        /// </summary>
+        [InverseProperty(nameof(CourseComment.Course))]
+        public virtual ICollection<CourseComment> Comments { get; set; } = new List<CourseComment>();
+
+        /// <summary>
+        /// Danh sách chứng chỉ cấp cho khóa học này
+        /// </summary>
+        [InverseProperty(nameof(Certificate.Course))]
+        public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     }
 }
