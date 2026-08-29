@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.0...v3.1.1) (2026-08-29)
+
+
+### Bug Fixes
+
+* date time type doesn't match between mmysql and postgresql ([6d8215b](https://github.com/EdumyVietNam/SystemManagementModule/commit/6d8215b10b7127ae220b0953ab8427028df4bfc7))
+
 ## [3.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.3...v3.1.0) (2026-08-29)
 
 
