@@ -288,7 +288,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_CAT_GradingRules_ScoreRange",
-                    "MinScore <= MaxScore"));
+                    "\"MinScore\" <= \"MaxScore\""));
             });
 
             // === Course ===
