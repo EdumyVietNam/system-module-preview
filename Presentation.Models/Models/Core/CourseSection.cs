@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
 using Presentation.Model.Interfaces;
 
 namespace Presentation.Models
@@ -32,6 +33,27 @@ namespace Presentation.Models
         /// Thứ tự sắp xếp của chương trong khóa học (tăng dần)
         /// </summary>
         public int Order { get; set; } = 0;
+
+        /// <summary>
+        /// Bắt buộc phải hoàn thành chương này để hoàn thành khóa học
+        /// </summary>
+        [Column(TypeName = "boolean")]
+        public bool IsRequired { get; set; } = true;
+
+        /// <summary>
+        /// Tổng số bài học trong chương (được tự động cập nhật khi thêm/xóa bài học)
+        /// </summary>
+        public int TotalLessons { get; set; } = 0;
+
+        /// <summary>
+        /// Số bài học đã hoàn thành (được tự động cập nhật khi người dùng hoàn thành bài học)
+        /// </summary>
+        public int CompletedLessons { get; set; } = 0;
+
+        /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
         /// <summary>
         /// Danh sách bài học trong chương

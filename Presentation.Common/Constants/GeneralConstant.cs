@@ -14,6 +14,13 @@ namespace Presentation.Common.Constants
         Active = 1
     }
 
+    public enum BusinessStatus
+    {
+        Draft = 0,
+        Published = 1,
+        Archived = 2
+    }
+
     public enum TokenType : byte
     {
         RefreshToken = 0,

@@ -88,6 +88,11 @@ namespace Presentation.Models
         public decimal? PassingScore { get; set; }
 
         /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
+
+        /// <summary>
         /// Danh sách câu hỏi trong đề thi (qua bảng trung gian ExamQuestion)
         /// </summary>
         [InverseProperty(nameof(ExamQuestion.Exam))]
@@ -104,5 +109,17 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(ExamEnrollment.Exam))]
         public virtual ICollection<ExamEnrollment> Enrollments { get; set; } = new List<ExamEnrollment>();
+
+        /// <summary>
+        /// Danh sách bình luận đánh giá đề thi
+        /// </summary>
+        [InverseProperty(nameof(ExamComment.Exam))]
+        public virtual ICollection<ExamComment> Comments { get; set; } = new List<ExamComment>();
+
+        /// <summary>
+        /// Danh sách chứng chỉ cấp cho đề thi này
+        /// </summary>
+        [InverseProperty(nameof(Certificate.Exam))]
+        public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     }
 }
