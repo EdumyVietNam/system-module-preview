@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.3...v3.1.0) (2026-08-29)
+
+
+### Features
+
+* add new database table business ([d81284c](https://github.com/EdumyVietNam/SystemManagementModule/commit/d81284c7d6d726f23dec607c43bcf272640a0db8))
+* apply business status ([c167893](https://github.com/EdumyVietNam/SystemManagementModule/commit/c167893ef14a2d1d720e580970621de4f6445685))
+* apply new migration ([940df7a](https://github.com/EdumyVietNam/SystemManagementModule/commit/940df7a1a6039eabeeb9a54b36de5c987c1d6c22))
+
+
+### Bug Fixes
+
+* connection reference ([757d6f3](https://github.com/EdumyVietNam/SystemManagementModule/commit/757d6f326d88525b175f8922219463cdf5fd164a))
+* entity package ([8dfdb17](https://github.com/EdumyVietNam/SystemManagementModule/commit/8dfdb1723a0f4ec280f0c3eed684ed577760d8b8))
+* syntax postgres sql ([7eae71d](https://github.com/EdumyVietNam/SystemManagementModule/commit/7eae71df479deb3d49382b3b7a84b6a113f09ea2))
+
 ## [3.0.3](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.0.2...v3.0.3) (2026-08-28)
 
 
