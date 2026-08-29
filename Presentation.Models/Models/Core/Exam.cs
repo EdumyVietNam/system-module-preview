@@ -88,6 +88,11 @@ namespace Presentation.Models
         public decimal? PassingScore { get; set; }
 
         /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
+
+        /// <summary>
         /// Danh sách câu hỏi trong đề thi (qua bảng trung gian ExamQuestion)
         /// </summary>
         [InverseProperty(nameof(ExamQuestion.Exam))]

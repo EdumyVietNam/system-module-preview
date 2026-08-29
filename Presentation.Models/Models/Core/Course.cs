@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
 using Presentation.Model.Interfaces;
 
 namespace Presentation.Models
@@ -76,6 +77,11 @@ namespace Presentation.Models
         /// </summary>
         [ForeignKey(nameof(SubjectCategoryId))]
         public virtual CAT_SubjectCategory? SubjectCategory { get; set; }
+
+        /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
         /// <summary>
         /// Danh sách đề thi thuộc khóa học

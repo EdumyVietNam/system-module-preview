@@ -1158,6 +1158,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
 
@@ -1297,6 +1300,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
 
@@ -1394,6 +1400,9 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
@@ -1705,6 +1714,9 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");

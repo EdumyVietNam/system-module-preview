@@ -12,7 +12,7 @@ using Presentation.Context.CoreDBModelContext;
 namespace Presentation.Context.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260829060617_InitialCreatePostgres")]
+    [Migration("20260829062243_InitialCreatePostgres")]
     partial class InitialCreatePostgres
     {
         /// <inheritdoc />
@@ -1161,6 +1161,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
 
@@ -1300,6 +1303,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
 
@@ -1397,6 +1403,9 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
@@ -1708,6 +1717,9 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");

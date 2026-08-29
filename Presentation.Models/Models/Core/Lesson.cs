@@ -32,5 +32,10 @@ namespace Presentation.Models
         /// Loại bài học
         /// </summary>
         public LessonType Type { get; set; } = LessonType.Video;
+
+        /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
     }
 }

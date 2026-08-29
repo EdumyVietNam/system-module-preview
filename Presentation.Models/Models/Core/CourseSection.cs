@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
 using Presentation.Model.Interfaces;
 
 namespace Presentation.Models
@@ -48,6 +49,11 @@ namespace Presentation.Models
         /// Số bài học đã hoàn thành (được tự động cập nhật khi người dùng hoàn thành bài học)
         /// </summary>
         public int CompletedLessons { get; set; } = 0;
+
+        /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
         /// <summary>
         /// Danh sách bài học trong chương
