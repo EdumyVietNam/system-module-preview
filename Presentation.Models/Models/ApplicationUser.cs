@@ -48,16 +48,19 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian đăng nhập gần nhất
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? LastLoginAt { get; set; }
 
         /// <summary>
         /// Thời gian tạo tài khoản
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Thời gian cập nhật gần nhất
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? UpdatedAt { get; set; }
 
         /// <summary>

@@ -60,7 +60,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian cấp chứng chỉ
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
     }
 }
