@@ -140,6 +140,12 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Trạng thái đọc thông báo của người dùng</summary>
         public DbSet<UserNotification> UserNotifications { get; set; }
 
+        /// <summary>Phòng chat Q&A</summary>
+        public DbSet<Conversation> Conversations { get; set; }
+
+        /// <summary>Tin nhắn chat</summary>
+        public DbSet<ChatMessage> ChatMessages { get; set; }
+
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
@@ -793,6 +799,45 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.UserNotifications)
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Conversation ===
+            builder.Entity<Conversation>(entity =>
+            {
+                entity.HasIndex(e => new { e.StudentId, e.InstructorId, e.CourseId }).IsUnique();
+                entity.HasIndex(e => e.LastMessageAt);
+
+                entity.HasOne(e => e.Student)
+                    .WithMany(e => e.StudentConversations)
+                    .HasForeignKey(e => e.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Instructor)
+                    .WithMany(e => e.InstructorConversations)
+                    .HasForeignKey(e => e.InstructorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Conversations)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === ChatMessage ===
+            builder.Entity<ChatMessage>(entity =>
+            {
+                entity.HasIndex(e => new { e.ConversationId, e.CreatedAt });
+                entity.HasIndex(e => e.IsRead);
+
+                entity.HasOne(e => e.Conversation)
+                    .WithMany(e => e.Messages)
+                    .HasForeignKey(e => e.ConversationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Sender)
+                    .WithMany(e => e.SentMessages)
+                    .HasForeignKey(e => e.SenderId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
 

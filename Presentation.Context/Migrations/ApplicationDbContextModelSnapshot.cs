@@ -307,7 +307,7 @@ namespace Presentation.Context.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@EDUMY.COM",
                             NormalizedUserName = "ADMIN@EDUMY.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEP5d6B3IqpaH2DaLcvxV6n4M5qoB3nlqNs2gqT4iIjR9IbE+dN4sthgRo04mMmLreQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECgtZO4+r5ku+2gPHu1bpyiOftZlDwa3vFr9JxiByCcvrAkvtHZRjCocU/+G8LCbPA==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "fixed-security-stamp-seed-admin",
                             Status = 1,
@@ -1248,6 +1248,111 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Certificates");
+                });
+
+            modelBuilder.Entity("Presentation.Models.ChatMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsRead");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("ConversationId", "CreatedAt");
+
+                    b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("Presentation.Models.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("InstructorId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastMessageAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastMessageSnippet")
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("InstructorId");
+
+                    b.HasIndex("LastMessageAt");
+
+                    b.HasIndex("StudentId", "InstructorId", "CourseId")
+                        .IsUnique();
+
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("Presentation.Models.Course", b =>
@@ -2870,6 +2975,52 @@ namespace Presentation.Context.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Presentation.Models.ChatMessage", b =>
+                {
+                    b.HasOne("Presentation.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Sender")
+                        .WithMany("SentMessages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("Presentation.Models.Conversation", b =>
+                {
+                    b.HasOne("Presentation.Models.Course", "Course")
+                        .WithMany("Conversations")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Instructor")
+                        .WithMany("InstructorConversations")
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Student")
+                        .WithMany("StudentConversations")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Instructor");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("Presentation.Models.Course", b =>
                 {
                     b.HasOne("Presentation.Models.CAT_CourseType", "CourseType")
@@ -3299,9 +3450,15 @@ namespace Presentation.Context.Migrations
 
                     b.Navigation("ExamEnrollments");
 
+                    b.Navigation("InstructorConversations");
+
                     b.Navigation("InstructorRequests");
 
                     b.Navigation("ListUserActionToken");
+
+                    b.Navigation("SentMessages");
+
+                    b.Navigation("StudentConversations");
 
                     b.Navigation("UserDocuments");
 
@@ -3372,11 +3529,18 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Vouchers");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Conversation", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("Presentation.Models.Course", b =>
                 {
                     b.Navigation("Certificates");
 
                     b.Navigation("Comments");
+
+                    b.Navigation("Conversations");
 
                     b.Navigation("Enrollments");
 
