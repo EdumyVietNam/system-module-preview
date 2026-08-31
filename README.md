@@ -1,6 +1,6 @@
 # SystemManagementModule
 
-Backend API quản trị hệ thống cho nền tảng EDUMY. Module cung cấp trung tâm điều khiển dành cho Admin, tập trung vào quản lý người dùng, phân quyền, phê duyệt giảng viên, quản lý danh mục, dashboard thống kê và nhật ký hoạt động. Dự án dùng .NET 8, ASP.NET Core Web API, EF Core, MySQL, AutoMapper, FluentValidation, Serilog và Swagger/OpenAPI.
+Backend API quản trị hệ thống cho nền tảng EDUMY. Module cung cấp trung tâm điều khiển dành cho Admin, tập trung vào quản lý người dùng, phân quyền, phê duyệt giảng viên, quản lý danh mục, dashboard thống kê và nhật ký hoạt động.
 
 ## Nội dung chính
 
@@ -17,7 +17,7 @@ Backend API quản trị hệ thống cho nền tảng EDUMY. Module cung cấp 
 ## Yêu cầu môi trường
 
 - .NET SDK 8.x
-- MySQL 8 cho database
+- PostgreSQL cho database
 - Redis nếu chạy đầy đủ cache (tuỳ chọn)
 - `dotnet-ef` khi cần tạo hoặc cập nhật migration
 
@@ -79,7 +79,7 @@ CommonLibrary (standalone, shared utilities)
 | Package                           | Version | Mục đích               |
 | --------------------------------- | ------- | ---------------------- |
 | ASP.NET Core                      | 8       | RESTful API            |
-| Pomelo.EntityFrameworkCore.MySql  | 9.0.0   | MySQL EF Core provider |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 8.0 | PostgreSQL EF Core provider |
 | AutoMapper                        | 16.1.1  | Object mapping         |
 | FluentValidation.AspNetCore       | 11.3.1  | Request validation     |
 | Serilog.AspNetCore                | 10.0.0  | Structured logging     |
@@ -102,7 +102,7 @@ Module sẽ triển khai các chức năng sau:
 
 ### Workflow phê duyệt giảng viên
 
-``` bash
+``` text
 Học viên               System                 Admin
   │                      │                      │
   │── Yêu cầu nâng cấp ──│                      │
