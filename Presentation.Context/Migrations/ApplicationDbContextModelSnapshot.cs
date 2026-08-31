@@ -46,6 +46,32 @@ namespace Presentation.Context.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "12e2cfc7-0105-4f40-af8f-d65fa9dd4c01",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "7a41c19b-c36b-4e6a-a28d-1926c0c21db3",
+                            Name = "Maintainer",
+                            NormalizedName = "MAINTAINER"
+                        },
+                        new
+                        {
+                            Id = "55e2deae-4f70-4e8c-8f15-38b81db6a2a0",
+                            Name = "Instructor",
+                            NormalizedName = "INSTRUCTOR"
+                        },
+                        new
+                        {
+                            Id = "d7c8fc38-4e59-4d6d-b873-1df25f826359",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -267,6 +293,27 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("ProvinceId");
 
                     b.ToTable("AspNetUsers", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "1",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Email = "admin@edumy.com",
+                            EmailConfirmed = true,
+                            FullName = "System Admin",
+                            LockoutEnabled = false,
+                            NormalizedEmail = "ADMIN@EDUMY.COM",
+                            NormalizedUserName = "ADMIN@EDUMY.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEP5d6B3IqpaH2DaLcvxV6n4M5qoB3nlqNs2gqT4iIjR9IbE+dN4sthgRo04mMmLreQ==",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "fixed-security-stamp-seed-admin",
+                            Status = 1,
+                            TwoFactorEnabled = false,
+                            UserName = "admin@edumy.com"
+                        });
                 });
 
             modelBuilder.Entity("Presentation.Models.Article", b =>
@@ -830,6 +877,59 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("CAT_Levels");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CAT_NotificationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Icon")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("CAT_NotificationTypes");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
@@ -1761,6 +1861,75 @@ namespace Presentation.Context.Migrations
                     b.ToTable("Lessons");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionUrl")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EntityType")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsGlobal")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("NotificationTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("NotificationTypeId");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -2231,6 +2400,32 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserDocuments");
+                });
+
+            modelBuilder.Entity("Presentation.Models.UserNotification", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("NotificationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "NotificationId");
+
+                    b.HasIndex("IsRead");
+
+                    b.HasIndex("NotificationId");
+
+                    b.ToTable("UserNotifications");
                 });
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
@@ -2908,6 +3103,17 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Section");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Notification", b =>
+                {
+                    b.HasOne("Presentation.Models.CAT_NotificationType", "NotificationType")
+                        .WithMany("Notifications")
+                        .HasForeignKey("NotificationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("NotificationType");
+                });
+
             modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
                 {
                     b.HasOne("Presentation.Models.ApplicationUser", "User")
@@ -3006,6 +3212,25 @@ namespace Presentation.Context.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Presentation.Models.UserNotification", b =>
+                {
+                    b.HasOne("Presentation.Models.Notification", "Notification")
+                        .WithMany("UserNotifications")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany("UserNotifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
@@ -3080,6 +3305,8 @@ namespace Presentation.Context.Migrations
 
                     b.Navigation("UserDocuments");
 
+                    b.Navigation("UserNotifications");
+
                     b.Navigation("UserVouchers");
                 });
 
@@ -3111,6 +3338,11 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.CAT_InstructorApplicationRequirement", b =>
                 {
                     b.Navigation("UserDocuments");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CAT_NotificationType", b =>
+                {
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_Occupation", b =>
@@ -3186,6 +3418,11 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.ExamComment", b =>
                 {
                     b.Navigation("Replies");
+                });
+
+            modelBuilder.Entity("Presentation.Models.Notification", b =>
+                {
+                    b.Navigation("UserNotifications");
                 });
 
             modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
