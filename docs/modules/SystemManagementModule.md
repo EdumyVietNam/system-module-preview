@@ -1,10 +1,10 @@
 # Thiet ke Module System Management
 
-> **Phien ban:** 2.2.0  
-> **Trang thai:** Đang phát triển — đã có model + database + generic repository/service  
-> **Cap nhat lan cuoi:** 2026-07-12  
-> **Nguoi phu trach:** Đội kiến trúc  
-> **Thay doi:** Audit & redesign entity relationships (consolidate BaseEntity, ParentId FKs, remove abstract hierarchy), tạo migration InitialCreate, apply database thành công 21 bảng
+> **Phien ban:** 3.0.0  
+> **Trang thai:** Đang phát triển — đã có model + database + generic repository/service + business entities  
+> **Cap nhat lan cuoi:** 2026-08-31  
+> **Nguoi phu trach:** Quang Nhat Hung
+> **Thay doi:** Chuyển MySQL → PostgreSQL, thêm business entities (Payment, Certificate, Comment, Notification, Q&A Chat), seed roles/admin via migration
 
 ---
 
@@ -35,29 +35,26 @@
 
 ### 1.1 Lịch sử thay đổi
 
-| Version | Ngày       | Tác giả       | Mô tả thay đổi                                                                                                                                                                                                                 |
-| ------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.0.0   | 2026-07-08 | Senior BA     | Tạo tài liệu BA cho System Management Module — 13 Shared Catalogs                                                                                                                                                              |
-| 2.0.0   | 2026-07-08 | Đội kiến trúc | Tái cấu trúc tài liệu: bổ sung kiến trúc, công nghệ, thiết kế thư mục/service/repository, nâng cấp Business Rules, Validation, Permission Matrix. Chuyển format theo chuẩn BA Enterprise.                                      |
-| 2.1.0   | 2026-07-10 | Senior BA     | Audit database thực tế: phát hiện DB = MySQL (không phải SQL Server), sửa column types (text→longtext, bit→tinyint(1), datetime→datetime(6)), ghi nhận chưa có bảng catalog nào tồn tại, bổ sung mục 7.3 Actual Database Audit |
-| 2.2.0   | 2026-07-12 | Đội kiến trúc | Audit & redesign entity: consolidate BaseEntity (Code, Name, Description, IsDefault, SortOrder), đổi FK tree về ParentId, thêm Fluent API indexes/delete behaviors, tạo migration InitialCreate, apply DB thành công |
+| Version | Ngày       | Tác giả       | Mô tả thay đổi                                                                                                                                                                                                                                                                                               |
+| ------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.0.0   | 2026-07-08 | Senior BA     | Tạo tài liệu BA cho System Management Module — 13 Shared Catalogs                                                                                                                                                                                                                                            |
+| 2.0.0   | 2026-07-08 | Đội kiến trúc | Tái cấu trúc tài liệu: bổ sung kiến trúc, công nghệ, thiết kế thư mục/service/repository, nâng cấp Business Rules, Validation, Permission Matrix. Chuyển format theo chuẩn BA Enterprise.                                                                                                                    |
+| 2.1.0   | 2026-07-10 | Senior BA     | Audit database thực tế: phát hiện DB = MySQL (không phải SQL Server), sửa column types (text→longtext, bit→tinyint(1), datetime→datetime(6)), ghi nhận chưa có bảng catalog nào tồn tại, bổ sung mục 7.3 Actual Database Audit                                                                               |
+| 2.2.0   | 2026-07-12 | Đội kiến trúc | Audit & redesign entity: consolidate BaseEntity (Code, Name, Description, IsDefault, SortOrder), đổi FK tree về ParentId, thêm Fluent API indexes/delete behaviors, tạo migration InitialCreate, apply DB thành công                                                                                         |
+| 3.0.0   | 2026-08-31 | Đội kiến trúc | Chuyển MySQL → PostgreSQL (Npgsql), thêm business entities (PaymentOrder, PaymentTransaction, Certificate, CourseComment, ExamComment), enums (BusinessStatus, OrderStatus, TransactionProcessStatus), hệ thống Notification (3 bảng), Q&A Chat (Conversation + ChatMessage), seed Roles/Admin via migration |
 
 ### 1.2 Người review
 
-| Role               | Tên              | Ngày review | Status    |
-| ------------------ | ---------------- | ----------- | --------- |
-| Technical Lead     | Đội kiến trúc    | 2026-07-12 | ✅ Done   |
-| Business Owner     | _[Chờ xác nhận]_ | —           | Pending   |
-| Solution Architect | _[Chờ xác nhận]_ | —           | Pending   |
+ok
 
 ### 1.3 Tài liệu tham khảo
 
-| Tài liệu                       | Mô tả                                              |
-| ------------------------------ | -------------------------------------------------- |
-| EntityStandards.md             | Chuẩn thiết kế entity toàn hệ thống                |
-| AuthenticationModule.md        | Module xác thực — format template cho tài liệu này |
-| API Standards.md               | Chuẩn thiết kế API chung                           |
-| Database Naming Conventions.md | Chuẩn đặt tên database                             |
+| Tài liệu                       | Mô tả                                                         |
+| ------------------------------ | ------------------------------------------------------------- |
+| EntityStandards.md             | Chuẩn thiết kế entity toàn hệ thống                           |
+| AuthenticationModule.md        | Module xác thực — format template cho tài liệu này            |
+| API Standards.md               | Chuẩn thiết kế API chung                                      |
+| Database Naming Conventions.md | Chuẩn đặt tên database                                        |
 | `docs/database/overview.md`    | Chi tiết database: tables, indexes, migrations, CRUD examples |
 
 ---
@@ -127,49 +124,55 @@
 2. Mỗi catalog có trường `Code` là duy nhất (Unique), dùng để tham chiếu — **đã implement (Fluent API unique index)**.
 3. Mỗi catalog có trường `Name` để hiển thị, không unique — **đã implement (index thường cho search)**.
 4. Soft Delete được áp dụng cho tất cả catalog — **đã implement qua Status field**.
-5. Module khác chỉ được **đọc + tham chiếu**, không được ghi vào catalog của module này — *chưa implement guard*.
+5. Module khác chỉ được **đọc + tham chiếu**, không được ghi vào catalog của module này — _chưa implement guard_.
 6. API response được bọc trong `ResultModel` (Success, Error, Data) — **đã implement qua `ReturnResponseAttribute` + `ApiExceptionFilterAttribute`**.
 7. Tất cả API yêu cầu JWT Bearer Token (global Authorize) — **đã implement trong Program.cs**.
 8. Một số catalog có cấu trúc phân cấp Cha-Con (ParentId) — **đã implement (6 tree entities)**.
 
 ### 2.8 Danh sách Catalog
 
-| #   | Entity Name / Table                     | Mô tả                                   | Có ParentId? | Có IsDefault? | Ghi chú                    |
-| --- | --------------------------------------- | --------------------------------------- | ------------ | ------------- | -------------------------- |
-| 1   | `CAT_SubjectCategory` / `CAT_SubjectCategories` | Danh mục môn học / chủ đề               | Có           | Có            | Phân cấp 2-3 cấp           |
-| 2   | `CAT_DocumentType` / `CAT_DocumentTypes` | Loại tài liệu (PDF, Video, v.v.)        | Không        | Có            |                            |
-| 3   | `CAT_Province` / `CAT_Provinces`       | Danh mục Tỉnh/Thành phố                 | Có           | Không         | Phân cấp Tỉnh → Huyện → Xã |
-| 4   | `CAT_Occupation` / `CAT_Occupations`   | Danh mục Ngành nghề                     | Có           | Có            |                            |
-| 5   | `CAT_DocumentCategory` / `CAT_DocumentCategories` | Danh mục Thể loại tài liệu              | Có           | Có            |                            |
-| 6   | `CAT_CourseCategory` / `CAT_CourseCategories` | Danh mục Thể loại khóa học              | Có           | Có            |                            |
-| 7   | `CAT_CourseType` / `CAT_CourseTypes`   | Loại khóa học (Online/Offline/Hybrid)   | Không        | Có            |                            |
-| 8   | `CAT_ExamCategory` / `CAT_ExamCategories` | Danh mục Loại bài thi                   | Có           | Có            |                            |
-| 9   | `CAT_VoucherType` / `CAT_VoucherTypes` | Loại Voucher (Percent/Fixed)            | Không        | Có            |                            |
-| 10  | `CAT_Tag` / `CAT_Tags`                 | Tag/Từ khóa                             | Không        | Không         | Dùng để gắn thẻ            |
+| #   | Entity Name / Table                                                              | Mô tả                                   | Có ParentId? | Có IsDefault? | Ghi chú                    |
+| --- | -------------------------------------------------------------------------------- | --------------------------------------- | ------------ | ------------- | -------------------------- |
+| 1   | `CAT_SubjectCategory` / `CAT_SubjectCategories`                                  | Danh mục môn học / chủ đề               | Có           | Có            | Phân cấp 2-3 cấp           |
+| 2   | `CAT_DocumentType` / `CAT_DocumentTypes`                                         | Loại tài liệu (PDF, Video, v.v.)        | Không        | Có            |                            |
+| 3   | `CAT_Province` / `CAT_Provinces`                                                 | Danh mục Tỉnh/Thành phố                 | Có           | Không         | Phân cấp Tỉnh → Huyện → Xã |
+| 4   | `CAT_Occupation` / `CAT_Occupations`                                             | Danh mục Ngành nghề                     | Có           | Có            |                            |
+| 5   | `CAT_DocumentCategory` / `CAT_DocumentCategories`                                | Danh mục Thể loại tài liệu              | Có           | Có            |                            |
+| 6   | `CAT_CourseCategory` / `CAT_CourseCategories`                                    | Danh mục Thể loại khóa học              | Có           | Có            |                            |
+| 7   | `CAT_CourseType` / `CAT_CourseTypes`                                             | Loại khóa học (Online/Offline/Hybrid)   | Không        | Có            |                            |
+| 8   | `CAT_ExamCategory` / `CAT_ExamCategories`                                        | Danh mục Loại bài thi                   | Có           | Có            |                            |
+| 9   | `CAT_VoucherType` / `CAT_VoucherTypes`                                           | Loại Voucher (Percent/Fixed)            | Không        | Có            |                            |
+| 10  | `CAT_Tag` / `CAT_Tags`                                                           | Tag/Từ khóa                             | Không        | Không         | Dùng để gắn thẻ            |
 | 11  | `CAT_InstructorApplicationRequirement` / `CAT_InstructorApplicationRequirements` | Yêu cầu khi đăng ký giảng viên          | Không        | Có            |                            |
-| 12  | `CAT_Level` / `CAT_Levels`             | Cấp độ (Beginner/Intermediate/Advanced) | Không        | Có            |                            |
-| 13  | `CAT_GradingRule` / `CAT_GradingRules` | Thang điểm / Quy tắc chấm điểm          | Không        | Có            | CHECK: MinScore ≤ MaxScore |
+| 12  | `CAT_Level` / `CAT_Levels`                                                       | Cấp độ (Beginner/Intermediate/Advanced) | Không        | Có            |                            |
+| 13  | `CAT_GradingRule` / `CAT_GradingRules`                                           | Thang điểm / Quy tắc chấm điểm          | Không        | Có            | CHECK: MinScore ≤ MaxScore |
 
 ---
 
 ## 2.9 Implementation Status
 
-| Layer | Thành phần | Trạng thái | Ghi chú |
-|-------|-----------|------------|---------|
-| **Models** | 13 CAT entities + ApplicationUser + UserActionToken | ✅ **Done** | Kế thừa BaseEntity, Fluent API config |
-| **Models** | BaseEntity (consolidated) | ✅ **Done** | Code, Name, Description, IsDefault, SortOrder |
-| **DbContext** | ApplicationDbContext | ✅ **Done** | Full Fluent API (indexes, delete behaviors, check constraint) |
-| **Database** | Migration InitialCreate | ✅ **Done** | 21 bảng, đã apply lên `lxctpfwi_edumy_master` |
-| **Repository** | Generic `IRepository<T>` + `Repository<T>` | ✅ **Done** | Sync CRUD, `EnsureSingleIntegerPrimaryKey` guard |
-| **Service** | Generic `IEntityServices<T>` + `EntityServices<T>` | ✅ **Done** | CRUD + `IsDuplicateCode` (reflection-based) |
-| **DI** | Autofac modules (EF, Repository, Services) | ✅ **Done** | Auto-scan assembly |
-| **Controllers** | 13 Catalog Controllers | ❌ **TODO** | Design in section 8 |
-| **DTOs** | Request/Response DTOs | ❌ **TODO** | Design in section 6.7 |
-| **AutoMapper** | Catalog Profiles | ❌ **TODO** | Only `AutoMapperConfiguration.cs` exists |
-| **FluentValidation** | Validators | ❌ **TODO** | Package có, chưa cấu hình |
-| **Business Exceptions** | Business Exception classes | ❌ **TODO** | Only `NotFoundException.cs` exists |
-| **Custom Services** | Catalog-specific business logic | ❌ **TODO** | Đang dùng generic `EntityServices<T>` |
-| **API Layer** | Search/Sort/Paging/Import/Export | ❌ **TODO** | Design in sections 9–13 |
+| Layer                   | Thành phần                                           | Trạng thái  | Ghi chú                                                       |
+| ----------------------- | ---------------------------------------------------- | ----------- | ------------------------------------------------------------- |
+| **Models**              | 13 CAT entities + ApplicationUser + UserActionToken  | ✅ **Done** | Kế thừa BaseEntity, Fluent API config                         |
+| **Models**              | BaseEntity (consolidated)                            | ✅ **Done** | Code, Name, Description, IsDefault, SortOrder                 |
+| **Models**              | PaymentOrder, PaymentTransaction                     | ✅ **Done** | Enums: BusinessStatus, OrderStatus, TransactionProcessStatus  |
+| **Models**              | Certificate, CourseComment, ExamComment              | ✅ **Done** | Business entities                                             |
+| **Models**              | CAT_NotificationType, Notification, UserNotification | ✅ **Done** | Hệ thống thông báo                                            |
+| **Models**              | Conversation, ChatMessage                            | ✅ **Done** | Q&A Chat giữa học viên và giảng viên                          |
+| **DbContext**           | ApplicationDbContext                                 | ✅ **Done** | Full Fluent API (indexes, delete behaviors, check constraint) |
+| **Database**            | Migration InitialCreate                              | ✅ **Done** | 21 bảng, đã apply lên PostgreSQL                              |
+| **Database**            | Migration AddNotificationSeedRolesAndAdmin           | ✅ **Done** | Roles seed (4 roles) + Admin seed                             |
+| **Database**            | Migration AddConversationAndChatMessage              | ✅ **Done** | 2 bảng Q&A Chat                                               |
+| **Repository**          | Generic `IRepository<T>` + `Repository<T>`           | ✅ **Done** | Sync CRUD, `EnsureSingleIntegerPrimaryKey` guard              |
+| **Service**             | Generic `IEntityServices<T>` + `EntityServices<T>`   | ✅ **Done** | CRUD + `IsDuplicateCode` (reflection-based)                   |
+| **DI**                  | Autofac modules (EF, Repository, Services)           | ✅ **Done** | Auto-scan assembly                                            |
+| **Controllers**         | 13 Catalog Controllers                               | ❌ **TODO** | Design in section 8                                           |
+| **DTOs**                | Request/Response DTOs                                | ❌ **TODO** | Design in section 6.7                                         |
+| **AutoMapper**          | Catalog Profiles                                     | ❌ **TODO** | Only `AutoMapperConfiguration.cs` exists                      |
+| **FluentValidation**    | Validators                                           | ❌ **TODO** | Package có, chưa cấu hình                                     |
+| **Business Exceptions** | Business Exception classes                           | ❌ **TODO** | Only `NotFoundException.cs` exists                            |
+| **Custom Services**     | Catalog-specific business logic                      | ❌ **TODO** | Đang dùng generic `EntityServices<T>`                         |
+| **API Layer**           | Search/Sort/Paging/Import/Export                     | ❌ **TODO** | Design in sections 9–13                                       |
 
 ---
 
@@ -177,16 +180,16 @@
 
 ### 3.1 Công nghệ nền tảng
 
-| Công nghệ             | Phiên bản | Mục đích                                        |
-| --------------------- | --------- | ----------------------------------------------- |
-| .NET                  | 8.0       | Runtime nền tảng                                |
-| ASP.NET Core          | 8.0       | Web framework                                   |
-| Entity Framework Core | 8.0.x     | ORM                                             |
-| MySQL                 | 8.0+      | Database (qua Pomelo.EntityFrameworkCore.MySql) |
-| AutoMapper            | 16.x      | Object mapping                                  |
-| FluentValidation      | 11.x      | Input validation                                |
-| Autofac               | 8.x       | Dependency Injection (thay thế built-in DI)     |
-| Swashbuckle           | 6.x       | API documentation (Swagger)                     |
+| Công nghệ             | Phiên bản | Mục đích                                             |
+| --------------------- | --------- | ---------------------------------------------------- |
+| .NET                  | 8.0       | Runtime nền tảng                                     |
+| ASP.NET Core          | 8.0       | Web framework                                        |
+| Entity Framework Core | 8.0.x     | ORM                                                  |
+| PostgreSQL            | 14+       | Database (qua Npgsql.EntityFrameworkCore.PostgreSQL) |
+| AutoMapper            | 16.x      | Object mapping                                       |
+| FluentValidation      | 11.x      | Input validation                                     |
+| Autofac               | 8.x       | Dependency Injection (thay thế built-in DI)          |
+| Swashbuckle           | 6.x       | API documentation (Swagger)                          |
 
 ### 3.2 Kiến trúc dự án
 
@@ -200,7 +203,7 @@
 | ----------------------------------------------------- | -------------------------------------------------------- |
 | `Microsoft.AspNetCore.Authentication.JwtBearer`       | JWT authentication (dùng chung từ Authentication Module) |
 | `Microsoft.EntityFrameworkCore`                       | ORM framework                                            |
-| `Pomelo.EntityFrameworkCore.MySql`                    | MySQL provider (v8.0.2)                                  |
+| `Npgsql.EntityFrameworkCore.PostgreSQL`               | PostgreSQL provider (v8.0)                               |
 | `AutoMapper.Extensions.Microsoft.DependencyInjection` | AutoMapper DI integration                                |
 | `FluentValidation.AspNetCore`                         | Input validation (chưa cấu hình active)                  |
 | `Autofac.Extensions.DependencyInjection`              | DI container                                             |
@@ -270,7 +273,7 @@
     │       ├── Business validation
     │       ├── Repository (generic CRUD)
     │       │       ↓ Entity Framework Core DbContext
-    │       │       ↓ MySQL (Pomelo)
+    │       │       ↓ PostgreSQL (Npgsql)
     │       └── AutoMapper mapping
     └── Return ResultModel (Success/Error)
     ↓
@@ -287,10 +290,10 @@ AuthenticationModule                   SystemManagementModule
   └──────────────┘                       └────────┬─────────┘
                                                   │
                                                   ▼
-                                   ┌──────────────────────────┐
-                                    │     Database (MySQL)      │
-                                   │  ┌────────────────────┐  │
-                                   │  │  CAT_* (13 tables) │  │
+                                    ┌──────────────────────────┐
+                                     │     Database (PostgreSQL)  │
+                                    │  ┌────────────────────┐  │
+                                    │  │  CAT_* (13 tables) │  │
                                    │  └────────────────────┘  │
                                    └───────────┬──────────────┘
                                                │
@@ -417,12 +420,12 @@ public class BaseEntity : IBaseEntity
 
 Thiết kế BA ban đầu đề xuất 4 abstract class:
 
-| Abstract Class | Fields | Trạng thái |
-|----------------|--------|------------|
-| `BaseCatalog` | Code, Name, Description, SortOrder | ➡️ Consolidate vào BaseEntity |
-| `BaseTreeCatalog` | + ParentId | ➡️ Consolidate vào BaseEntity |
-| `BaseDefaultCatalog` | + IsDefault | ➡️ Consolidate vào BaseEntity |
-| `BaseTreeDefaultCatalog` | + ParentId, + IsDefault | ➡️ Consolidate vào BaseEntity |
+| Abstract Class           | Fields                             | Trạng thái                    |
+| ------------------------ | ---------------------------------- | ----------------------------- |
+| `BaseCatalog`            | Code, Name, Description, SortOrder | ➡️ Consolidate vào BaseEntity |
+| `BaseTreeCatalog`        | + ParentId                         | ➡️ Consolidate vào BaseEntity |
+| `BaseDefaultCatalog`     | + IsDefault                        | ➡️ Consolidate vào BaseEntity |
+| `BaseTreeDefaultCatalog` | + ParentId, + IsDefault            | ➡️ Consolidate vào BaseEntity |
 
 Quyết định thiết kế: **dùng single-level BaseEntity** thay vì đa tầng kế thừa. Entity không cần IsDefault (vd: CAT_Tag, CAT_Province) vẫn có field này nhưng bỏ qua khi xử lý business.
 
@@ -1068,47 +1071,79 @@ Tất cả các bảng sau đều có cấu trúc giống nhau (chỉ khác tên
 
 #### Kết nối Database
 
-| Thông tin     | Giá trị               |
-| ------------- | --------------------- |
-| **Host**      | db.nhathungdev.site   |
-| **Port**      | 3306                  |
-| **Database**  | lxctpfwi_edumy_master |
-| **Engine**    | MySQL (InnoDB)        |
-| **Charset**   | utf8mb4               |
-| **Collation** | utf8mb4_general_ci    |
+| Thông tin    | Giá trị               |
+| ------------ | --------------------- |
+| **Host**     | db.nhathungdev.site   |
+| **Port**     | 5432                  |
+| **Database** | lxctpfwi_edumy_master |
+| **Engine**   | PostgreSQL            |
+| **Charset**  | UTF-8                 |
 
 #### Các bảng hiện tại (Inventory) — Đã tạo qua migration
 
-Toàn bộ 21 bảng đã được tạo qua migration `20260712024000_InitialCreate`:
+Toàn bộ các bảng đã được tạo qua các migration:
 
-| #   | Table Name                        | Engine | Ghi chú                                  |
-| --- | --------------------------------- | ------ | ---------------------------------------- |
-| 1   | `AspNetUsers`                     | InnoDB | Identity User (string PK)                |
-| 2   | `AspNetRoles`                     | InnoDB | Identity Role                            |
-| 3   | `AspNetRoleClaims`                | InnoDB | Identity Role Claims                     |
-| 4   | `AspNetUserClaims`                | InnoDB | Identity User Claims                     |
-| 5   | `AspNetUserLogins`                | InnoDB | Identity User Logins                     |
-| 6   | `AspNetUserRoles`                 | InnoDB | Identity User-Role mapping               |
-| 7   | `AspNetUserTokens`                | InnoDB | Identity User Tokens                     |
-| 8   | `UserActionTokens`                | InnoDB | Token quên mật khẩu, xác thực email      |
-| 9   | `CAT_CourseCategories`            | InnoDB | Danh mục khóa học (cây)                  |
-| 10  | `CAT_CourseTypes`                 | InnoDB | Loại khóa học                            |
-| 11  | `CAT_DocumentCategories`          | InnoDB | Danh mục tài liệu (cây)                  |
-| 12  | `CAT_DocumentTypes`               | InnoDB | Loại tài liệu                            |
-| 13  | `CAT_ExamCategories`              | InnoDB | Danh mục đề thi (cây)                    |
-| 14  | `CAT_GradingRules`                | InnoDB | Thang điểm (CHECK: MinScore ≤ MaxScore)  |
-| 15  | `CAT_InstructorApplicationRequirements` | InnoDB | Yêu cầu giảng viên              |
-| 16  | `CAT_Levels`                      | InnoDB | Trình độ học vấn                         |
-| 17  | `CAT_Occupations`                 | InnoDB | Ngành nghề (cây)                         |
-| 18  | `CAT_Provinces`                   | InnoDB | Địa bàn hành chính (cây)                 |
-| 19  | `CAT_SubjectCategories`           | InnoDB | Danh mục môn học (cây)                   |
-| 20  | `CAT_Tags`                        | InnoDB | Thẻ                                      |
-| 21  | `CAT_VoucherTypes`                | InnoDB | Loại voucher                             |
-| 22  | `__EFMigrationsHistory`           | InnoDB | Migration: `20260712024000_InitialCreate` |
+| #   | Table Name                              | Ghi chú                                      |
+| --- | --------------------------------------- | -------------------------------------------- |
+| 1   | `AspNetUsers`                           | Identity User (string PK)                    |
+| 2   | `AspNetRoles`                           | Identity Role (seed via migration)           |
+| 3   | `AspNetRoleClaims`                      | Identity Role Claims                         |
+| 4   | `AspNetUserClaims`                      | Identity User Claims                         |
+| 5   | `AspNetUserLogins`                      | Identity User Logins                         |
+| 6   | `AspNetUserRoles`                       | Identity User-Role mapping                   |
+| 7   | `AspNetUserTokens`                      | Identity User Tokens                         |
+| 8   | `UserActionTokens`                      | Token quên mật khẩu, xác thực email          |
+| 9   | `CAT_CourseCategories`                  | Danh mục khóa học (cây)                      |
+| 10  | `CAT_CourseTypes`                       | Loại khóa học                                |
+| 11  | `CAT_DocumentCategories`                | Danh mục tài liệu (cây)                      |
+| 12  | `CAT_DocumentTypes`                     | Loại tài liệu                                |
+| 13  | `CAT_ExamCategories`                    | Danh mục đề thi (cây)                        |
+| 14  | `CAT_GradingRules`                      | Thang điểm (CHECK: MinScore ≤ MaxScore)      |
+| 15  | `CAT_InstructorApplicationRequirements` | Yêu cầu giảng viên                           |
+| 16  | `CAT_Levels`                            | Trình độ học vấn                             |
+| 17  | `CAT_Occupations`                       | Ngành nghề (cây)                             |
+| 18  | `CAT_Provinces`                         | Địa bàn hành chính (cây)                     |
+| 19  | `CAT_SubjectCategories`                 | Danh mục môn học (cây)                       |
+| 20  | `CAT_Tags`                              | Thẻ                                          |
+| 21  | `CAT_VoucherTypes`                      | Loại voucher                                 |
+| 22  | `Courses`                               | Khóa học                                     |
+| 23  | `Sections`                              | Chương trong khóa học                        |
+| 24  | `Lessons`                               | Bài học trong chương                         |
+| 25  | `Exams`                                 | Đề thi                                       |
+| 26  | `Questions`                             | Câu hỏi                                      |
+| 27  | `Answers`                               | Đáp án                                       |
+| 28  | `Enrollments`                           | Ghi danh khóa học                            |
+| 29  | `ExamAttempts`                          | Lần thi của học viên                         |
+| 30  | `ExamEnrollments`                       | Ghi danh đề thi bán lẻ                       |
+| 31  | `Order`                                 | Đơn hàng                                     |
+| 32  | `OrderItem`                             | Chi tiết đơn hàng                            |
+| 33  | `Discount`                              | Mã giảm giá                                  |
+| 34  | `PaymentOrder`                          | Đơn thanh toán                               |
+| 35  | `PaymentTransaction`                    | Giao dịch thanh toán                         |
+| 36  | `Certificate`                           | Chứng chỉ cấp cho học viên                   |
+| 37  | `WishList`                              | Danh sách yêu thích                          |
+| 38  | `CourseComment`                         | Bình luận đánh giá khóa học                  |
+| 39  | `ExamComment`                           | Bình luận đánh giá đề thi                    |
+| 40  | `UserDocument`                          | Tài liệu người dùng upload                   |
+| 41  | `UserProfiles`                          | Hồ sơ người dùng                             |
+| 42  | `RefreshToken`                          | Refresh token JWT                            |
+| 43  | `InstructorRequest`                     | Yêu cầu trở thành giảng viên                 |
+| 44  | `CAT_InstructorRequestStatus`           | Trạng thái yêu cầu giảng viên                |
+| 45  | `CAT_CourseLevel`                       | Trình độ khóa học                            |
+| 46  | `CAT_CourseStatus`                      | Trạng thái khóa học                          |
+| 47  | `CAT_EnrollmentType`                    | Loại ghi danh                                |
+| 48  | `CAT_PaymentMethod`                     | Phương thức thanh toán                       |
+| 49  | `CAT_BusinessStatus`                    | Trạng thái kinh doanh                        |
+| 50  | `CAT_NotificationType`                  | Loại thông báo (Icon, Color)                 |
+| 51  | `Notifications`                         | Nội dung thông báo                           |
+| 52  | `UserNotifications`                     | Trạng thái đọc của người dùng                |
+| 53  | `Conversations`                         | Phòng chat (1-1 giữa học viên và giảng viên) |
+| 54  | `ChatMessages`                          | Tin nhắn trong phòng chat                    |
 
 #### Kiến trúc Indexes
 
-Mỗi bảng CAT_* có:
+Mỗi bảng CAT\_\* có:
+
 - **Primary Key**: `Id` (int, auto-increment)
 - **Unique Index**: `Code` (`IX_CAT_{Entity}_Code`)
 - **Index**: `Name` (`IX_CAT_{Entity}_Name`)
@@ -1124,43 +1159,44 @@ CONSTRAINT CK_CAT_GradingRules_ScoreRange CHECK (MinScore <= MaxScore)
 
 #### Delete Behaviors
 
-| Relationship | Behavior |
-|---|---|
-| UserActionToken → ApplicationUser | CASCADE |
-| ApplicationUser → Province/Occupation/Level | SET NULL |
-| Tree entity → Parent (self) | NO ACTION |
+| Relationship                                | Behavior  |
+| ------------------------------------------- | --------- |
+| UserActionToken → ApplicationUser           | CASCADE   |
+| ApplicationUser → Province/Occupation/Level | SET NULL  |
+| Tree entity → Parent (self)                 | NO ACTION |
 
 #### Column Type Convention
 
-| C# Type            | MySQL Column Type     | Ghi chú                      |
-| ------------------ | --------------------- | ---------------------------- |
-| `int`              | `int`                 | Auto-increment cho PK        |
-| `string` (short)   | `varchar(50)`         | Code                          |
-| `string` (medium)  | `varchar(255)`        | Name, CreatedBy              |
-| `string` (long)    | `longtext`            | Description, nội dung dài    |
-| `bool`             | `tinyint(1)`          | IsDefault, IsPass            |
-| `byte` / `tinyint` | `tinyint unsigned`    | Gender, Type enum            |
-| `DateTime`         | `datetime(6)`         | CreatedAt, UpdatedAt         |
-| `decimal`          | `decimal(5,2)`        | MinScore, MaxScore           |
-| `enum` (int)       | `int`                 | GeneralStatus (lưu dạng int) |
+| C# Type            | PostgreSQL Column Type     | Ghi chú                      |
+| ------------------ | -------------------------- | ---------------------------- |
+| `int`              | `integer`                  | Auto-increment cho PK        |
+| `long`             | `bigint`                   | ChatMessage PK               |
+| `string` (short)   | `varchar(50)`              | Code                         |
+| `string` (medium)  | `varchar(255)`             | Name, CreatedBy              |
+| `string` (long)    | `text`                     | Description, nội dung dài    |
+| `bool`             | `boolean`                  | IsDefault, IsRead            |
+| `byte` / `tinyint` | `smallint`                 | Gender, Type enum            |
+| `DateTime`         | `timestamp with time zone` | CreatedAt, UpdatedAt         |
+| `decimal`          | `decimal(5,2)`             | MinScore, MaxScore           |
+| `enum` (int)       | `integer`                  | GeneralStatus (lưu dạng int) |
 
-> **Lưu ý:** Không có DEFAULT value ở cấp MySQL. Default value được xử lý hoàn toàn ở C# Entity class (vd: `Status = GeneralStatus.Active`, `CreatedAt = DateTime.UtcNow`).
+> **Lưu ý:** Không có DEFAULT value ở cấp PostgreSQL. Default value được xử lý hoàn toàn ở C# Entity class (vd: `Status = GeneralStatus.Active`, `CreatedAt = DateTime.UtcNow`).
 
 ### 7.4 Database Recommendations — Đã áp dụng
 
 | Item                    | Recommendation                                                          | Status |
 | ----------------------- | ----------------------------------------------------------------------- | ------ |
-| **Storage Engine**      | InnoDB (MySQL)                                                          | ✅ OK  |
-| **Charset**             | utf8mb4                                                                 | ✅ OK  |
-| **Collation**           | utf8mb4_general_ci                                                      | ✅ OK  |
-| **Migration Tool**      | EF Core Migrations (`20260712024000_InitialCreate`)                     | ✅ OK  |
+| **Storage Engine**      | PostgreSQL                                                              | ✅ OK  |
+| **Charset**             | UTF-8                                                                   | ✅ OK  |
+| **Migration Tool**      | EF Core Migrations (5 migrations applied)                               | ✅ OK  |
 | **Table Naming**        | PascalCase + CAT\_ prefix                                               | ✅ OK  |
 | **Column Naming**       | PascalCase: `CreatedAt`, `SortOrder`, `IsDefault`                       | ✅ OK  |
 | **Soft Delete**         | Status = -1 (Deleted), không xóa vật lý                                 | ✅ OK  |
 | **Self-referencing FK** | On Delete: NoAction (không cascade)                                     | ✅ OK  |
-| **Audit**               | CreatedAt, CreatedBy tự động gán qua SaveChangesAsync (DateTime.UtcNow) | ✅ OK  |
-| **Identity PK**         | `int` auto_increment (các bảng catalog)                                 | ✅ OK  |
-| **Default Values**      | Xử lý ở C# Entity class, không set DEFAULT ở MySQL                      | ✅ OK  |
+| **Audit**               | CreatedAt, UpdatedAt tự động gán qua SaveChangesAsync (DateTime.UtcNow) | ✅ OK  |
+| **Identity PK**         | `integer` auto-increment (các bảng catalog)                             | ✅ OK  |
+| **Default Values**      | Xử lý ở C# Entity class, không set DEFAULT ở PostgreSQL                 | ✅ OK  |
+| **Seed Roles/Admin**    | Via migration (RoleConfiguration + UserConfiguration)                   | ✅ OK  |
 
 ---
 

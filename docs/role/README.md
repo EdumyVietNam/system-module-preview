@@ -172,7 +172,11 @@ Quy tắc:
 ## 7. Gán role cho người dùng
 
 - Role tồn tại trong bảng `AspNetRoles`; gán người dùng vào role qua bảng `AspNetUserRoles`.
-- **AuthenticationModule** chịu trách nhiệm tạo user + gán role khi đăng ký
+- **Roles seed**: 4 role (Admin, Maintainer, Instructor, User) đã được seed qua migration
+  `20260831135837_AddNotificationSeedRolesAndAdmin` trong SystemManagementModule.
+- **Admin seed**: Tài khoản admin@edumy.com (GUID: a1b2c3d4-e5f6-7890-abcd-ef1234567890)
+  đã được seed qua cùng migration với password hash từ PasswordHasher.
+- **AuthenticationModule** chịu trách nhiệm quản lý user + gán role khi đăng ký
   (`_userManager.AddToRoleAsync(user, SystemRole.User.ToRoleName())`) và quản lý role
   (`PermissionController` / `RoleManager`).
 - Các module còn lại **không tạo role** — chỉ đọc `AspNetRoles` thông qua policy.
@@ -182,9 +186,12 @@ Quy tắc:
 
 - Đã cấu hình: `SystemRole` enum, `AuthorizePolicies`, đăng ký 4 policy trong `Program.cs`
   của cả 4 module (dùng hằng `AuthorizePolicies.*`).
+- **Roles seed**: 4 role (Admin, Maintainer, Instructor, User) đã được seed qua migration
+  `20260831135837_AddNotificationSeedRolesAndAdmin` trong SystemManagementModule.
+- **Admin seed**: Tài khoản admin@edumy.com (GUID: a1b2c3d4-e5f6-7890-abcd-ef1234567890)
+  đã được seed qua cùng migration.
 - Hiện **chưa có controller nào gắn `[Authorize(Policy = ...)]`** — toàn bộ endpoint mới chỉ
   yêu cầu xác thực. Việc gắn policy cho từng endpoint được thực hiện khi triển khai nghiệp vụ
   tương ứng theo ma trận mục 6.
-- DB hiện chỉ có role `User`; các role còn lại sẽ được tạo khi gán qua AuthenticationModule.
 - Khi thêm role mới: cập nhật enum `SystemRole` → thêm hằng `AuthorizePolicies` → đăng ký
   policy trong `Program.cs` → dùng trong controller.
