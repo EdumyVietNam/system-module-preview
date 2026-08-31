@@ -36,7 +36,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian hết hạn của voucher đối với người dùng này
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? ExpireAt { get; set; }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời điểm sử dụng voucher (null nếu chưa dùng)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? UsedAt { get; set; }
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian nhận voucher
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

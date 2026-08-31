@@ -53,13 +53,13 @@ namespace Presentation.Models
         /// <summary>
         /// Ngày bắt đầu có hiệu lực (null = không giới hạn)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? StartDate { get; set; }
 
         /// <summary>
         /// Ngày kết thúc hiệu lực (null = không giới hạn)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? EndDate { get; set; }
 
         /// <summary>

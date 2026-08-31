@@ -37,13 +37,13 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian đăng ký/ghi danh
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Thời gian hoàn thành khóa học (null nếu chưa hoàn thành)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? CompletedAt { get; set; }
 
         /// <summary>
@@ -56,6 +56,12 @@ namespace Presentation.Models
         /// Trạng thái: Active = đã đăng ký, InActive = trong giỏ hàng/chưa kích hoạt
         /// </summary>
         public GeneralStatus Status { get; set; } = GeneralStatus.Active;
+
+        /// <summary>
+        /// Đã cấp chứng chỉ cho enrollment này chưa
+        /// </summary>
+        [Column(TypeName = "boolean")]
+        public bool IsCertificateIssued { get; set; } = false;
 
         /// <summary>
         /// FK đến đơn thanh toán chứa ghi danh này (null khi chưa thuộc đơn thanh toán nào)

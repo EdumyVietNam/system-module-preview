@@ -48,16 +48,19 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian đăng nhập gần nhất
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? LastLoginAt { get; set; }
 
         /// <summary>
         /// Thời gian tạo tài khoản
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>
         /// Thời gian cập nhật gần nhất
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? UpdatedAt { get; set; }
 
         /// <summary>
@@ -130,5 +133,17 @@ namespace Presentation.Models
         /// <summary>Danh sách voucher người dùng đã nhận</summary>
         [InverseProperty(nameof(UserVoucher.User))]
         public virtual ICollection<UserVoucher> UserVouchers { get; set; } = new List<UserVoucher>();
+
+        /// <summary>Danh sách chứng chỉ của người dùng</summary>
+        [InverseProperty(nameof(Certificate.User))]
+        public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
+
+        /// <summary>Danh sách bình luận khóa học của người dùng</summary>
+        [InverseProperty(nameof(CourseComment.User))]
+        public virtual ICollection<CourseComment> CourseComments { get; set; } = new List<CourseComment>();
+
+        /// <summary>Danh sách bình luận đề thi của người dùng</summary>
+        [InverseProperty(nameof(ExamComment.User))]
+        public virtual ICollection<ExamComment> ExamComments { get; set; } = new List<ExamComment>();
     }
 }

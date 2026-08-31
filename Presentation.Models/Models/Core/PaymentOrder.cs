@@ -80,19 +80,19 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian hết hạn đơn/QR (null = không hết hạn)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? ExpiredAt { get; set; }
 
         /// <summary>
         /// Thời gian thanh toán thành công (null nếu chưa thanh toán)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? PaidAt { get; set; }
 
         /// <summary>
         /// Thời gian hủy đơn (null nếu chưa hủy)
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? CancelledAt { get; set; }
 
         /// <summary>

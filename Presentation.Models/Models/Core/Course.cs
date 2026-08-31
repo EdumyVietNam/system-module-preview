@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Common.Constants;
 using Presentation.Model.Interfaces;
 
 namespace Presentation.Models
@@ -78,6 +79,11 @@ namespace Presentation.Models
         public virtual CAT_SubjectCategory? SubjectCategory { get; set; }
 
         /// <summary>
+        /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
+        /// </summary>
+        public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
+
+        /// <summary>
         /// Danh sách đề thi thuộc khóa học
         /// </summary>
         [InverseProperty(nameof(Exam.Course))]
@@ -94,5 +100,17 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(CourseSection.Course))]
         public virtual ICollection<CourseSection> Sections { get; set; } = new List<CourseSection>();
+
+        /// <summary>
+        /// Danh sách bình luận đánh giá khóa học
+        /// </summary>
+        [InverseProperty(nameof(CourseComment.Course))]
+        public virtual ICollection<CourseComment> Comments { get; set; } = new List<CourseComment>();
+
+        /// <summary>
+        /// Danh sách chứng chỉ cấp cho khóa học này
+        /// </summary>
+        [InverseProperty(nameof(Certificate.Course))]
+        public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     }
 }

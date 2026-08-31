@@ -36,11 +36,13 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian hết hạn token
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime ExpiresAt { get; set; }
 
         /// <summary>
         /// Thời gian token được sử dụng (null nếu chưa dùng)
         /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime? UsedAt { get; set; }
 
         /// <summary>

@@ -37,7 +37,7 @@ namespace Presentation.Models
         /// <summary>
         /// Thời gian mua/đăng ký
         /// </summary>
-        [Column(TypeName = "timestamp")]
+        [Column(TypeName = "timestamp with time zone")]
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 
         /// <summary>

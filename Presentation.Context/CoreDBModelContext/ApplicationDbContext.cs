@@ -121,6 +121,15 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Giao dịch thanh toán (webhook SePay)</summary>
         public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
 
+        /// <summary>Bằng cấp/chứng chỉ của người dùng</summary>
+        public DbSet<Certificate> Certificates { get; set; }
+
+        /// <summary>Bình luận đánh giá khóa học</summary>
+        public DbSet<CourseComment> CourseComments { get; set; }
+
+        /// <summary>Bình luận đánh giá đề thi</summary>
+        public DbSet<ExamComment> ExamComments { get; set; }
+
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
@@ -288,7 +297,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_CAT_GradingRules_ScoreRange",
-                    "MinScore <= MaxScore"));
+                    "\"MinScore\" <= \"MaxScore\""));
             });
 
             // === Course ===
@@ -663,6 +672,74 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.ListUserActionToken)
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === Certificate ===
+            builder.Entity<Certificate>(entity =>
+            {
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.CourseId);
+                entity.HasIndex(e => e.ExamId);
+                entity.HasIndex(e => e.CertificateNumber).IsUnique();
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.Certificates)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Certificates)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.Exam)
+                    .WithMany(e => e.Certificates)
+                    .HasForeignKey(e => e.ExamId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === CourseComment ===
+            builder.Entity<CourseComment>(entity =>
+            {
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.CourseId);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.CourseComments)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(e => e.Comments)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.ParentComment)
+                    .WithMany(e => e.Replies)
+                    .HasForeignKey(e => e.ParentCommentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === ExamComment ===
+            builder.Entity<ExamComment>(entity =>
+            {
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.ExamId);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.ExamComments)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Exam)
+                    .WithMany(e => e.Comments)
+                    .HasForeignKey(e => e.ExamId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.ParentComment)
+                    .WithMany(e => e.Replies)
+                    .HasForeignKey(e => e.ParentCommentId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
 
