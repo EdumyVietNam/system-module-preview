@@ -145,5 +145,9 @@ namespace Presentation.Models
         /// <summary>Danh sách bình luận đề thi của người dùng</summary>
         [InverseProperty(nameof(ExamComment.User))]
         public virtual ICollection<ExamComment> ExamComments { get; set; } = new List<ExamComment>();
+
+        /// <summary>Danh sách thông báo của người dùng</summary>
+        [InverseProperty(nameof(UserNotification.User))]
+        public virtual ICollection<UserNotification> UserNotifications { get; set; } = new List<UserNotification>();
     }
 }

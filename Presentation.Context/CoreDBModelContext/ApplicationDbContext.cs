@@ -130,6 +130,15 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Bình luận đánh giá đề thi</summary>
         public DbSet<ExamComment> ExamComments { get; set; }
 
+        /// <summary>Danh mục loại thông báo</summary>
+        public DbSet<CAT_NotificationType> CAT_NotificationTypes { get; set; }
+
+        /// <summary>Nội dung thông báo</summary>
+        public DbSet<Notification> Notifications { get; set; }
+
+        /// <summary>Trạng thái đọc thông báo của người dùng</summary>
+        public DbSet<UserNotification> UserNotifications { get; set; }
+
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
@@ -740,6 +749,46 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Replies)
                     .HasForeignKey(e => e.ParentCommentId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === CAT_NotificationType ===
+            builder.Entity<CAT_NotificationType>(entity =>
+            {
+                entity.HasIndex(e => e.Code).IsUnique();
+                entity.HasIndex(e => e.Name);
+                entity.HasIndex(e => e.Status);
+            });
+
+            // === Notification ===
+            builder.Entity<Notification>(entity =>
+            {
+                entity.HasIndex(e => e.NotificationTypeId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => new { e.EntityType, e.EntityId });
+
+                entity.HasOne(e => e.NotificationType)
+                    .WithMany(e => e.Notifications)
+                    .HasForeignKey(e => e.NotificationTypeId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === UserNotification ===
+            builder.Entity<UserNotification>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.NotificationId });
+
+                entity.HasIndex(e => e.NotificationId);
+                entity.HasIndex(e => e.IsRead);
+
+                entity.HasOne(e => e.Notification)
+                    .WithMany(e => e.UserNotifications)
+                    .HasForeignKey(e => e.NotificationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.UserNotifications)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
 
