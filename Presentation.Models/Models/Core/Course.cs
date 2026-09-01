@@ -112,5 +112,12 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(Certificate.Course))]
         public virtual ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
+
+        /// <summary>
+        /// Danh sách phòng chat Q&A trong khóa học
+        /// </summary>
+        [InverseProperty(nameof(Conversation.Course))]
+        public virtual ICollection<Conversation> Conversations { get; set; }
+            = new List<Conversation>();
     }
 }

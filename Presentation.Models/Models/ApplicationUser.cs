@@ -145,5 +145,24 @@ namespace Presentation.Models
         /// <summary>Danh sách bình luận đề thi của người dùng</summary>
         [InverseProperty(nameof(ExamComment.User))]
         public virtual ICollection<ExamComment> ExamComments { get; set; } = new List<ExamComment>();
+
+        /// <summary>Danh sách thông báo của người dùng</summary>
+        [InverseProperty(nameof(UserNotification.User))]
+        public virtual ICollection<UserNotification> UserNotifications { get; set; } = new List<UserNotification>();
+
+        /// <summary>Danh sách phòng chat với tư cách học viên</summary>
+        [InverseProperty(nameof(Conversation.Student))]
+        public virtual ICollection<Conversation> StudentConversations { get; set; }
+            = new List<Conversation>();
+
+        /// <summary>Danh sách phòng chat với tư cách giảng viên</summary>
+        [InverseProperty(nameof(Conversation.Instructor))]
+        public virtual ICollection<Conversation> InstructorConversations { get; set; }
+            = new List<Conversation>();
+
+        /// <summary>Danh sách tin nhắn đã gửi</summary>
+        [InverseProperty(nameof(ChatMessage.Sender))]
+        public virtual ICollection<ChatMessage> SentMessages { get; set; }
+            = new List<ChatMessage>();
     }
 }
