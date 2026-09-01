@@ -21,7 +21,7 @@
   - [7.1 PushNotificationRequest (Input)](#71-pushnotificationrequest-input)
   - [7.2 NotificationResponse (SignalR Payload)](#72-notificationresponse-signalr-payload)
 - [8. Hướng dẫn sử dụng](#8-hướng-dẫn-sử-dụng)
-  - [8.1 Seed Notification Types](#81-seed-notification-types)
+  - [8.1 Quản lý Notification Types (CRUD API)](#81-quản-lý-notification-types-crud-api)
   - [8.2 Gửi notification từ Business Module](#82-gửi-notification-từ-business-module)
   - [8.3 Kết nối Client](#83-kết-nối-client)
   - [8.4 Test & Debug](#84-test--debug)
@@ -486,55 +486,100 @@ builder.Services.AddHttpClient<InternalNotificationClient>((sp, client) =>
 
 # 8. Hướng dẫn sử dụng
 
-## 8.1 Seed Notification Types
+## 8.1 Quản lý Notification Types (CRUD API)
 
 NotificationType là bắt buộc trước khi gửi notification. Code phải **duy nhất** trong hệ thống.
 
-**Cách 1: SQL seed (Production)**
+**Cách 1: Tạo/Sửa qua CRUD API (Khuyến nghị)**
+
+`CAT_NotificationType` có sẵn CRUD API theo đúng pattern của tất cả CAT_ controllers trong hệ thống.
+
+| HTTP Method | Route | Action | Mô tả |
+|---|---|---|---|
+| `GET /CatNotificationType` | `HttpGet` | `GetActive()` | Lấy tất cả loại thông báo đang hoạt động |
+| `POST /CatNotificationType/Pagination` | `HttpPost("[action]")` | `Pagination(PagingRequest)` | Phân trang tìm kiếm |
+| `GET /CatNotificationType/{id}` | `HttpGet("{id}")` | `GetById(int id)` | Lấy theo ID |
+| `POST /CatNotificationType` | `HttpPost` | `Create(CatNotificationTypeVM)` | Tạo mới |
+| `PUT /CatNotificationType/{id}` | `HttpPut("{id}")` | `Update(int id, NotificationTypeCreate)` | Cập nhật |
+| `DELETE /CatNotificationType/{id}` | `HttpDelete("{id}")` | `Delete(int id)` | Soft delete (đổi Status) |
+
+**Ví dụ tạo Notification Type bằng curl:**
+
+```bash
+curl -X POST http://localhost:5243/system-module/api/v2/CatNotificationType \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {jwt_token}" \
+  -d '{
+    "code": "COURSE_ENROLLED",
+    "name": "Đăng ký khóa học",
+    "description": "Thông báo khi user đăng ký khóa học thành công",
+    "icon": "school",
+    "color": "#4CAF50",
+    "status": 1
+  }'
+```
+
+**Các loại thông báo mặc định nên tạo:**
+
+| Code | Tên | Icon | Color |
+|---|---|---|---|
+| `COURSE_ENROLLED` | Đăng ký khóa học | `school` | `#4CAF50` |
+| `COURSE_COMPLETED` | Hoàn thành khóa học | `emoji_events` | `#FF9800` |
+| `PAYMENT_SUCCESS` | Thanh toán thành công | `payment` | `#2196F3` |
+| `CERTIFICATE_ISSUED` | Cấp chứng chỉ | `workspace` | `#9C27B0` |
+| `EXAM_REMINDER` | Nhắc lịch thi | `alarm` | `#F44336` |
+| `SYSTEM_ANNOUNCEMENT` | Thông báo hệ thống | `campaign` | `#607D8B` |
+
+**Lưu ý:**
+- `Code` phải **duy nhất** (có unique index) — hệ thống sẽ trả lỗi nếu trùng
+- `Status = 1` (Active) mới dùng được
+- Soft delete: `DELETE` chỉ đổi `Status = Deleted`, không xóa cứng
+- Không thể xóa loại đang có notification sử dụng (reference check)
+
+**Cách 2: Seed trực tiếp qua SQL (Production nhanh)**
 
 ```sql
 INSERT INTO "CAT_NotificationTypes" ("Code", "Name", "Description", "Icon", "Color", "Status", "CreatedAt")
 VALUES
   ('COURSE_ENROLLED',    'Đăng ký khóa học',       'Thông báo khi user đăng ký khóa học thành công',   'school',       '#4CAF50', 0, NOW()),
-  ('COURSE_COMPLETED',   'Hoàn thành khóa học',    'Thông báo khi user hoàn thành khóa học',           'emoji_events', '#FF9800', 0, NOW()),
-  ('PAYMENT_SUCCESS',    'Thanh toán thành công',   'Thông báo xác nhận thanh toán',                    'payment',      '#2196F3', 0, NOW()),
-  ('CERTIFICATE_ISSUED', 'Cấp chứng chỉ',          'Thông báo khi chứng chỉ được phát hành',           'workspace',   '#9C27B0', 0, NOW()),
-  ('EXAM_REMINDER',      'Nhắc lịch thi',          'Nhắc nhở lịch thi sắp diễn ra',                   'alarm',        '#F44336', 0, NOW()),
-  ('SYSTEM_ANNOUNCEMENT','Thông báo hệ thống',      'Thông báo chung từ hệ thống',                      'campaign',    '#607D8B', 0, NOW());
+  ('PAYMENT_SUCCESS',    'Thanh toán thành công',   'Thông báo xác nhận thanh toán',                    'payment',      '#2196F3', 0, NOW());
 ```
 
-**Cách 2: EF Core Seed Data**
+**Architecture:**
 
-Tạo file `NotificationTypeSeed.cs` trong `Presentation.Context/Seeds/`:
-
-```csharp
-public static class NotificationTypeSeed
-{
-    public static void Seed(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<CAT_NotificationType>().HasData(
-            new CAT_NotificationType { Id = 1, Code = "COURSE_ENROLLED", Name = "Đăng ký khóa học", Icon = "school", Color = "#4CAF50", Status = GeneralStatus.Active },
-            new CAT_NotificationType { Id = 2, Code = "PAYMENT_SUCCESS", Name = "Thanh toán thành công", Icon = "payment", Color = "#2196F3", Status = GeneralStatus.Active }
-            // Thêm các loại khác...
-        );
-    }
-}
+```
+CatNotificationTypeController
+    │
+    ├── ICatNotificationTypeService
+    │       └── CatNotificationTypeService : EntityServices<CAT_NotificationType>
+    │               └── INotificationTypeRepository
+    │                       └── NotificationTypeRepository : Repository<CAT_NotificationType>
+    │
+    ├── IMapper (AutoMapperConfiguration)
+    │       ├── CAT_NotificationType ↔ CatNotificationTypeVM
+    │       └── CAT_NotificationType ↔ NotificationTypeCreate
+    │
+    └── Localization
+            ├── CatNotificationTypeController.vi.resx
+            └── CatNotificationTypeController.en.resx
 ```
 
-Gọi trong `OnModelCreating`:
+**Files đã tạo:**
 
-```csharp
-protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    base.OnModelCreating(modelBuilder);
-    NotificationTypeSeed.Seed(modelBuilder);
-}
-```
+| # | File | Path |
+|---|---|---|
+| 1 | `INotificationTypeRepository.cs` | `Presentation.Repository/Interfaces/` |
+| 2 | `NotificationTypeRepository.cs` | `Presentation.Repository/Repositories/` |
+| 3 | `ICatNotificationTypeService.cs` | `Presentation.Services/Interfaces/` |
+| 4 | `CatNotificationTypeService.cs` | `Presentation.Services/Services/` |
+| 5 | `CatNotificationTypeVM.cs` | `Presentation.Context/viewmodels/` |
+| 6 | `NotificationTypeCreate.cs` | `Presentation.Context/dto/NotificationType/` |
+| 7 | `CatNotificationTypeController.cs` | `Presentation.SystemManagement.API/Controllers/` |
+| 8 | `CatNotificationTypeController.vi.resx` | `Presentation.SystemManagement.API/Resources/` |
+| 9 | `CatNotificationTypeController.en.resx` | `Presentation.SystemManagement.API/Resources/` |
 
-**Quan trọng:**
-- `Code` phải **duy nhất** (có unique index)
-- `Status = 0` (Active) mới dùng được
-- Sau khi seed, chạy `dotnet ef migrations add` + `dotnet ef database update`
+**Cập nhật:**
+- `AutoMapperConfiguration.cs` — thêm mapping cho `CAT_NotificationType`
 
 ## 8.2 Gửi notification từ Business Module
 
