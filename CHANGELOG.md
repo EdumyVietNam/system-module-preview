@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.2.0...v3.3.0) (2026-09-01)
+
+
+### Features
+
+* **CatNotificationType:** add base crud ([b16ce84](https://github.com/EdumyVietNam/SystemManagementModule/commit/b16ce841e60c9aae8a18edcf0fd5ac14b218d54d))
+
 ## [3.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.1...v3.2.0) (2026-09-01)
 
 
