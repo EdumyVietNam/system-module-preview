@@ -46,6 +46,9 @@ builder.Services.Configure<GoogleOAuthConfiguration>(
 builder.Services.Configure<SupabaseConfiguration>(
     builder.Configuration.GetSection("Supabase"));
 
+builder.Services.Configure<InternalApiConfiguration>(
+    builder.Configuration.GetSection("InternalApi"));
+
 #endregion AppSettings Configuration
 
 #region Supabase Client Registration
