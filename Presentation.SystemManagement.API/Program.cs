@@ -18,6 +18,7 @@ using Presentation.Extensions;
 using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
 using Presentation.Models.Configurations;
+using Presentation.Services.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -187,6 +188,12 @@ builder.Services.AddHttpClient();
 
 #endregion Caching & Context Configuration
 
+#region SignalR Configuration
+
+builder.Services.AddSignalR();
+
+#endregion SignalR Configuration
+
 #region Job Processing Configuration
 
 builder.Services.AddSingleton<Presentation.Services.Jobs.JobBuffer>();
@@ -288,6 +295,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<NotificationHub>("/system-module/hubs/notification");
 
 #endregion Middleware Pipeline
 
