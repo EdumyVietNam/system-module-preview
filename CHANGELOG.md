@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.1...v3.2.0) (2026-09-01)
+
+
+### Features
+
+* add model design for chat ([4d5a061](https://github.com/EdumyVietNam/SystemManagementModule/commit/4d5a061d774a635ae2cbf6e7fa7c3a685209543f))
+* **notification:** add models for service notify ([4bf5c46](https://github.com/EdumyVietNam/SystemManagementModule/commit/4bf5c46517f2e5d5098436a0726e42a2c52b50d1))
+* **notification:** add models for service notify ([8773ba3](https://github.com/EdumyVietNam/SystemManagementModule/commit/8773ba3b529b7d68ca3e607d12862d220359a588))
+* **notify:** signalR configuratio ([771853b](https://github.com/EdumyVietNam/SystemManagementModule/commit/771853b5319dafa29a4bfe6ab27208a19bba62cf))
+
 ## [3.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.0...v3.1.1) (2026-08-29)
 
 
