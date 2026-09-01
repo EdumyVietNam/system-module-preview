@@ -3,6 +3,7 @@ using Presentation.Context.DTOs;
 using Presentation.Context.DTOs.Profile;
 using Presentation.Context.DTOs.SubjectCategory;
 using Presentation.Context.DTOs.Tag;
+using Presentation.Context.DTOs.NotificationType;
 using Presentation.Context.DTOs.VoucherType;
 using Presentation.Context.DTOs.GradingRule;
 using Presentation.Context.DTOs.InstructorApplicationRequirement;
@@ -54,6 +55,11 @@ namespace Presentation.Extensions.AutoMapper
 
             CreateMap<CAT_VoucherType, CatVoucherTypeVM>().ReverseMap();
             CreateMap<CAT_VoucherType, VoucherTypeCreate>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ReverseMap();
+
+            CreateMap<CAT_NotificationType, CatNotificationTypeVM>().ReverseMap();
+            CreateMap<CAT_NotificationType, NotificationTypeCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
 
