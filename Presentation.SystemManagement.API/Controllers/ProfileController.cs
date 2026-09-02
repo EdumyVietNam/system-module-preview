@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -59,16 +60,19 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <summary>
         /// cập nhật thông tin cá nhân
         /// </summary>
-        /// <param name="userId"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPut("{userId}")]
-        public async Task<IActionResult> update(string userId, [FromBody] ProfileUpdateReq request)
+        [HttpPut]
+        public async Task<IActionResult> update([FromBody] ProfileUpdateReq request)
         {
             try
             {
                 if (request == null)
                     return BadRequest(_localizer["invalid_request"].Value);
+
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
 
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user == null)
@@ -93,8 +97,14 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
-        [HttpPut("{userId}/avatar")]
-        public async Task<IActionResult> Avatar(string userId, IFormFile file, CancellationToken cancellationToken)
+        /// <summary>
+        /// Upload avatar cho user hiện tại, xử lý bất đồng bộ qua job queue
+        /// </summary>
+        /// <param name="file"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        [HttpPut("avatar")]
+        public async Task<IActionResult> Avatar(IFormFile file, CancellationToken cancellationToken)
         {
             try
             {
@@ -103,6 +113,10 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 if (!_imageProcessingUtil.IsImageFile(file))
                     return BadRequest(_localizer["invalid_image_file"].Value);
+
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
 
                 var user = await _userManager.FindByIdAsync(userId);
                 if (user == null)
@@ -130,7 +144,7 @@ namespace Presentation.SystemManagement.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Lỗi đưa tác vụ upload avatar vào hàng đợi cho user {UserId}", userId);
+                _logger.LogError(ex, "Lỗi đưa tác vụ upload avatar vào hàng đợi.");
                 return StatusCode(StatusCodes.Status500InternalServerError, _localizer["interal_server_error"].Value);
             }
         }
