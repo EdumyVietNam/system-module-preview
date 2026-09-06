@@ -34,11 +34,11 @@ Kiến trúc database được chia làm 5 phần:
 | Phần                         | Công nghệ             | Số bảng | Mục đích                                                  |
 | ---------------------------- | --------------------- | ------- | --------------------------------------------------------- |
 | **Identity tables**          | ASP.NET Core Identity | 7       | Quản lý user, role, login, claim, token                   |
-| **Catalog tables (CAT\_\*)** | Entity Framework Core | 13      | Danh mục dùng chung cho toàn hệ thống                     |
+| **Catalog tables (CAT\_\*)** | Entity Framework Core | 11      | Danh mục dùng chung cho toàn hệ thống                     |
 | **Core business tables**     | Entity Framework Core | 24      | Khóa học, bài học, đề thi, câu hỏi, ghi danh, voucher, thanh toán, chứng chỉ, bình luận |
 | **Custom table**             | Entity Framework Core | 1       | `UserActionTokens` — token cho refresh/verify/reset       |
 
-**Tổng cộng:** 45 bảng (7 Identity + 13 CAT + 24 core business + 1 UserActionToken + 1 `__EFMigrationsHistory`)
+**Tổng cộng:** 43 bảng (7 Identity + 11 CAT + 24 core business + 1 UserActionToken + 1 `__EFMigrationsHistory`)
 
 **Các project liên quan:**
 
@@ -239,32 +239,33 @@ public class UserActionToken : BaseEntity
 
 ### 3.4 Catalog Entities (CAT\_\*)
 
-13 entity danh mục, tất cả đều kế thừa `BaseEntity`. Chia làm 2 loại:
+11 entity danh mục, tất cả đều kế thừa `BaseEntity`. Chia làm 2 loại:
 
 #### Tree entities (có cấu trúc cây — self-referencing FK)
 
 | Entity                 | Bảng                     | FK cha     | Ghi chú                                                             |
 | ---------------------- | ------------------------ | ---------- | ------------------------------------------------------------------- |
-| `CAT_CourseCategory`   | `CAT_CourseCategories`   | `ParentId` | Phân loại khóa học (Công nghệ thông tin → Lập trình backend → .NET) |
-| `CAT_DocumentCategory` | `CAT_DocumentCategories` | `ParentId` | Phân loại tài liệu                                                  |
-| `CAT_ExamCategory`     | `CAT_ExamCategories`     | `ParentId` | Phân loại đề thi                                                    |
+| `CAT_ExamCategory`     | `CAT_ExamCategories`     | `ParentId` | Phân loại đề thi (kết nối N:1 với Exams)                           |
 | `CAT_SubjectCategory`  | `CAT_SubjectCategories`  | `ParentId` | Phân loại môn học                                                   |
 | `CAT_Province`         | `CAT_Provinces`          | `ParentId` | Địa bàn hành chính (Tỉnh → Huyện → Xã)                              |
 | `CAT_Occupation`       | `CAT_Occupations`        | `ParentId` | Ngành nghề (cấp cha → cấp con)                                      |
 
 ```csharp
-// Ví dụ: CAT_CourseCategory
-[Table("CAT_CourseCategories")]
-public class CAT_CourseCategory : BaseEntity
+// Ví dụ: CAT_ExamCategory
+[Table("CAT_ExamCategories")]
+public class CAT_ExamCategory : BaseEntity
 {
     public int? ParentId { get; set; }
 
     [ForeignKey(nameof(ParentId))]
-    public virtual CAT_CourseCategory? Parent { get; set; }
+    public virtual CAT_ExamCategory? Parent { get; set; }
 
     [InverseProperty(nameof(Parent))]
-    public virtual ICollection<CAT_CourseCategory> Children { get; set; }
-        = new List<CAT_CourseCategory>();
+    public virtual ICollection<CAT_ExamCategory> Children { get; set; }
+        = new List<CAT_ExamCategory>();
+
+    [InverseProperty(nameof(Exam.ExamCategory))]
+    public virtual ICollection<Exam> Exams { get; set; } = new List<Exam>();
 }
 ```
 
@@ -460,7 +461,7 @@ public class Article : BaseEntity
 
 | Entity           | Bảng              | FK                                            | Ghi chú                                                                                                                                     |
 | ---------------- | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Exam`           | `Exams`           | → AspNetUsers (Creator), → Courses, → Lessons | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl/`DurationMinutes`/`TotalPoints`/`PassingScore`/`BusinessStatus` |
+| `Exam`           | `Exams`           | → AspNetUsers (Creator), → Courses, → Lessons, → CAT_ExamCategories | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl/`DurationMinutes`/`TotalPoints`/`PassingScore`/`BusinessStatus` |
 | `Question`       | `Questions`       | → AspNetUsers (Creator)                       | Câu hỏi trong ngân hàng đề: Content, Point                                                                                                  |
 | `QuestionOption` | `QuestionOptions` | → Questions (Cascade)                         | Lựa chọn trả lời: Content, IsCorrect                                                                                                        |
 | `ExamQuestion`   | `ExamQuestions`   | → Exams (Cascade), → Questions (Restrict)     | Bảng trung gian N:N, PK `(ExamId, QuestionId)`, ghi đè Point, SortOrder                                                                     |
@@ -478,6 +479,7 @@ public class Exam : BaseEntity
 
     public int? CourseId { get; set; }
     public int? LessonId { get; set; }
+    public int? ExamCategoryId { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; } = 0;
@@ -498,7 +500,7 @@ public class Exam : BaseEntity
 
     public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
-    // Navigation: Creator, Course, Lesson
+    // Navigation: Creator, Course, Lesson, ExamCategory
     // Navigation collections: ExamQuestions, Attempts, Enrollments, Comments, Certificates
 }
 
@@ -989,6 +991,7 @@ Lessons (Lesson)
   └── 1──1  Exams                         (FK: LessonId, SetNull)     — đề thi gắn bài học kiểu Quiz
 
 Exams (Exam)
+  ├── N──1  CAT_ExamCategories             (FK: ExamCategoryId, SetNull, nullable)
   ├── N──1  Courses                       (FK: CourseId, SetNull, nullable)
   ├── 1──1  Lessons                       (FK: LessonId, SetNull, nullable, unique)
   ├── 1──N  ExamQuestions                 (FK: ExamId, Cascade)
@@ -1026,7 +1029,7 @@ Certificates (FK: UserId → Users Cascade, CourseId → Courses SetNull, ExamId
 CourseComments (FK: UserId → Users Cascade, CourseId → Courses Cascade, ParentCommentId → self Restrict)
 ExamComments (FK: UserId → Users Cascade, ExamId → Exams Cascade, ParentCommentId → self Restrict)
 
-CAT_CourseCategories / CAT_DocumentCategories / CAT_ExamCategories /
+CAT_ExamCategories /
 CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
   └── 1──N  chính nó                      (FK: ParentId, NoAction) — tự tham chiếu
 ```
@@ -1043,10 +1046,6 @@ CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
 | `AspNetUserLogins`                      | `LoginProvider` + `ProviderKey`     | → Users.Id                                                                    | External logins (Google)         |
 | `AspNetUserTokens`                      | `UserId` + `LoginProvider` + `Name` | → Users.Id                                                                    | External tokens                  |
 | `UserActionTokens`                      | `Id` (int)                          | → Users.Id (Cascade)                                                          | Refresh/Verify/Reset tokens      |
-| `CAT_CourseCategories`                  | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục khóa học (cây)          |
-| `CAT_CourseTypes`                       | `Id` (int)                          | —                                                                             | Loại khóa học                    |
-| `CAT_DocumentCategories`                | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục tài liệu (cây)          |
-| `CAT_DocumentTypes`                     | `Id` (int)                          | —                                                                             | Loại tài liệu                    |
 | `CAT_ExamCategories`                    | `Id` (int)                          | → ParentId (self, NoAction)                                                   | Danh mục đề thi (cây)            |
 | `CAT_GradingRules`                      | `Id` (int)                          | — (CHECK: MinScore <= MaxScore)                                               | Thang điểm                       |
 | `CAT_InstructorApplicationRequirements` | `Id` (int)                          | —                                                                             | Yêu cầu giảng viên               |
@@ -1062,7 +1061,7 @@ CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
 | `Videos`                                | `Id` (int)                          | → Lessons (Cascade, 1:1)                                                      | Video bài học + metadata encode  |
 | `Resources`                             | `Id` (int)                          | → Lessons (Cascade, 1:1), → CAT_DocumentTypes                                 | Tài liệu bài học                 |
 | `Articles`                              | `Id` (int)                          | → Lessons (Cascade, 1:1)                                                      | Bài viết Markdown                |
-| `Exams`                                 | `Id` (int)                          | → Users (Creator), → Courses, → Lessons                                       | Đề thi (2 loại: đi kèm/bán lẻ)   |
+| `Exams`                                 | `Id` (int)                          | → Users (Creator), → Courses, → Lessons, → CAT_ExamCategories                | Đề thi (2 loại: đi kèm/bán lẻ)   |
 | `Questions`                             | `Id` (int)                          | → Users (Creator)                                                             | Câu hỏi ngân hàng đề             |
 | `QuestionOptions`                       | `Id` (int)                          | → Questions (Cascade)                                                         | Lựa chọn trả lời                 |
 | `ExamQuestions`                         | `ExamId` + `QuestionId`             | → Exams (Cascade), → Questions (Restrict)                                     | N:N đề thi — câu hỏi             |
@@ -1114,6 +1113,7 @@ CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
 | `Articles`           | `IX_Articles_LessonId`                     | Yes    |
 | `Exams`              | `IX_Exams_CreatorId`                       | No     |
 | `Exams`              | `IX_Exams_CourseId`                        | No     |
+| `Exams`              | `IX_Exams_ExamCategoryId`                  | No     |
 | `Exams`              | `IX_Exams_LessonId`                        | Yes    |
 | `Exams`              | `IX_Exams_Status`                          | No     |
 | `Questions`          | `IX_Questions_CreatorId`                   | No     |
@@ -1177,6 +1177,7 @@ CAT_SubjectCategories / CAT_Provinces / CAT_Occupations
 | Lesson → CourseSection                              | Cascade  | Xóa chương → xóa bài học                         |
 | Video / Resource / Article → Lesson                 | Cascade  | Xóa bài học → xóa nội dung (1:1)                 |
 | Exam → Creator (User)                               | Restrict | Không xóa user đang là tác giả đề thi            |
+| Exam → ExamCategory                                 | SetNull  | Xóa danh mục → đề thi vẫn còn                    |
 | Exam → Course                                       | SetNull  | Xóa khóa học → đề thi vẫn còn (chuyển về bán lẻ) |
 | Exam → Lesson                                       | SetNull  | Xóa bài học → đề thi vẫn còn                     |
 | Question → Creator (User)                           | Restrict | Không xóa user đang là tác giả câu hỏi           |
@@ -1235,12 +1236,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     // Custom tables
     public DbSet<UserActionToken> UserActionTokens { get; set; }
 
-    // Catalog tables (13)
+    // Catalog tables (11)
     public DbSet<CAT_SubjectCategory> CAT_SubjectCategories { get; set; }
     public DbSet<CAT_Province> CAT_Provinces { get; set; }
     public DbSet<CAT_Occupation> CAT_Occupations { get; set; }
-    public DbSet<CAT_DocumentCategory> CAT_DocumentCategories { get; set; }
-    public DbSet<CAT_CourseCategory> CAT_CourseCategories { get; set; }
     public DbSet<CAT_ExamCategory> CAT_ExamCategories { get; set; }
     public DbSet<CAT_DocumentType> CAT_DocumentTypes { get; set; }
     public DbSet<CAT_CourseType> CAT_CourseTypes { get; set; }
@@ -1299,9 +1298,8 @@ builder.Entity<ApplicationUser>(entity =>
 **2. Tree entities — self-referencing FK** (NoAction, unique Code index)
 
 ```csharp
-// Áp dụng cho: CAT_CourseCategory, CAT_DocumentCategory, CAT_ExamCategory,
-// CAT_SubjectCategory, CAT_Province, CAT_Occupation
-builder.Entity<CAT_CourseCategory>(entity =>
+// Áp dụng cho: CAT_ExamCategory, CAT_SubjectCategory, CAT_Province, CAT_Occupation
+builder.Entity<CAT_ExamCategory>(entity =>
 {
     entity.HasIndex(e => e.Code).IsUnique();
     entity.HasIndex(e => e.Name);
@@ -1376,19 +1374,22 @@ builder.Entity<Course>(entity =>
 });
 ```
 
-**7. Exam** (2 loại: đi kèm khóa `CourseId` / gắn lesson `LessonId` 1:1 — cả hai nullable)
+**7. Exam** (FK: Creator Restrict, Course SetNull, ExamCategory SetNull, Lesson 1:1 SetNull)
 
 ```csharp
 builder.Entity<Exam>(entity =>
 {
     entity.HasIndex(e => e.CreatorId);
     entity.HasIndex(e => e.CourseId);
+    entity.HasIndex(e => e.ExamCategoryId);
     entity.HasIndex(e => e.Status);
 
     entity.HasOne(e => e.Creator).WithMany(e => e.CreatedExams)
         .HasForeignKey(e => e.CreatorId).OnDelete(DeleteBehavior.Restrict);
     entity.HasOne(e => e.Course).WithMany(e => e.Exams)
         .HasForeignKey(e => e.CourseId).OnDelete(DeleteBehavior.SetNull);
+    entity.HasOne(e => e.ExamCategory).WithMany(e => e.Exams)
+        .HasForeignKey(e => e.ExamCategoryId).OnDelete(DeleteBehavior.SetNull);
     entity.HasOne(e => e.Lesson).WithOne()
         .HasForeignKey<Exam>(e => e.LessonId).OnDelete(DeleteBehavior.SetNull);
 });
@@ -1717,7 +1718,7 @@ Xử lý tự động cho **tất cả entity kế thừa BaseEntity** (13 CAT +
 | Thành phần                           | Mô tả                                                     |
 | ------------------------------------ | --------------------------------------------------------- |
 | `IdentityDbContext<ApplicationUser>` | Kế thừa Identity, tự động tạo 7 bảng AspNet\*             |
-| 38 DbSet                             | 13 CAT + 1 UserActionToken + 24 core business             |
+| 36 DbSet                             | 11 CAT + 1 UserActionToken + 24 core business             |
 | Fluent API                           | Indexes, delete behaviors, check constraint, PK composite |
 | `HasQueryFilter`                     | Global filter: loại trừ user có `Status == Deleted`       |
 | `SaveChangesAsync` override          | Auto-assign `CreatedAt`/`UpdatedAt` cho mọi entity        |
@@ -1735,6 +1736,8 @@ Presentation.Context/                          # DbContext project
     20260829062243_InitialCreatePostgres.Designer.cs
     20260829135128_FixTimestampWithTimeZone.cs   # Fix column types for PostgreSQL
     20260829135128_FixTimestampWithTimeZone.Designer.cs
+    20260906095955_AddExamCategoryToExamAndRemoveCourseDocumentCategory.cs  # Thêm FK ExamCategoryId, xóa 2 bảng CAT
+    20260906095955_AddExamCategoryToExamAndRemoveCourseDocumentCategory.Designer.cs
     ApplicationDbContextModelSnapshot.cs        # Full snapshot của model hiện tại (auto-gen)
   initalization/                               # Seed data configurations
     RoleInitalization.cs                      # IEntityTypeConfiguration<IdentityRole>
@@ -1752,6 +1755,7 @@ Presentation.Context/                          # DbContext project
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `20260829062243_InitialCreatePostgres`                        | Tạo **toàn bộ** schema PostgreSQL: 7 Identity + 13 CAT + 24 core business + UserActionTokens + __EFMigrationsHistory. Bao gồm: Courses, CourseSections, Lessons, Videos, Resources, Articles, Exams, Questions, QuestionOptions, ExamQuestions, ExamAttempts, AttemptQuestions, AttemptAnswers, Enrollments, ExamEnrollments, Vouchers, UserVouchers, UserDocuments, InstructorRequests, PaymentOrders, PaymentTransactions, Certificates, CourseComments, ExamComments |
 | `20260829135128_FixTimestampWithTimeZone`                      | Fix column types: chuyển `datetime(6)` → `timestamp with time zone` cho tất cả DateTime fields, `longtext` → `text` cho Description, `tinyint(1)` → `boolean` cho IsDefault/IsPass. Áp dụng cho: BaseEntity, ApplicationUser, UserActionToken, ExamAttempt, Enrollment, ExamEnrollment, Voucher, UserVoucher, PaymentOrder, PaymentTransaction, Certificate, UserDocument |
+| `20260906095955_AddExamCategoryToExamAndRemoveCourseDocumentCategory` | Thêm cột `ExamCategoryId` (FK → CAT_ExamCategories) vào bảng Exams. Xóa bảng `CAT_CourseCategories` và `CAT_DocumentCategories` |
 
 ### 6.3 Cấu hình dự án (quan trọng)
 
