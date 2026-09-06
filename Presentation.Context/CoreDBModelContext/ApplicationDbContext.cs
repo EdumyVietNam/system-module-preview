@@ -29,12 +29,6 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Danh mục ngành nghề (cấu trúc cây)</summary>
         public DbSet<CAT_Occupation> CAT_Occupations { get; set; }
 
-        /// <summary>Danh mục loại tài liệu (cấu trúc cây)</summary>
-        public DbSet<CAT_DocumentCategory> CAT_DocumentCategories { get; set; }
-
-        /// <summary>Danh mục loại khóa học (cấu trúc cây)</summary>
-        public DbSet<CAT_CourseCategory> CAT_CourseCategories { get; set; }
-
         /// <summary>Danh mục loại kỳ thi (cấu trúc cây)</summary>
         public DbSet<CAT_ExamCategory> CAT_ExamCategories { get; set; }
 
@@ -217,34 +211,6 @@ namespace Presentation.Context.CoreDBModelContext
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-            // === CAT_DocumentCategory ===
-            builder.Entity<CAT_DocumentCategory>(entity =>
-            {
-                entity.HasIndex(e => e.Code).IsUnique();
-                entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.ParentId);
-                entity.HasIndex(e => e.Status);
-
-                entity.HasOne(e => e.Parent)
-                    .WithMany(e => e.Children)
-                    .HasForeignKey(e => e.ParentId)
-                    .OnDelete(DeleteBehavior.NoAction);
-            });
-
-            // === CAT_CourseCategory ===
-            builder.Entity<CAT_CourseCategory>(entity =>
-            {
-                entity.HasIndex(e => e.Code).IsUnique();
-                entity.HasIndex(e => e.Name);
-                entity.HasIndex(e => e.ParentId);
-                entity.HasIndex(e => e.Status);
-
-                entity.HasOne(e => e.Parent)
-                    .WithMany(e => e.Children)
-                    .HasForeignKey(e => e.ParentId)
-                    .OnDelete(DeleteBehavior.NoAction);
-            });
-
             // === CAT_ExamCategory ===
             builder.Entity<CAT_ExamCategory>(entity =>
             {
@@ -354,6 +320,7 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.CreatorId);
                 entity.HasIndex(e => e.CourseId);
+                entity.HasIndex(e => e.ExamCategoryId);
                 entity.HasIndex(e => e.Status);
 
                 entity.HasOne(e => e.Creator)
@@ -364,6 +331,11 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasOne(e => e.Course)
                     .WithMany(e => e.Exams)
                     .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.ExamCategory)
+                    .WithMany(e => e.Exams)
+                    .HasForeignKey(e => e.ExamCategoryId)
                     .OnDelete(DeleteBehavior.SetNull);
 
                 entity.HasOne(e => e.Lesson)

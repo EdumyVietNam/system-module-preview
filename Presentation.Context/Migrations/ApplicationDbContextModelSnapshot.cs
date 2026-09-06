@@ -307,7 +307,7 @@ namespace Presentation.Context.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@EDUMY.COM",
                             NormalizedUserName = "ADMIN@EDUMY.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAECgtZO4+r5ku+2gPHu1bpyiOftZlDwa3vFr9JxiByCcvrAkvtHZRjCocU/+G8LCbPA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEIjMibZN/E8iSVJefARj2DVVDRCjausJUP1FO7MIKGFaOa1/8KDH2HJ+50pevEQgUQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "fixed-security-stamp-seed-admin",
                             Status = 1,
@@ -476,58 +476,6 @@ namespace Presentation.Context.Migrations
                     b.ToTable("AttemptQuestions");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .HasColumnType("varchar(50)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<bool?>("IsDefault")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<int?>("ParentId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("Name");
-
-                    b.HasIndex("ParentId");
-
-                    b.HasIndex("Status");
-
-                    b.ToTable("CAT_CourseCategories");
-                });
-
             modelBuilder.Entity("Presentation.Models.CAT_CourseType", b =>
                 {
                     b.Property<int>("Id")
@@ -573,58 +521,6 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("CAT_CourseTypes");
-                });
-
-            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .HasColumnType("varchar(50)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text");
-
-                    b.Property<bool?>("IsDefault")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<int?>("ParentId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("Name");
-
-                    b.HasIndex("ParentId");
-
-                    b.HasIndex("Status");
-
-                    b.ToTable("CAT_DocumentCategories");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_DocumentType", b =>
@@ -1631,6 +1527,9 @@ namespace Presentation.Context.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ExamCategoryId")
+                        .HasColumnType("integer");
+
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
@@ -1673,6 +1572,8 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("CourseId");
 
                     b.HasIndex("CreatorId");
+
+                    b.HasIndex("ExamCategoryId");
 
                     b.HasIndex("LessonId")
                         .IsUnique();
@@ -2890,26 +2791,6 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Question");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
-                {
-                    b.HasOne("Presentation.Models.CAT_CourseCategory", "Parent")
-                        .WithMany("Children")
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("Parent");
-                });
-
-            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
-                {
-                    b.HasOne("Presentation.Models.CAT_DocumentCategory", "Parent")
-                        .WithMany("Children")
-                        .HasForeignKey("ParentId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("Parent");
-                });
-
             modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
                     b.HasOne("Presentation.Models.CAT_ExamCategory", "Parent")
@@ -3130,6 +3011,11 @@ namespace Presentation.Context.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Presentation.Models.CAT_ExamCategory", "ExamCategory")
+                        .WithMany("Exams")
+                        .HasForeignKey("ExamCategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Presentation.Models.Lesson", "Lesson")
                         .WithOne()
                         .HasForeignKey("Presentation.Models.Exam", "LessonId")
@@ -3138,6 +3024,8 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Course");
 
                     b.Navigation("Creator");
+
+                    b.Navigation("ExamCategory");
 
                     b.Navigation("Lesson");
                 });
@@ -3467,19 +3355,9 @@ namespace Presentation.Context.Migrations
                     b.Navigation("UserVouchers");
                 });
 
-            modelBuilder.Entity("Presentation.Models.CAT_CourseCategory", b =>
-                {
-                    b.Navigation("Children");
-                });
-
             modelBuilder.Entity("Presentation.Models.CAT_CourseType", b =>
                 {
                     b.Navigation("Courses");
-                });
-
-            modelBuilder.Entity("Presentation.Models.CAT_DocumentCategory", b =>
-                {
-                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_DocumentType", b =>
@@ -3490,6 +3368,8 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.CAT_ExamCategory", b =>
                 {
                     b.Navigation("Children");
+
+                    b.Navigation("Exams");
                 });
 
             modelBuilder.Entity("Presentation.Models.CAT_InstructorApplicationRequirement", b =>
