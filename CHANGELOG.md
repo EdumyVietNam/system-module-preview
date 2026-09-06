@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.3.0...v3.4.0) (2026-09-06)
+
+
+### Features
+
+* add ExamCategoryId FK linking Exam to CAT_ExamCategory ([532990e](https://github.com/EdumyVietNam/SystemManagementModule/commit/532990e12c55cb684122297b55b0438554a69da4))
+* add lib for generate pfd certificate ([8a66937](https://github.com/EdumyVietNam/SystemManagementModule/commit/8a669376dd78c2fcf75308427e25512bb065a215))
+* add lib for generate pfd certificate ([2b86fad](https://github.com/EdumyVietNam/SystemManagementModule/commit/2b86fad3a5e3a2a4957174bb3861bfb718f2e1b0))
+
 ## [3.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.2.0...v3.3.0) (2026-09-01)
 
 
