@@ -42,6 +42,17 @@ namespace Presentation.Models
         public virtual Course? Course { get; set; }
 
         /// <summary>
+        /// FK đến danh mục loại kỳ thi (có thể null)
+        /// </summary>
+        public int? ExamCategoryId { get; set; }
+
+        /// <summary>
+        /// Danh mục loại kỳ thi của đề thi
+        /// </summary>
+        [ForeignKey(nameof(ExamCategoryId))]
+        public virtual CAT_ExamCategory? ExamCategory { get; set; }
+
+        /// <summary>
         /// FK đến bài học (null nếu đề thi không gắn vào lesson)
         /// </summary>
         public int? LessonId { get; set; }

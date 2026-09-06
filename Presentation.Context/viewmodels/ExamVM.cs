@@ -20,7 +20,10 @@ namespace Presentation.Context.ViewModels
 
         public int? CourseId { get; set; }
         public string? CourseName { get; set; }
-        
+
         public CourseVM? Course { get; set; }
+
+        public int? ExamCategoryId { get; set; }
+        public string? ExamCategoryName { get; set; }
     }
 }
