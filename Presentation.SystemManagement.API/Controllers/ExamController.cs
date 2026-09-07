@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
@@ -9,6 +10,7 @@ namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class ExamController : ControllerBase
     {
         private readonly ILogger<ExamController> _logger;

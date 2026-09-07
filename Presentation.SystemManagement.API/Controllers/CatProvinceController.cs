@@ -1,5 +1,6 @@
 using AutoMapper;
 using CommonLibrary.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
@@ -12,6 +13,7 @@ namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class CatProvinceController : ControllerBase
     {
         private readonly ILogger<CatProvinceController> _logger;

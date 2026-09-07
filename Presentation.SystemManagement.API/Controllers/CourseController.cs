@@ -1,6 +1,7 @@
 using System.Linq;
 using AutoMapper;
 using CommonLibrary.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -13,8 +14,10 @@ using Presentation.Services.Interfaces;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
+
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class CourseController : ControllerBase
     {
         private readonly ILogger<CourseController> _logger;

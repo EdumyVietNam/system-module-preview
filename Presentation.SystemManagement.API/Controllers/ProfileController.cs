@@ -14,11 +14,13 @@ using Presentation.Common.Jobs;
 using Presentation.Common.Jobs.Job;
 using Presentation.Models.Configurations;
 using Presentation.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class ProfileController : ControllerBase
     {
         private readonly ILogger<ProfileController> _logger;

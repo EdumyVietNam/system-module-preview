@@ -8,11 +8,13 @@ using Presentation.Context.DTOs.GradingRule;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 using Presentation.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class GradingRuleController : ControllerBase
     {
         private readonly ILogger<GradingRuleController> _logger;

@@ -8,11 +8,13 @@ using Presentation.Context.DTOs.InstructorApplicationRequirement;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 using Presentation.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public class InstructorApplicationRequirementController : ControllerBase
     {
         private readonly ILogger<InstructorApplicationRequirementController> _logger;
