@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.4.0...v3.5.0) (2026-09-09)
+
+
+### Features
+
+* implement role ([8724e82](https://github.com/EdumyVietNam/SystemManagementModule/commit/8724e8201aa6cccb8cb0cd9aaefd29e0b302dafc))
+
+
+### Bug Fixes
+
+* **automap:** add missing AutoMapper mappings for catalog controllers ([7f9e3ab](https://github.com/EdumyVietNam/SystemManagementModule/commit/7f9e3ab36dae907f073746d4b7c488ac0dc3ab9e))
+
 ## [3.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.3.0...v3.4.0) (2026-09-06)
 
 
