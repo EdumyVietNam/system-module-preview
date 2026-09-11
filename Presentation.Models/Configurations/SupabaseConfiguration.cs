@@ -10,5 +10,6 @@ namespace Presentation.Models.Configurations
         public string BaseImage { get; set; } = string.Empty;
         public string BaseFile { get; set; } = string.Empty;
         public string BaseVideo { get; set; } = string.Empty;
+        public long MaxDocumentBytes { get; set; } = 20L * 1024 * 1024;
     }
 }

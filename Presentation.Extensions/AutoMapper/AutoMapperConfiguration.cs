@@ -103,6 +103,12 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Level, opt => opt.Ignore());
 
             CreateMap<ApplicationUser, ProfileVM>();
+            CreateMap<UserDocument, UserDocumentVM>()
+                .ForMember(dest => dest.ApplicationTypeName, opt => opt.MapFrom(src => src.ApplicationType != null ? src.ApplicationType.Name : null))
+                .ForMember(dest => dest.FileViewUrl, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.ApplicationType, opt => opt.Ignore());
             CreateMap<Course, CourseVM>().ReverseMap();
             CreateMap<CourseSection, CourseSectionVM>().ReverseMap();
             CreateMap<Lesson, LessonVM>().ReverseMap();

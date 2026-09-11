@@ -49,4 +49,22 @@
   <data name="error_handling_restore_references" xml:space="preserve">
     <value>An error occurred while restoring references.</value>
   </data>
+  <data name="invalid_document_file" xml:space="preserve">
+    <value>Invalid document file. Only images/pdf/word are allowed.</value>
+  </data>
+  <data name="document_too_large" xml:space="preserve">
+    <value>Document exceeds the allowed size (20MB).</value>
+  </data>
+  <data name="document_type_not_found" xml:space="preserve">
+    <value>Required document type not found.</value>
+  </data>
+  <data name="document_not_found" xml:space="preserve">
+    <value>Document not found.</value>
+  </data>
+  <data name="document_job_not_found" xml:space="preserve">
+    <value>Job progress not found (expired or invalid id).</value>
+  </data>
+  <data name="upload_queued" xml:space="preserve">
+    <value>Document is processing in the background.</value>
+  </data>
 </root>
