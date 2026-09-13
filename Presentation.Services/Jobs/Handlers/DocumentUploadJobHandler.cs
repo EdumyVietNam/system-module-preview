@@ -8,7 +8,6 @@ using Presentation.Common.Jobs;
 using Presentation.Common.Jobs.Job;
 using Presentation.Models;
 using Presentation.Models.Configurations;
-using Presentation.Repository;
 using Presentation.Services.Interfaces;
 
 namespace Presentation.Services.Jobs.Handlers
@@ -16,8 +15,8 @@ namespace Presentation.Services.Jobs.Handlers
     public class DocumentUploadJobHandler : IJobHandler<DocumentUploadJob>
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IRepository<UserDocument> _documentRepository;
-        private readonly IRepository<CAT_InstructorApplicationRequirement> _requirementRepository;
+        private readonly IUserDocumentService _userDocumentService;
+        private readonly ICatInstructorApplicationRequirementService _requirementService;
         private readonly ISupabaseService _supabaseService;
         private readonly IImageProcessingUtil _imageProcessingUtil;
         private readonly IOptions<SupabaseConfiguration> _supabaseConfig;
@@ -27,16 +26,16 @@ namespace Presentation.Services.Jobs.Handlers
 
         public DocumentUploadJobHandler(
             UserManager<ApplicationUser> userManager,
-            IRepository<UserDocument> documentRepository,
-            IRepository<CAT_InstructorApplicationRequirement> requirementRepository,
+            IUserDocumentService userDocumentService,
+            ICatInstructorApplicationRequirementService requirementService,
             ISupabaseService supabaseService,
             IImageProcessingUtil imageProcessingUtil,
             IOptions<SupabaseConfiguration> supabaseConfig,
             ILogger<DocumentUploadJobHandler> logger)
         {
             _userManager = userManager;
-            _documentRepository = documentRepository;
-            _requirementRepository = requirementRepository;
+            _userDocumentService = userDocumentService;
+            _requirementService = requirementService;
             _supabaseService = supabaseService;
             _imageProcessingUtil = imageProcessingUtil;
             _supabaseConfig = supabaseConfig;
@@ -55,9 +54,7 @@ namespace Presentation.Services.Jobs.Handlers
                     return JobResult.Fail("User not found in database", job.Id);
                 }
 
-                var requirement = _requirementRepository
-                    .GetMany(x => x.Id == job.ApplicationTypeId)
-                    .FirstOrDefault();
+                var requirement = _requirementService.Get(x => x.Id == job.ApplicationTypeId);
                 if (requirement == null || requirement.Status == GeneralStatus.Deleted)
                 {
                     return JobResult.Fail("Application requirement no longer valid", job.Id);
@@ -92,7 +89,7 @@ namespace Presentation.Services.Jobs.Handlers
                     }
                 }
 
-                var folderPath = $"{_supabaseConfig.Value.UserAssetUrl}/{_supabaseConfig.Value.BaseFile}/user-documents/{job.UserId}";
+                var folderPath = $"{_supabaseConfig.Value.UserAssetUrl}/{job.UserId}/personal";
                 var supabasePath = await _supabaseService.UploadProcessedFileAsync(
                     fileBytes,
                     contentType,
@@ -111,8 +108,8 @@ namespace Presentation.Services.Jobs.Handlers
                     CreatedBy = string.IsNullOrWhiteSpace(job.UploadedBy) ? job.UserId : job.UploadedBy
                 };
 
-                _documentRepository.Add(entity);
-                _documentRepository.SaveChanges();
+                _userDocumentService.Add(entity);
+                _userDocumentService.SaveChanges();
 
                 _logger.LogInformation("Upload tài liệu ngầm thành công cho User {UserId}, DocumentId {DocumentId}", job.UserId, entity.Id);
                 return JobResult.Ok(job.Id);

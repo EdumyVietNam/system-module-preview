@@ -13,7 +13,6 @@ using Presentation.Context.ViewModels;
 using Presentation.Models;
 using Presentation.Common.Jobs;
 using Presentation.Common.Jobs.Job;
-using Presentation.Repository;
 using Presentation.Models.Configurations;
 using Presentation.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -37,8 +36,8 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IOptions<SupabaseConfiguration> _supabaseConfig;
         private readonly IUserService _userService;
         private readonly IJobPublisher _jobPublisher;
-        private readonly IJobProgressTracker _jobProgressTracker;
-        private readonly IRepository<UserDocument> _documentRepository;
+        // private readonly IJobProgressTracker _jobProgressTracker;
+        private readonly IUserDocumentService _userDocumentService;
         private readonly ICatInstructorApplicationRequirementService _applicationRequirementService;
 
         public ProfileController(
@@ -53,8 +52,8 @@ namespace Presentation.SystemManagement.API.Controllers
             IOptions<SupabaseConfiguration> supabaseConfig,
             IUserService userService,
             IJobPublisher jobPublisher,
-            IJobProgressTracker jobProgressTracker,
-            IRepository<UserDocument> documentRepository,
+            // IJobProgressTracker jobProgressTracker,
+            IUserDocumentService userDocumentService,
             ICatInstructorApplicationRequirementService applicationRequirementService
         )
         {
@@ -68,8 +67,8 @@ namespace Presentation.SystemManagement.API.Controllers
             _supabaseConfig = supabaseConfig;
             _userService = userService;
             _jobPublisher = jobPublisher;
-            _jobProgressTracker = jobProgressTracker;
-            _documentRepository = documentRepository;
+            // _jobProgressTracker = jobProgressTracker;
+            _userDocumentService = userDocumentService;
             _applicationRequirementService = applicationRequirementService;
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
         }
@@ -80,7 +79,6 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPut]
-        [Authorize]
         public async Task<IActionResult> update([FromBody] ProfileUpdateReq request)
         {
             try
@@ -122,7 +120,6 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpPut("avatar")]
-        [Authorize]
         public async Task<IActionResult> Avatar(IFormFile file, CancellationToken cancellationToken)
         {
             try
@@ -259,8 +256,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="applicationTypeId">Id loại tài liệu (CAT_InstructorApplicationRequirements)</param>
         /// <param name="cancellationToken"></param>
         /// <returns>JobId để theo dõi tiến trình</returns>
-        [HttpPost("documents")]
-        [Authorize]
+        [HttpPost("document")]
         public async Task<IActionResult> UploadDocument([FromForm] IFormFile file, [FromForm] int applicationTypeId, CancellationToken cancellationToken)
         {
             try
@@ -330,7 +326,6 @@ namespace Presentation.SystemManagement.API.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("documents")]
-        [Authorize]
         public IActionResult GetMyDocuments()
         {
             try
@@ -341,7 +336,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return Unauthorized();
                 }
 
-                var vms = _documentRepository.GetMany(
+                var vms = _userDocumentService.GetMany(
                     x => x.UserId == userId && x.Status != GeneralStatus.Deleted,
                     x => new UserDocumentVM
                     {
@@ -364,6 +359,7 @@ namespace Presentation.SystemManagement.API.Controllers
                         vm.FileViewUrl = _supabaseService.GetPublicUrl(vm.FileUrl);
                     }
                 }
+
                 return Ok(vms);
             }
             catch (Exception ex)
@@ -378,8 +374,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// </summary>
         /// <param name="id">Id tài liệu</param>
         /// <returns></returns>
-        [HttpDelete("documents/{id}")]
-        [Authorize]
+        [HttpDelete("document/{id}")]
         public IActionResult DeleteDocument(int id)
         {
             try
@@ -390,7 +385,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     return Unauthorized();
                 }
 
-                var entity = _documentRepository
+                var entity = _userDocumentService
                     .GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted)
                     .FirstOrDefault();
                 if (entity == null)
@@ -407,8 +402,8 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 entity.Status = GeneralStatus.Deleted;
-                _documentRepository.Update(entity);
-                _documentRepository.SaveChanges();
+                _userDocumentService.Update(entity);
+                _userDocumentService.SaveChanges();
                 return Ok();
             }
             catch (Exception ex)
@@ -418,35 +413,34 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Tra cứu tiến trình job upload tài liệu/avatar
-        /// </summary>
-        /// <param name="jobId">JobId trả về khi upload</param>
-        /// <returns></returns>
-        [HttpGet("documents/jobs/{jobId}")]
-        [Authorize]
-        public IActionResult GetDocumentJobProgress(string jobId)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(jobId))
-                {
-                    return BadRequest(_localizer["invalid_request"].Value);
-                }
-
-                var progress = _jobProgressTracker.GetProgress(jobId);
-                if (progress == null)
-                {
-                    return NotFound(_localizer["document_job_not_found"].Value);
-                }
-
-                return Ok(progress);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Lỗi tra cứu tiến trình job {JobId}.", jobId);
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
+        // /// <summary>
+        // /// Tra cứu tiến trình job upload tài liệu/avatar
+        // /// </summary>
+        // /// <param name="jobId">JobId trả về khi upload</param>
+        // /// <returns></returns>
+        // [HttpGet("documents/jobs/{jobId}")]
+        // public IActionResult GetDocumentJobProgress(string jobId)
+        // {
+        //     try
+        //     {
+        //         if (string.IsNullOrWhiteSpace(jobId))
+        //         {
+        //             return BadRequest(_localizer["invalid_request"].Value);
+        //         }
+        //
+        //         var progress = _jobProgressTracker.GetProgress(jobId);
+        //         if (progress == null)
+        //         {
+        //             return NotFound(_localizer["document_job_not_found"].Value);
+        //         }
+        //
+        //         return Ok(progress);
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         _logger.LogError(ex, "Lỗi tra cứu tiến trình job {JobId}.", jobId);
+        //         return StatusCode(500, _localizer["interal_server_error"].Value);
+        //     }
+        // }
     }
 }
