@@ -66,6 +66,17 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
 
+            CreateMap<UserNotification, UserNotificationVM>()
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Title : string.Empty))
+                .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Content : string.Empty))
+                .ForMember(dest => dest.ActionUrl, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.ActionUrl : null))
+                .ForMember(dest => dest.EntityType, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityType : null))
+                .ForMember(dest => dest.EntityId, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityId : null))
+                .ForMember(dest => dest.TypeCode, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Code : string.Empty))
+                .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Name : string.Empty))
+                .ForMember(dest => dest.Icon, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Icon : null))
+                .ForMember(dest => dest.Color, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Color : null));
+
             CreateMap<CAT_GradingRule, CatGradingRuleVM>().ReverseMap();
             CreateMap<CAT_GradingRule, GradingRuleCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
