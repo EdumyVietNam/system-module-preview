@@ -151,6 +151,23 @@ builder.Services.AddAuthentication(options =>
         RoleClaimType = ClaimTypes.Role,
         NameClaimType = ClaimTypes.NameIdentifier
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken)
+                && (path.StartsWithSegments("/system-module/hubs/chat")
+                    || path.StartsWithSegments("/system-module/hubs/notification")))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
+    };
 });
 
 #endregion Authentication Configuration
@@ -300,6 +317,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapHub<NotificationHub>("/system-module/hubs/notification");
+app.MapHub<ChatHub>("/system-module/hubs/chat");
 
 #endregion Middleware Pipeline
 
