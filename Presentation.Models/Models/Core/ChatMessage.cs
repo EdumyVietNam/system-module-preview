@@ -19,6 +19,11 @@ namespace Presentation.Models
         public long Id { get; set; }
 
         /// <summary>
+        /// Mã tin nhắn do client sinh, dùng để đảm bảo gửi tin nhắn idempotent
+        /// </summary>
+        public Guid ClientMessageId { get; set; }
+
+        /// <summary>
         /// FK đến phòng chat
         /// </summary>
         public int ConversationId { get; set; }
@@ -52,6 +57,12 @@ namespace Presentation.Models
         /// </summary>
         [Column(TypeName = "boolean")]
         public bool IsRead { get; set; } = false;
+
+        /// <summary>
+        /// Thời điểm người nhận đánh dấu đã đọc
+        /// </summary>
+        [Column(TypeName = "timestamp with time zone")]
+        public DateTime? ReadAt { get; set; }
 
         /// <summary>
         /// Thời điểm gửi tin nhắn
