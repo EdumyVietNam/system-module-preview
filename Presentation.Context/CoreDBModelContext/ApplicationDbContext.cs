@@ -792,13 +792,14 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasOne(e => e.Course)
                     .WithMany(e => e.Conversations)
                     .HasForeignKey(e => e.CourseId)
-                    .OnDelete(DeleteBehavior.SetNull);
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // === ChatMessage ===
             builder.Entity<ChatMessage>(entity =>
             {
-                entity.HasIndex(e => new { e.ConversationId, e.CreatedAt });
+                entity.HasIndex(e => new { e.ConversationId, e.Id });
+                entity.HasIndex(e => new { e.SenderId, e.ClientMessageId }).IsUnique();
                 entity.HasIndex(e => e.IsRead);
 
                 entity.HasOne(e => e.Conversation)

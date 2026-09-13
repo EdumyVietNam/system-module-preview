@@ -49,4 +49,22 @@
   <data name="error_handling_restore_references" xml:space="preserve">
     <value>Đã xảy ra lỗi trong quá trình xử lý khôi phục các tài nguyên liên quan.</value>
   </data>
+  <data name="invalid_document_file" xml:space="preserve">
+    <value>File tài liệu không hợp lệ. Chỉ cho phép hình ảnh/pdf/word.</value>
+  </data>
+  <data name="document_too_large" xml:space="preserve">
+    <value>File tài liệu vượt quá dung lượng cho phép (20MB).</value>
+  </data>
+  <data name="document_type_not_found" xml:space="preserve">
+    <value>Không tìm thấy loại tài liệu yêu cầu.</value>
+  </data>
+  <data name="document_not_found" xml:space="preserve">
+    <value>Không tìm thấy tài liệu.</value>
+  </data>
+  <data name="document_job_not_found" xml:space="preserve">
+    <value>Không tìm thấy tiến trình xử lý (job đã hết hạn hoặc sai mã).</value>
+  </data>
+  <data name="upload_queued" xml:space="preserve">
+    <value>Tài liệu đang được xử lý trong nền.</value>
+  </data>
 </root>

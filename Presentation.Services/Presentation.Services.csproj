@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="..\Presentation.Context\Presentation.Context.csproj" />
     <ProjectReference Include="..\Presentation.Repository\Presentation.Repository.csproj" />
     <ProjectReference Include="..\Presentation.Models\Presentation.Models.csproj" />
     <ProjectReference Include="..\Presentation.Common\Presentation.Common.csproj" />

@@ -1154,6 +1154,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<Guid>("ClientMessageId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1167,6 +1170,9 @@ namespace Presentation.Context.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("SenderId")
                         .IsRequired()
                         .HasColumnType("varchar(36)");
@@ -1178,9 +1184,10 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("IsRead");
 
-                    b.HasIndex("SenderId");
+                    b.HasIndex("ConversationId", "Id");
 
-                    b.HasIndex("ConversationId", "CreatedAt");
+                    b.HasIndex("SenderId", "ClientMessageId")
+                        .IsUnique();
 
                     b.ToTable("ChatMessages");
                 });
@@ -2880,7 +2887,7 @@ namespace Presentation.Context.Migrations
                     b.HasOne("Presentation.Models.Course", "Course")
                         .WithMany("Conversations")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Presentation.Models.ApplicationUser", "Instructor")

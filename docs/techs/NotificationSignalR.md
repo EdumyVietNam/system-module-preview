@@ -541,8 +541,8 @@ curl -X POST http://localhost:5243/system-module/api/v2/CatNotificationType \
 ```sql
 INSERT INTO "CAT_NotificationTypes" ("Code", "Name", "Description", "Icon", "Color", "Status", "CreatedAt")
 VALUES
-  ('COURSE_ENROLLED',    'Đăng ký khóa học',       'Thông báo khi user đăng ký khóa học thành công',   'school',       '#4CAF50', 0, NOW()),
-  ('PAYMENT_SUCCESS',    'Thanh toán thành công',   'Thông báo xác nhận thanh toán',                    'payment',      '#2196F3', 0, NOW());
+  ('COURSE_ENROLLED',    'Đăng ký khóa học',       'Thông báo khi user đăng ký khóa học thành công',   'school',       '#4CAF50', 1, NOW()),
+  ('PAYMENT_SUCCESS',    'Thanh toán thành công',   'Thông báo xác nhận thanh toán',                    'payment',      '#2196F3', 1, NOW());
 ```
 
 **Architecture:**
@@ -874,7 +874,7 @@ builder.Services.AddHttpClient<InternalNotificationClient>((sp, client) =>
 
 ```sql
 INSERT INTO "CAT_NotificationTypes" ("Code", "Name", "Icon", "Color", "Status")
-VALUES ('YOUR_NOTIFICATION_CODE', 'Your Notification Name', 'notifications', '#4CAF50', 0);
+VALUES ('YOUR_NOTIFICATION_CODE', 'Your Notification Name', 'notifications', '#4CAF50', 1);
 ```
 
 ## Bước 6: Gọi trong Business Logic

@@ -66,6 +66,17 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
 
+            CreateMap<UserNotification, UserNotificationVM>()
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Title : string.Empty))
+                .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Content : string.Empty))
+                .ForMember(dest => dest.ActionUrl, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.ActionUrl : null))
+                .ForMember(dest => dest.EntityType, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityType : null))
+                .ForMember(dest => dest.EntityId, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityId : null))
+                .ForMember(dest => dest.TypeCode, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Code : string.Empty))
+                .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Name : string.Empty))
+                .ForMember(dest => dest.Icon, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Icon : null))
+                .ForMember(dest => dest.Color, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Color : null));
+
             CreateMap<CAT_GradingRule, CatGradingRuleVM>().ReverseMap();
             CreateMap<CAT_GradingRule, GradingRuleCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -103,6 +114,12 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Level, opt => opt.Ignore());
 
             CreateMap<ApplicationUser, ProfileVM>();
+            CreateMap<UserDocument, UserDocumentVM>()
+                .ForMember(dest => dest.ApplicationTypeName, opt => opt.MapFrom(src => src.ApplicationType != null ? src.ApplicationType.Name : null))
+                .ForMember(dest => dest.FileViewUrl, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.ApplicationType, opt => opt.Ignore());
             CreateMap<Course, CourseVM>().ReverseMap();
             CreateMap<CourseSection, CourseSectionVM>().ReverseMap();
             CreateMap<Lesson, LessonVM>().ReverseMap();

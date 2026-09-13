@@ -30,6 +30,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly ICourseSectionService _sectionService;
         private readonly ILessonService _lessonService;
         private readonly IResourceService _resourceService;
+        private readonly IChatService _chatService;
 
         public CourseController(
             ILogger<CourseController> logger,
@@ -41,7 +42,8 @@ namespace Presentation.SystemManagement.API.Controllers
             IEnrollmentService enrollmentService,
             ICourseSectionService sectionService,
             ILessonService lessonService,
-            IResourceService resourceService
+            IResourceService resourceService,
+            IChatService chatService
         )
         {
             _logger = logger;
@@ -53,6 +55,7 @@ namespace Presentation.SystemManagement.API.Controllers
             _sectionService = sectionService;
             _lessonService = lessonService;
             _resourceService = resourceService;
+            _chatService = chatService;
             _localizer = stringLocalizerFactory.Create("CourseController", "Presentation.SystemManagement.API");
         }
 
@@ -184,9 +187,14 @@ namespace Presentation.SystemManagement.API.Controllers
                     return BadRequest(_localizer["course_is_inuse"].Value);
                 }
 
+                var deletedAt = DateTime.UtcNow;
                 course.Status = GeneralStatus.Deleted;
-                course.UpdatedAt = DateTime.UtcNow;
+                course.UpdatedAt = deletedAt;
                 _courseService.Update(course);
+
+                // Cùng DbContext/scoped transaction với Course: không để phòng chat còn hoạt động
+                // sau khi khóa học đã bị xóa mềm.
+                _chatService.DeactivateCourseConversations(id, deletedAt);
 
                 var exams = _examService.GetMany(e => e.CourseId == id && e.Status != GeneralStatus.Deleted).ToList();
                 foreach (var exam in exams)
