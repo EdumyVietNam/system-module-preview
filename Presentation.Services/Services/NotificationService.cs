@@ -55,7 +55,6 @@ public class NotificationService : INotificationService
         };
 
         _context.Notifications.Add(notification);
-        await _context.SaveChangesAsync();
 
         // 3. Tao UserNotification (trang thai chua doc) va luu vao DB
         var userNotification = new UserNotification
