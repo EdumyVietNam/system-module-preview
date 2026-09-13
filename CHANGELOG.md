@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.5.0...v3.6.0) (2026-09-13)
+
+
+### Features
+
+* add chat contracts ([f3650cb](https://github.com/EdumyVietNam/SystemManagementModule/commit/f3650cb6651f559a1bd2319af45ecf2826ebfe5b))
+* add entity-based chat repositories ([53edc22](https://github.com/EdumyVietNam/SystemManagementModule/commit/53edc224613c43521da7d36499f58cb790390fde))
+* expose chat API ([12f8741](https://github.com/EdumyVietNam/SystemManagementModule/commit/12f8741040baa0c00d0de43301e63ea2a8cf533b))
+* implement chat service ([0753dfe](https://github.com/EdumyVietNam/SystemManagementModule/commit/0753dfedb893780f6480c5000ad0e1b3e230a71a))
+* **notification:** add UserNotification controller with basic endpoints ([104e830](https://github.com/EdumyVietNam/SystemManagementModule/commit/104e830d4cafb3ace338d6db2c73846c646e3e4d))
+* **notification:** add UserNotification controller with batch mark-as-read ([2d3957d](https://github.com/EdumyVietNam/SystemManagementModule/commit/2d3957d01f6c64b287fb52731537969aeee23290))
+* **profile:** add user document upload via job queue ([27e2568](https://github.com/EdumyVietNam/SystemManagementModule/commit/27e2568c3b14869d4b9beac4738fba5242928194))
+* update chat persistence model ([f72cbdc](https://github.com/EdumyVietNam/SystemManagementModule/commit/f72cbdccaffcd4f28e32a0c380b2d880a327dbc9))
+
 ## [3.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.4.0...v3.5.0) (2026-09-09)
 
 
