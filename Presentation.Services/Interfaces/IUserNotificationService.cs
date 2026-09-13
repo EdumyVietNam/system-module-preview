@@ -1,4 +1,5 @@
-﻿using Presentation.Context.DTOs.Pagination;
+﻿using Presentation.Context.DTOs.Notification;
+using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 
 namespace Presentation.Services.Interfaces;
@@ -25,10 +26,10 @@ public interface IUserNotificationService
     Task<UserNotificationVM?> GetByIdAsync(string userId, int notificationId);
 
     /// <summary>
-    /// Đánh dấu một thông báo là đã đọc.
+    /// Đánh dấu danh sách thông báo là đã đọc.
     /// </summary>
     /// <param name="userId">ID người dùng.</param>
-    /// <param name="notificationId">ID thông báo.</param>
-    /// <returns>true nếu thành công; false nếu không tìm thấy.</returns>
-    Task<bool> MarkAsReadAsync(string userId, int notificationId);
+    /// <param name="request">Danh sách ID thông báo cần đánh dấu.</param>
+    /// <returns>true nếu thành công.</returns>
+    Task<bool> MarkAsReadAsync(string userId, MarkAsReadRequest request);
 }

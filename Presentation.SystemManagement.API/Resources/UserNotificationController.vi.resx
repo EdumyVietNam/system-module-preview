@@ -40,4 +40,7 @@
   <data name="notification_not_found" xml:space="preserve">
     <value>Không tìm thấy thông báo.</value>
   </data>
+  <data name="empty_notification_ids" xml:space="preserve">
+    <value>Danh sách ID thông báo không được để trống.</value>
+  </data>
 </root>

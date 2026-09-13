@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Presentation.Context.CoreDBModelContext;
+using Presentation.Context.DTOs.Notification;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Services.Interfaces;
@@ -65,23 +66,33 @@ public class UserNotificationService : IUserNotificationService
     }
 
     /// <inheritdoc />
-    public async Task<bool> MarkAsReadAsync(string userId, int notificationId)
+    public async Task<bool> MarkAsReadAsync(string userId, MarkAsReadRequest request)
     {
-        var entity = await _context.UserNotifications
-            .FirstOrDefaultAsync(un =>
+        var ids = request.NotificationIds
+            .Where(id => id > 0)
+            .Distinct()
+            .ToList();
+
+        if (!ids.Any())
+            return true;
+
+        var unreadItems = await _context.UserNotifications
+            .Where(un =>
                 un.UserId == userId &&
-                un.NotificationId == notificationId);
+                ids.Contains(un.NotificationId) &&
+                !un.IsRead)
+            .ToListAsync();
 
-        if (entity == null)
-            return false;
+        if (!unreadItems.Any())
+            return true;
 
-        if (!entity.IsRead)
+        foreach (var item in unreadItems)
         {
-            entity.IsRead = true;
-            entity.ReadAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
+            item.IsRead = true;
+            item.ReadAt = DateTime.UtcNow;
         }
 
+        await _context.SaveChangesAsync();
         return true;
     }
 }

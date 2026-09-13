@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Presentation.Context.DTOs.Notification;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Services.Interfaces;
@@ -86,28 +87,28 @@ namespace Presentation.SystemManagement.API.Controllers
         }
 
         /// <summary>
-        /// Đánh dấu một thông báo là đã đọc.
+        /// Đánh dấu danh sách thông báo là đã đọc.
         /// </summary>
-        /// <param name="notificationId">ID của thông báo.</param>
+        /// <param name="request">Danh sách ID thông báo cần đánh dấu.</param>
         /// <returns>true nếu thành công.</returns>
-        [HttpPut("{notificationId:int}/read")]
-        public async Task<IActionResult> MarkAsRead(int notificationId)
+        [HttpPut("read")]
+        public async Task<IActionResult> MarkAsRead([FromBody] MarkAsReadRequest request)
         {
             try
             {
+                if (request == null || request.NotificationIds == null || !request.NotificationIds.Any())
+                    return BadRequest(_localizer["empty_notification_ids"].Value);
+
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
 
-                var success = await _userNotificationService.MarkAsReadAsync(userId, notificationId);
-                if (!success)
-                    return NotFound(_localizer["notification_not_found"].Value);
-
+                await _userNotificationService.MarkAsReadAsync(userId, request);
                 return Ok(true);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Lỗi khi đánh dấu thông báo {NotificationId} đã đọc", notificationId);
+                _logger.LogError(e, "Lỗi khi đánh dấu danh sách thông báo đã đọc");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
