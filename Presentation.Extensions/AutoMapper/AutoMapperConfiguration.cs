@@ -7,6 +7,9 @@ using Presentation.Context.DTOs.NotificationType;
 using Presentation.Context.DTOs.VoucherType;
 using Presentation.Context.DTOs.GradingRule;
 using Presentation.Context.DTOs.InstructorApplicationRequirement;
+using Presentation.Context.DTOs.CourseType;
+using Presentation.Context.DTOs.DocumentType;
+using Presentation.Context.DTOs.ExamCategory;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 
@@ -63,6 +66,17 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
 
+            CreateMap<UserNotification, UserNotificationVM>()
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Title : string.Empty))
+                .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Content : string.Empty))
+                .ForMember(dest => dest.ActionUrl, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.ActionUrl : null))
+                .ForMember(dest => dest.EntityType, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityType : null))
+                .ForMember(dest => dest.EntityId, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityId : null))
+                .ForMember(dest => dest.TypeCode, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Code : string.Empty))
+                .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Name : string.Empty))
+                .ForMember(dest => dest.Icon, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Icon : null))
+                .ForMember(dest => dest.Color, opt => opt.MapFrom(src => src.Notification != null && src.Notification.NotificationType != null ? src.Notification.NotificationType.Color : null));
+
             CreateMap<CAT_GradingRule, CatGradingRuleVM>().ReverseMap();
             CreateMap<CAT_GradingRule, GradingRuleCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -109,6 +123,37 @@ namespace Presentation.Extensions.AutoMapper
             .ForMember(dest => dest.CourseName, opt => opt.Ignore())
             .ForMember(dest => dest.Course, opt => opt.Ignore())
             .ReverseMap();
+
+            // CourseType
+            CreateMap<CAT_CourseType, CatCourseTypeVM>().ReverseMap()
+                .ForMember(dest => dest.Courses, opt => opt.Ignore());
+            CreateMap<CAT_CourseType, CourseTypeCreate>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Courses, opt => opt.Ignore());
+
+            // DocumentType
+            CreateMap<CAT_DocumentType, CatDocumentTypeVM>().ReverseMap()
+                .ForMember(dest => dest.Resources, opt => opt.Ignore());
+            CreateMap<CAT_DocumentType, DocumentTypeCreate>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Resources, opt => opt.Ignore());
+
+            // ExamCategory
+            CreateMap<CAT_ExamCategory, CatExamCategoryVM>()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ForMember(dest => dest.Exams, opt => opt.Ignore());
+            CreateMap<CAT_ExamCategory, ExamCategoryCreate>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ReverseMap()
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ForMember(dest => dest.Exams, opt => opt.Ignore());
         }
     }
 }
