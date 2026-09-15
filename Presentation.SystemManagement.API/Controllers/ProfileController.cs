@@ -257,7 +257,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="cancellationToken"></param>
         /// <returns>JobId để theo dõi tiến trình</returns>
         [HttpPost("document")]
-        public async Task<IActionResult> UploadDocument([FromForm] IFormFile file, [FromForm] int applicationTypeId, CancellationToken cancellationToken)
+        public async Task<IActionResult> UploadDocument(IFormFile file, int applicationTypeId, CancellationToken cancellationToken)
         {
             try
             {
