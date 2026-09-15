@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.0...v3.6.1) (2026-09-15)
+
+
+### Bug Fixes
+
+* **profile:** remove [FromForm] from UploadDocument to fix Swagger generation ([ba2ae6d](https://github.com/EdumyVietNam/SystemManagementModule/commit/ba2ae6da4d8797736916fbc94bf1a6876ff3d040))
+
 ## [3.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.5.0...v3.6.0) (2026-09-13)
 
 
