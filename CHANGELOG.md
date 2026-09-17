@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.1...v3.6.2) (2026-09-17)
+
+
+### Bug Fixes
+
+* role ([a9c9373](https://github.com/EdumyVietNam/SystemManagementModule/commit/a9c9373273fa7ee0218460942c2b0cdefeb6ca10))
+
 ## [3.6.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.0...v3.6.1) (2026-09-15)
 
 
