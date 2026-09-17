@@ -42,6 +42,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy tất cả loại tài liệu đang hoạt động
         /// </summary>
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult GetActive()
         {
             try

@@ -42,6 +42,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult GetActive()
         {
             try
