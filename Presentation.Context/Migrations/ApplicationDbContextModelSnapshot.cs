@@ -159,6 +159,13 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetUserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                            RoleId = "12e2cfc7-0105-4f40-af8f-d65fa9dd4c01"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
