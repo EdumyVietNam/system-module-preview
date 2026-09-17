@@ -8,12 +8,14 @@ namespace Presentation.Context.Initialization;
 
 public class RoleConfiguration : IEntityTypeConfiguration<IdentityRole>
 {
+    public const string AdminRoleId = "12e2cfc7-0105-4f40-af8f-d65fa9dd4c01";
+
     public void Configure(EntityTypeBuilder<IdentityRole> builder)
     {
         builder.HasData(
             new IdentityRole
             {
-                Id = "12e2cfc7-0105-4f40-af8f-d65fa9dd4c01",
+                Id = AdminRoleId,
                 Name = SystemRole.Admin.ToRoleName(),
                 NormalizedName = SystemRole.Admin.ToRoleName().ToUpperInvariant()
             },

@@ -149,6 +149,7 @@ namespace Presentation.Context.CoreDBModelContext
 
             builder.ApplyConfiguration(new RoleConfiguration());
             builder.ApplyConfiguration(new UserConfiguration());
+            builder.ApplyConfiguration(new UserRoleConfiguration());
 
             // === ApplicationUser ===
             builder.Entity<ApplicationUser>(entity =>
