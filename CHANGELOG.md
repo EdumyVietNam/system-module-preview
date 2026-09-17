@@ -1,5 +1,64 @@
 # Changelog
 
+## [3.6.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.0...v3.6.1) (2026-09-15)
+
+
+### Bug Fixes
+
+* **profile:** remove [FromForm] from UploadDocument to fix Swagger generation ([ba2ae6d](https://github.com/EdumyVietNam/SystemManagementModule/commit/ba2ae6da4d8797736916fbc94bf1a6876ff3d040))
+
+## [3.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.5.0...v3.6.0) (2026-09-13)
+
+
+### Features
+
+* add chat contracts ([f3650cb](https://github.com/EdumyVietNam/SystemManagementModule/commit/f3650cb6651f559a1bd2319af45ecf2826ebfe5b))
+* add entity-based chat repositories ([53edc22](https://github.com/EdumyVietNam/SystemManagementModule/commit/53edc224613c43521da7d36499f58cb790390fde))
+* expose chat API ([12f8741](https://github.com/EdumyVietNam/SystemManagementModule/commit/12f8741040baa0c00d0de43301e63ea2a8cf533b))
+* implement chat service ([0753dfe](https://github.com/EdumyVietNam/SystemManagementModule/commit/0753dfedb893780f6480c5000ad0e1b3e230a71a))
+* **notification:** add UserNotification controller with basic endpoints ([104e830](https://github.com/EdumyVietNam/SystemManagementModule/commit/104e830d4cafb3ace338d6db2c73846c646e3e4d))
+* **notification:** add UserNotification controller with batch mark-as-read ([2d3957d](https://github.com/EdumyVietNam/SystemManagementModule/commit/2d3957d01f6c64b287fb52731537969aeee23290))
+* **profile:** add user document upload via job queue ([27e2568](https://github.com/EdumyVietNam/SystemManagementModule/commit/27e2568c3b14869d4b9beac4738fba5242928194))
+* update chat persistence model ([f72cbdc](https://github.com/EdumyVietNam/SystemManagementModule/commit/f72cbdccaffcd4f28e32a0c380b2d880a327dbc9))
+
+## [3.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.4.0...v3.5.0) (2026-09-09)
+
+
+### Features
+
+* implement role ([8724e82](https://github.com/EdumyVietNam/SystemManagementModule/commit/8724e8201aa6cccb8cb0cd9aaefd29e0b302dafc))
+
+
+### Bug Fixes
+
+* **automap:** add missing AutoMapper mappings for catalog controllers ([7f9e3ab](https://github.com/EdumyVietNam/SystemManagementModule/commit/7f9e3ab36dae907f073746d4b7c488ac0dc3ab9e))
+
+## [3.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.3.0...v3.4.0) (2026-09-06)
+
+
+### Features
+
+* add ExamCategoryId FK linking Exam to CAT_ExamCategory ([532990e](https://github.com/EdumyVietNam/SystemManagementModule/commit/532990e12c55cb684122297b55b0438554a69da4))
+* add lib for generate pfd certificate ([8a66937](https://github.com/EdumyVietNam/SystemManagementModule/commit/8a669376dd78c2fcf75308427e25512bb065a215))
+* add lib for generate pfd certificate ([2b86fad](https://github.com/EdumyVietNam/SystemManagementModule/commit/2b86fad3a5e3a2a4957174bb3861bfb718f2e1b0))
+
+## [3.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.2.0...v3.3.0) (2026-09-01)
+
+
+### Features
+
+* **CatNotificationType:** add base crud ([b16ce84](https://github.com/EdumyVietNam/SystemManagementModule/commit/b16ce841e60c9aae8a18edcf0fd5ac14b218d54d))
+
+## [3.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.1...v3.2.0) (2026-09-01)
+
+
+### Features
+
+* add model design for chat ([4d5a061](https://github.com/EdumyVietNam/SystemManagementModule/commit/4d5a061d774a635ae2cbf6e7fa7c3a685209543f))
+* **notification:** add models for service notify ([4bf5c46](https://github.com/EdumyVietNam/SystemManagementModule/commit/4bf5c46517f2e5d5098436a0726e42a2c52b50d1))
+* **notification:** add models for service notify ([8773ba3](https://github.com/EdumyVietNam/SystemManagementModule/commit/8773ba3b529b7d68ca3e607d12862d220359a588))
+* **notify:** signalR configuratio ([771853b](https://github.com/EdumyVietNam/SystemManagementModule/commit/771853b5319dafa29a4bfe6ab27208a19bba62cf))
+
 ## [3.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.1.0...v3.1.1) (2026-08-29)
 
 
