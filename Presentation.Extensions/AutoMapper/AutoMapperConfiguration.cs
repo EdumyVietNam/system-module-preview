@@ -8,6 +8,7 @@ using Presentation.Context.DTOs.VoucherType;
 using Presentation.Context.DTOs.GradingRule;
 using Presentation.Context.DTOs.InstructorApplicationRequirement;
 using Presentation.Context.DTOs.CourseType;
+using Presentation.Context.DTOs.Level;
 using Presentation.Context.DTOs.DocumentType;
 using Presentation.Context.DTOs.ExamCategory;
 using Presentation.Context.ViewModels;
@@ -137,6 +138,17 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap()
                 .ForMember(dest => dest.Courses, opt => opt.Ignore());
+
+            // Level
+            CreateMap<CAT_Level, CatLevelVM>();
+            CreateMap<CatLevelVM, CAT_Level>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedBy, opt => opt.Ignore());
+            CreateMap<LevelCreate, CAT_Level>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedBy, opt => opt.Ignore());
 
             // DocumentType
             CreateMap<CAT_DocumentType, CatDocumentTypeVM>().ReverseMap()
