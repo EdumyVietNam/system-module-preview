@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.9.0...v3.10.0) (2026-09-20)
+
+
+### Features
+
+* add CatLevel CRUD endpoint with DTO, ViewModel, and localization resources ([5aea44c](https://github.com/EdumyVietNam/SystemManagementModule/commit/5aea44c576a4aac568613759badeb6121927277f))
+
 ## [3.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.1...v3.9.0) (2026-09-20)
 
 
