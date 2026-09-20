@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.0...v3.7.1) (2026-09-20)
+
+
+### Bug Fixes
+
+* typo variable ([58789d0](https://github.com/EdumyVietNam/SystemManagementModule/commit/58789d04e9906ca86a8756daaf8527a3948f679a))
+
 ## [3.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.2...v3.7.0) (2026-09-20)
 
 
