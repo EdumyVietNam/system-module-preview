@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.2...v3.7.0) (2026-09-20)
+
+
+### Features
+
+* add instuctor requirement controller ([d12fcc6](https://github.com/EdumyVietNam/SystemManagementModule/commit/d12fcc655b801bcb0a5dcfa8145181153f1f7667))
+
 ## [3.6.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.1...v3.6.2) (2026-09-17)
 
 
