@@ -155,10 +155,10 @@ namespace Presentation.SystemManagement.API.Controllers
 
 
                 var jobId = await _jobPublisher.PublishAsync(job, cancellationToken);
-                return Ok(new 
-                { 
-                    JobId = jobId, 
-                    Message = "Avatar upload is processing in the background." 
+                return Ok(new
+                {
+                    JobId = jobId,
+                    Message = "Avatar upload is processing in the background."
                 });
             }
             catch (Exception ex)

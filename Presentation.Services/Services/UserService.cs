@@ -2,11 +2,12 @@ using Microsoft.Extensions.Logging;
 using Presentation.Common.Constants;
 using Presentation.Models;
 using Presentation.Repository;
+using Presentation.Repository.Interface;
 using Presentation.Services.Interfaces;
 
 namespace Presentation.Services.Services
 {
-    public class UserService : IUserService
+    public class UserService : EntityServices<ApplicationUser>, IUserService
     {
         private readonly ILogger<UserService> _logger;
         private readonly ICourseService _courseService;
@@ -25,11 +26,12 @@ namespace Presentation.Services.Services
             ICourseSectionService sectionService,
             ILessonService lessonService,
             IResourceService resourceService,
+            IUserRepository userRepository,
             IExamService examService,
             IRepository<Video> videoRepository,
             IRepository<ExamAttempt> examAttemptRepository,
             IRepository<AttemptQuestion> attemptQuestionRepository,
-            IRepository<AttemptAnswer> attemptAnswerRepository)
+            IRepository<AttemptAnswer> attemptAnswerRepository) : base(userRepository)
         {
             _logger = logger;
             _courseService = courseService;
