@@ -16,6 +16,7 @@ using Presentation.Common.Jobs.Job;
 using Presentation.Models.Configurations;
 using Presentation.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
@@ -74,6 +75,78 @@ namespace Presentation.SystemManagement.API.Controllers
             _applicationRequirementService = applicationRequirementService;
             _dashboardService = dashboardService;
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
+        }
+
+        /// <summary>
+        /// Get the authenticated user's complete basic profile and related catalog entries.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetCurrent()
+        {
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var user = await _userManager.Users
+                    .AsNoTracking()
+                    .Include(x => x.Province)
+                    .Include(x => x.Occupation)
+                    .Include(x => x.Level)
+                    .FirstOrDefaultAsync(x => x.Id == userId);
+                if (user == null)
+                    return NotFound(_localizer["user_not_found"].Value);
+
+                static ProfileCatalogItemVM? CatalogItem(Presentation.Model.Interfaces.BaseEntity? item, int? parentId = null) =>
+                    item == null ? null : new ProfileCatalogItemVM
+                    {
+                        Id = item.Id,
+                        Name = item.Name,
+                        Code = item.Code,
+                        Description = item.Description,
+                        Status = item.Status,
+                        ParentId = parentId
+                    };
+
+                var response = new CurrentProfileVM
+                {
+                    Id = user.Id,
+                    UserName = user.UserName ?? string.Empty,
+                    Email = user.Email ?? string.Empty,
+                    EmailConfirmed = user.EmailConfirmed,
+                    PhoneNumber = user.PhoneNumber,
+                    PhoneNumberConfirmed = user.PhoneNumberConfirmed,
+                    FullName = user.FullName,
+                    AvatarUrl = user.AvatarUrl,
+                    DateOfBirth = user.DateOfBirth,
+                    Gender = user.Gender,
+                    Address = user.Address,
+                    ProvinceId = user.ProvinceId,
+                    OccupationId = user.OccupationId,
+                    LevelId = user.LevelId,
+                    Province = CatalogItem(user.Province, user.Province?.ParentId),
+                    Occupation = CatalogItem(user.Occupation, user.Occupation?.ParentId),
+                    Level = CatalogItem(user.Level),
+                    Roles = (await _userManager.GetRolesAsync(user)).OrderBy(role => role).ToArray(),
+                    Status = user.Status,
+                    IsGoogleLinked = !string.IsNullOrEmpty(user.GoogleId),
+                    TwoFactorEnabled = user.TwoFactorEnabled,
+                    LockoutEnabled = user.LockoutEnabled,
+                    LockoutEnd = user.LockoutEnd,
+                    LastLoginAt = user.LastLoginAt,
+                    CreatedAt = user.CreatedAt,
+                    UpdatedAt = user.UpdatedAt
+                };
+
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while retrieving the current user profile.");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
         }
 
         /// <summary>
