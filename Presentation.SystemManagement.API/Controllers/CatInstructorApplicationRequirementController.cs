@@ -47,7 +47,7 @@ namespace Presentation.SystemManagement.API.Controllers
             try
             {
                 var items = _service
-                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .GetMany(x => x.Status == GeneralStatus.Active)
                     .OrderBy(x => x.SortOrder)
                     .ThenBy(x => x.Id)
                     .ToList();
