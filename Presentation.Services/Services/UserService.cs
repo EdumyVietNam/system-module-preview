@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Logging;
 using Presentation.Common.Constants;
 using Presentation.Models;
-using Presentation.Repository;
+using Presentation.Repository.Interface;
 using Presentation.Services.Interfaces;
 
 namespace Presentation.Services.Services
 {
-    public class UserService : IUserService
+    public class UserService : EntityServices<ApplicationUser>, IUserService
     {
         private readonly ILogger<UserService> _logger;
         private readonly ICourseService _courseService;
@@ -14,10 +14,10 @@ namespace Presentation.Services.Services
         private readonly ILessonService _lessonService;
         private readonly IResourceService _resourceService;
         private readonly IExamService _examService;
-        private readonly IRepository<Video> _videoRepository;
-        private readonly IRepository<ExamAttempt> _examAttemptRepository;
-        private readonly IRepository<AttemptQuestion> _attemptQuestionRepository;
-        private readonly IRepository<AttemptAnswer> _attemptAnswerRepository;
+        private readonly IVideoService _videoService;
+        private readonly IExamAttemptService _examAttemptService;
+        private readonly IAttemptQuestionService _attemptQuestionService;
+        private readonly IAttemptAnswerService _attemptAnswerService;
 
         public UserService(
             ILogger<UserService> logger,
@@ -25,11 +25,12 @@ namespace Presentation.Services.Services
             ICourseSectionService sectionService,
             ILessonService lessonService,
             IResourceService resourceService,
+            IUserRepository userRepository,
             IExamService examService,
-            IRepository<Video> videoRepository,
-            IRepository<ExamAttempt> examAttemptRepository,
-            IRepository<AttemptQuestion> attemptQuestionRepository,
-            IRepository<AttemptAnswer> attemptAnswerRepository)
+            IVideoService videoService,
+            IExamAttemptService examAttemptService,
+            IAttemptQuestionService attemptQuestionService,
+            IAttemptAnswerService attemptAnswerService) : base(userRepository)
         {
             _logger = logger;
             _courseService = courseService;
@@ -37,10 +38,10 @@ namespace Presentation.Services.Services
             _lessonService = lessonService;
             _resourceService = resourceService;
             _examService = examService;
-            _videoRepository = videoRepository;
-            _examAttemptRepository = examAttemptRepository;
-            _attemptQuestionRepository = attemptQuestionRepository;
-            _attemptAnswerRepository = attemptAnswerRepository;
+            _videoService = videoService;
+            _examAttemptService = examAttemptService;
+            _attemptQuestionService = attemptQuestionService;
+            _attemptAnswerService = attemptAnswerService;
         }
 
         public bool HandleReferences(string userId)
@@ -97,7 +98,7 @@ namespace Presentation.Services.Services
             var resources = _resourceService
                 .GetMany(r => lessonIds.Contains(r.LessonId) && (restoring ? r.Status == GeneralStatus.InActive : r.Status != GeneralStatus.Deleted))
                 .ToList();
-            var videos = _videoRepository
+            var videos = _videoService
                 .GetMany(v => lessonIds.Contains(v.LessonId) && (restoring ? v.Status == GeneralStatus.InActive : v.Status != GeneralStatus.Deleted))
                 .ToList();
 
@@ -115,19 +116,19 @@ namespace Presentation.Services.Services
                 .ToList();
             var examIds = exams.Select(e => e.Id).ToList();
 
-            var examAttempts = _examAttemptRepository
+            var examAttempts = _examAttemptService
                 .GetMany(a => examIds.Contains(a.ExamId) && (restoring ? a.Status == GeneralStatus.InActive : a.Status != GeneralStatus.Deleted))
                 .ToList();
 
-            var userAttempts = _examAttemptRepository
+            var userAttempts = _examAttemptService
                 .GetMany(a => a.CreatedBy == userId && (restoring ? a.Status == GeneralStatus.InActive : a.Status != GeneralStatus.Deleted))
                 .ToList();
             var userAttemptIds = userAttempts.Select(a => a.Id).ToList();
 
-            var attemptQuestions = _attemptQuestionRepository
+            var attemptQuestions = _attemptQuestionService
                 .GetMany(aq => userAttemptIds.Contains(aq.AttemptId) && (restoring ? aq.Status == GeneralStatus.InActive : aq.Status != GeneralStatus.Deleted))
                 .ToList();
-            var attemptAnswers = _attemptAnswerRepository
+            var attemptAnswers = _attemptAnswerService
                 .GetMany(aa => userAttemptIds.Contains(aa.AttemptId) && (restoring ? aa.Status == GeneralStatus.InActive : aa.Status != GeneralStatus.Deleted))
                 .ToList();
 
