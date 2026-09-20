@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.8.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.0...v3.8.1) (2026-09-20)
+
+
+### Bug Fixes
+
+* add . ([daa7bce](https://github.com/EdumyVietNam/SystemManagementModule/commit/daa7bcee9fa787d223879f52160fe3987984e25b))
+* error import in userService, replace repository to service ([21516cf](https://github.com/EdumyVietNam/SystemManagementModule/commit/21516cff560a2bb2191d00be20e18edefada8861))
+
 ## [3.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.1...v3.8.0) (2026-09-20)
 
 
