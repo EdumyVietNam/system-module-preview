@@ -153,6 +153,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     Description = request.Description,
                     UserId = userId,
                     RequestStatus = 0,
+                    Note = request.Note,
                     Status = GeneralStatus.Active,
                     CreatedBy = userId,
                     CreatedAt = DateTime.UtcNow,
