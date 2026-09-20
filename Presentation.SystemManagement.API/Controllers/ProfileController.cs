@@ -39,6 +39,7 @@ namespace Presentation.SystemManagement.API.Controllers
         // private readonly IJobProgressTracker _jobProgressTracker;
         private readonly IUserDocumentService _userDocumentService;
         private readonly ICatInstructorApplicationRequirementService _applicationRequirementService;
+        private readonly IProfileDashboardService _dashboardService;
 
         public ProfileController(
             ILogger<ProfileController> logger,
@@ -54,7 +55,8 @@ namespace Presentation.SystemManagement.API.Controllers
             IJobPublisher jobPublisher,
             // IJobProgressTracker jobProgressTracker,
             IUserDocumentService userDocumentService,
-            ICatInstructorApplicationRequirementService applicationRequirementService
+            ICatInstructorApplicationRequirementService applicationRequirementService,
+            IProfileDashboardService dashboardService
         )
         {
             _logger = logger;
@@ -70,6 +72,7 @@ namespace Presentation.SystemManagement.API.Controllers
             // _jobProgressTracker = jobProgressTracker;
             _userDocumentService = userDocumentService;
             _applicationRequirementService = applicationRequirementService;
+            _dashboardService = dashboardService;
             _localizer = stringLocalizerFactory.Create("ProfileController", "Presentation.SystemManagement.API");
         }
 
@@ -409,6 +412,32 @@ namespace Presentation.SystemManagement.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Lỗi xóa tài liệu {DocumentId}.", id);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Lấy tổng quan khóa học và đề thi của người dùng hiện tại
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("dashboard")]
+        [Authorize]
+        public async Task<IActionResult> Dashboard()
+        {
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null) return NotFound(_localizer["user_not_found"].Value);
+
+                var dashboard = _dashboardService.Get(userId);
+                return Ok(dashboard);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi lấy trang chủ Dashboard");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }
