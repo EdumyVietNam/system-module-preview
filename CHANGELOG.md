@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.10.0...v3.11.0) (2026-09-20)
+
+
+### Features
+
+* add JobController for tracking job progress with localization ([9d68587](https://github.com/EdumyVietNam/SystemManagementModule/commit/9d68587063baaee3ee3ab33ea423cc26a7db8f25))
+
+
+### Bug Fixes
+
+* add FromForm attribute and fix document validation in ProfileController ([e20b106](https://github.com/EdumyVietNam/SystemManagementModule/commit/e20b1061944ad7caa30391cb5c729b5434485839))
+* quote SQL column alias Value in ReferenceChecker ([676eb20](https://github.com/EdumyVietNam/SystemManagementModule/commit/676eb2013c449f89dc7b5369115fff4f1a3781c2))
+* remove FromForm attribute from file parameter in UploadDocument ([d38469e](https://github.com/EdumyVietNam/SystemManagementModule/commit/d38469e8eaf0b5efe077e517e13900e6498eead2))
+* revert GetAll filter to != Deleted for CatInstructorApplicationRequirement ([cd0c23e](https://github.com/EdumyVietNam/SystemManagementModule/commit/cd0c23e022a296256af9292803e406e389330edb))
+* revert GetAll filter to == Active for CatInstructorApplicationRequirement ([436b0ee](https://github.com/EdumyVietNam/SystemManagementModule/commit/436b0eedd4541dc888413038b2267d66b49d6267))
+
 ## [3.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.9.0...v3.10.0) (2026-09-20)
 
 
