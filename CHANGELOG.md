@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.1...v3.9.0) (2026-09-20)
+
+
+### Features
+
+* add GET /profile/current endpoint returning authenticated user profile ([83b1975](https://github.com/EdumyVietNam/SystemManagementModule/commit/83b197511a80bd4aab27992ac306e89a7d7a3076))
+
 ## [3.8.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.0...v3.8.1) (2026-09-20)
 
 
