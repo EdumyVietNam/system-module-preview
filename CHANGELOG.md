@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.1...v3.8.0) (2026-09-20)
+
+
+### Features
+
+* add ExamEnrollment repository and service layer ([7f60e03](https://github.com/EdumyVietNam/SystemManagementModule/commit/7f60e03c7f1ed1dd6553e96b0534722e1596e099))
+* add profile dashboard feature with GET /profile/dashboard endpoint ([9d79016](https://github.com/EdumyVietNam/SystemManagementModule/commit/9d79016be386d8b48e119f5203deb163b38330c0))
+
 ## [3.7.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.0...v3.7.1) (2026-09-20)
 
 
