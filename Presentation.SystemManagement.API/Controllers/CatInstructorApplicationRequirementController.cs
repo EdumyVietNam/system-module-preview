@@ -14,7 +14,7 @@ namespace Presentation.SystemManagement.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    [Authorize]
     public class InstructorApplicationRequirementController : ControllerBase
     {
         private readonly ILogger<InstructorApplicationRequirementController> _logger;
@@ -47,7 +47,9 @@ namespace Presentation.SystemManagement.API.Controllers
             try
             {
                 var items = _service
-                    .GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .GetMany(x => x.Status == GeneralStatus.Active)
+                    .OrderBy(x => x.SortOrder)
+                    .ThenBy(x => x.Id)
                     .ToList();
                 return Ok(_mapper.Map<List<CatInstructorApplicationRequirementVM>>(items));
             }
@@ -65,6 +67,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("[action]")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Pagination([FromBody] PagingRequest request)
         {
             try
@@ -107,6 +110,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpGet("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -128,6 +132,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Create([FromBody] CatInstructorApplicationRequirementVM request)
         {
             try
@@ -154,6 +159,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpPut("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Update(int id, [FromBody] InstructorApplicationRequirementCreate request)
         {
             try
@@ -182,6 +188,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         [HttpDelete("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Delete(int id)
         {
             try

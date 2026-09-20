@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Presentation.Common.Constants;
 using Presentation.Common.Interfaces;
 using Presentation.Common.Jobs;
 using Presentation.Common.Jobs.Job;
+using Presentation.Context.CoreDBModelContext;
 using Presentation.Models;
 using Presentation.Models.Configurations;
 using Presentation.Services.Interfaces;
@@ -15,7 +17,7 @@ namespace Presentation.Services.Jobs.Handlers
     public class DocumentUploadJobHandler : IJobHandler<DocumentUploadJob>
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IUserDocumentService _userDocumentService;
+        private readonly ApplicationDbContext _dbContext;
         private readonly ICatInstructorApplicationRequirementService _requirementService;
         private readonly ISupabaseService _supabaseService;
         private readonly IImageProcessingUtil _imageProcessingUtil;
@@ -26,7 +28,7 @@ namespace Presentation.Services.Jobs.Handlers
 
         public DocumentUploadJobHandler(
             UserManager<ApplicationUser> userManager,
-            IUserDocumentService userDocumentService,
+            ApplicationDbContext dbContext,
             ICatInstructorApplicationRequirementService requirementService,
             ISupabaseService supabaseService,
             IImageProcessingUtil imageProcessingUtil,
@@ -34,7 +36,7 @@ namespace Presentation.Services.Jobs.Handlers
             ILogger<DocumentUploadJobHandler> logger)
         {
             _userManager = userManager;
-            _userDocumentService = userDocumentService;
+            _dbContext = dbContext;
             _requirementService = requirementService;
             _supabaseService = supabaseService;
             _imageProcessingUtil = imageProcessingUtil;
@@ -44,6 +46,8 @@ namespace Presentation.Services.Jobs.Handlers
 
         public async Task<JobResult> HandleAsync(DocumentUploadJob job, CancellationToken cancellationToken = default)
         {
+            string? uploadedPath = null;
+            var committed = false;
             try
             {
                 _logger.LogInformation("Bắt đầu xử lý upload tài liệu ngầm cho User {UserId}", job.UserId);
@@ -55,7 +59,7 @@ namespace Presentation.Services.Jobs.Handlers
                 }
 
                 var requirement = _requirementService.Get(x => x.Id == job.ApplicationTypeId);
-                if (requirement == null || requirement.Status == GeneralStatus.Deleted)
+                if (requirement == null || requirement.Status != GeneralStatus.Active)
                 {
                     return JobResult.Fail("Application requirement no longer valid", job.Id);
                 }
@@ -90,26 +94,61 @@ namespace Presentation.Services.Jobs.Handlers
                 }
 
                 var folderPath = $"{_supabaseConfig.Value.UserAssetUrl}/{job.UserId}/personal";
-                var supabasePath = await _supabaseService.UploadProcessedFileAsync(
+                uploadedPath = await _supabaseService.UploadProcessedFileAsync(
                     fileBytes,
                     contentType,
                     extension,
                     folderPath,
                     cancellationToken);
 
-                var entity = new UserDocument
-                {
-                    UserId = job.UserId,
-                    ApplicationTypeId = job.ApplicationTypeId,
-                    FileUrl = supabasePath,
-                    FileName = job.OriginalFileName,
-                    UploadedAt = DateTime.UtcNow,
-                    Status = GeneralStatus.Active,
-                    CreatedBy = string.IsNullOrWhiteSpace(job.UploadedBy) ? job.UserId : job.UploadedBy
-                };
+                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+                // Serialize uploads for one user/category across all worker instances.
+                await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT pg_advisory_xact_lock(hashtext({job.UserId}), {job.ApplicationTypeId})",
+                    cancellationToken);
 
-                _userDocumentService.Add(entity);
-                _userDocumentService.SaveChanges();
+                var activeDocuments = await _dbContext.UserDocuments
+                    .Where(x => x.UserId == job.UserId
+                        && x.ApplicationTypeId == job.ApplicationTypeId
+                        && x.Status == GeneralStatus.Active)
+                    .OrderByDescending(x => x.UploadedAt)
+                    .ThenByDescending(x => x.Id)
+                    .ToListAsync(cancellationToken);
+                var previousPaths = activeDocuments
+                    .Select(x => x.FileUrl)
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Distinct()
+                    .ToList();
+
+                var entity = activeDocuments.FirstOrDefault();
+                if (entity == null)
+                {
+                    entity = new UserDocument
+                    {
+                        UserId = job.UserId,
+                        ApplicationTypeId = job.ApplicationTypeId,
+                        Status = GeneralStatus.Active,
+                        CreatedBy = string.IsNullOrWhiteSpace(job.UploadedBy) ? job.UserId : job.UploadedBy
+                    };
+                    _dbContext.UserDocuments.Add(entity);
+                }
+
+                entity.FileUrl = uploadedPath;
+                entity.FileName = job.OriginalFileName;
+                entity.UploadedAt = DateTime.UtcNow;
+                foreach (var duplicate in activeDocuments.Skip(1))
+                {
+                    duplicate.Status = GeneralStatus.InActive;
+                }
+
+                await _dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                committed = true;
+
+                foreach (var previousPath in previousPaths.Where(x => x != uploadedPath))
+                {
+                    await _supabaseService.DeleteFileAsync(previousPath!, cancellationToken);
+                }
 
                 _logger.LogInformation("Upload tài liệu ngầm thành công cho User {UserId}, DocumentId {DocumentId}", job.UserId, entity.Id);
                 return JobResult.Ok(job.Id);
@@ -122,6 +161,13 @@ namespace Presentation.Services.Jobs.Handlers
             {
                 _logger.LogError(ex, "Lỗi tiến trình upload tài liệu ngầm cho User {UserId}", job.UserId);
                 return JobResult.Fail(ex.Message, job.Id);
+            }
+            finally
+            {
+                if (!committed && !string.IsNullOrWhiteSpace(uploadedPath))
+                {
+                    await _supabaseService.DeleteFileAsync(uploadedPath, CancellationToken.None);
+                }
             }
         }
     }

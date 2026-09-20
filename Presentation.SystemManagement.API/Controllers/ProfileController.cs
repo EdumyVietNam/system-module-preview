@@ -333,7 +333,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="cancellationToken"></param>
         /// <returns>JobId để theo dõi tiến trình</returns>
         [HttpPost("document")]
-        public async Task<IActionResult> UploadDocument(IFormFile file, int applicationTypeId, CancellationToken cancellationToken)
+        public async Task<IActionResult> UploadDocument(IFormFile file, [FromForm] int applicationTypeId, CancellationToken cancellationToken)
         {
             try
             {
@@ -359,7 +359,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var requirement = _applicationRequirementService.GetById(applicationTypeId);
-                if (requirement == null || requirement.Status == GeneralStatus.Deleted)
+                if (requirement == null || requirement.Status != GeneralStatus.Active)
                 {
                     return BadRequest(_localizer["document_type_not_found"].Value);
                 }

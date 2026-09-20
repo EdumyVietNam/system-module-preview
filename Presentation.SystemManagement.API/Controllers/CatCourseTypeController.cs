@@ -154,7 +154,11 @@ namespace Presentation.SystemManagement.API.Controllers
                 var entity = _service.GetById(id);
                 if (entity == null) return NotFound(_localizer["course_type_not_found"].Value);
 
-                _mapper.Map(request, entity);
+                entity.Code = request.Code?.Trim();
+                entity.Name = request.Name?.Trim();
+                entity.Description = request.Description?.Trim();
+                entity.Status = request.Status;
+                entity.UpdatedAt = DateTime.UtcNow;
                 _service.Update(entity);
                 _service.SaveChanges();
                 return Ok(_mapper.Map<CatCourseTypeVM>(entity));
