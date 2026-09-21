@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.12.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.11.0...v3.12.0) (2026-09-21)
+
+
+### Features
+
+* add pagination ViewModels and GetPagination interface for InstructorRequest ([a708246](https://github.com/EdumyVietNam/SystemManagementModule/commit/a708246ba4f46999335d942982dd560b8180c0d7))
+* implement GetPagination with related data mapping in InstructorRequestService ([b1bf63a](https://github.com/EdumyVietNam/SystemManagementModule/commit/b1bf63a59ddeabbd28d4f63bb490f3147ae34fe4))
+
+
+### Bug Fixes
+
+* unify sorting to OrderByDescending(CreatedAt) then Id in CourseController ([25b7ff6](https://github.com/EdumyVietNam/SystemManagementModule/commit/25b7ff6557e53470aee37ddb7c70c210a04d68b7))
+* unify sorting to OrderByDescending(CreatedAt) then Id in repository and services ([608a5f5](https://github.com/EdumyVietNam/SystemManagementModule/commit/608a5f56205be8fe64f4a039c15db466fbacc760))
+
 ## [3.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.10.0...v3.11.0) (2026-09-20)
 
 
