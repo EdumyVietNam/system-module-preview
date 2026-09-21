@@ -100,6 +100,11 @@ namespace Presentation.Services.Jobs.Handlers
                     extension,
                     folderPath,
                     cancellationToken);
+                var uploadedUrl = _supabaseService.GetPublicUrl(uploadedPath);
+                if (string.IsNullOrWhiteSpace(uploadedUrl))
+                {
+                    throw new InvalidOperationException("Could not create public URL for uploaded document");
+                }
 
                 await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
                 // Serialize uploads for one user/category across all worker instances.
@@ -133,7 +138,7 @@ namespace Presentation.Services.Jobs.Handlers
                     _dbContext.UserDocuments.Add(entity);
                 }
 
-                entity.FileUrl = uploadedPath;
+                entity.FileUrl = uploadedUrl;
                 entity.FileName = job.OriginalFileName;
                 entity.UploadedAt = DateTime.UtcNow;
                 foreach (var duplicate in activeDocuments.Skip(1))
@@ -145,7 +150,7 @@ namespace Presentation.Services.Jobs.Handlers
                 await transaction.CommitAsync(cancellationToken);
                 committed = true;
 
-                foreach (var previousPath in previousPaths.Where(x => x != uploadedPath))
+                foreach (var previousPath in previousPaths.Where(x => x != uploadedUrl))
                 {
                     await _supabaseService.DeleteFileAsync(previousPath!, cancellationToken);
                 }
