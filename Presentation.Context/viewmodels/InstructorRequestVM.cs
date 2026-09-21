@@ -29,6 +29,46 @@ namespace Presentation.Context.ViewModels
         public bool? IsDefault { get; set; }
     }
 
+    public class InstructorRequestPaginationVM : InstructorRequestVM
+    {
+        public InstructorRequestUserVM? User { get; set; }
+    }
+
+    public class InstructorRequestUserVM
+    {
+        public string Id { get; set; } = string.Empty;
+        public string? FullName { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? AvatarUrl { get; set; }
+        public DateTime? DateOfBirth { get; set; }
+        public Gender? Gender { get; set; }
+        public string? Address { get; set; }
+        public DateTime? LastLoginAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public GeneralStatus Status { get; set; }
+        public int? ProvinceId { get; set; }
+        public CatProvinceVM? Province { get; set; }
+        public int? OccupationId { get; set; }
+        public CatOccupationVM? Occupation { get; set; }
+        public int? LevelId { get; set; }
+        public CatLevelVM? Level { get; set; }
+        public List<InstructorRequestDocumentVM> Documents { get; set; } = new();
+    }
+
+    public class InstructorRequestDocumentVM
+    {
+        public int Id { get; set; }
+        public string UserId { get; set; } = string.Empty;
+        public int ApplicationTypeId { get; set; }
+        public CatInstructorApplicationRequirementVM? ApplicationType { get; set; }
+        public string? FileName { get; set; }
+        public string? FileUrl { get; set; }
+        public DateTime UploadedAt { get; set; }
+        public GeneralStatus Status { get; set; }
+    }
+
     public class InstructorRequestGroupedVM
     {
         public List<InstructorRequestVM> Pending { get; set; } = new();

@@ -104,7 +104,9 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var record = _courseService.GetMany(x => x.Status != GeneralStatus.Deleted)
-                    .OrderBy(x => x.CreatedAt).AsQueryable();
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id)
+                    .AsQueryable();
 
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {

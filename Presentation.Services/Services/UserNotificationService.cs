@@ -34,7 +34,8 @@ public class UserNotificationService : IUserNotificationService
             .Include(un => un.Notification)
             .ThenInclude(n => n!.NotificationType)
             .Where(un => un.UserId == userId)
-            .OrderByDescending(un => un.CreatedAt);
+            .OrderByDescending(un => un.CreatedAt)
+            .ThenByDescending(un => un.NotificationId);
 
         var totalRecords = await query.CountAsync();
 

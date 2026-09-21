@@ -113,18 +113,9 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 var totalRecords = parents.Count;
 
-                var sortedParents = (request.SortBy?.ToLower()) switch
-                {
-                    "name" => request.IsDescending == true
-                        ? parents.OrderByDescending(x => x.Name)
-                        : parents.OrderBy(x => x.Name),
-                    "code" => request.IsDescending == true
-                        ? parents.OrderByDescending(x => x.Code)
-                        : parents.OrderBy(x => x.Code),
-                    _ => request.IsDescending == true
-                        ? parents.OrderByDescending(x => x.CreatedAt)
-                        : parents.OrderBy(x => x.CreatedAt)
-                };
+                var sortedParents = parents
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id);
 
                 var pagedParents = sortedParents
                     .Skip((request.PageNumber - 1) * request.PageSize)
