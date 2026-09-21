@@ -65,31 +65,7 @@ namespace Presentation.SystemManagement.API.Controllers
             {
                 if (request == null) return BadRequest(_localizer["invalid_request"].Value);
 
-                var records = _service.MapToViewModels(
-                    _service.GetMany(x => x.Status != GeneralStatus.Deleted));
-                if (!string.IsNullOrWhiteSpace(request.Keyword))
-                {
-                    var keyword = request.Keyword.Trim();
-                    records = records.Where(x =>
-                        (x.Code?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (x.Name?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || x.UserId.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                        || (x.UserFullName?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (x.UserEmail?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false))
-                        .ToList();
-                }
-
-                var pageNumber = Math.Max(1, request.PageNumber);
-                return Ok(new PagingResponse<InstructorRequestVM>
-                {
-                    Records = records.OrderByDescending(x => x.CreatedAt)
-                        .ThenByDescending(x => x.Id)
-                        .Skip((pageNumber - 1) * request.PageSize)
-                        .Take(request.PageSize)
-                        .ToList(),
-                    TotalRecords = records.Count,
-                    PageNumber = pageNumber
-                });
+                return Ok(_service.GetPagination(request));
             }
             catch (Exception e)
             {
