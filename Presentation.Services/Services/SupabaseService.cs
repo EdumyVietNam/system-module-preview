@@ -122,14 +122,15 @@ public class SupabaseStorageUtil : ISupabaseService
         {
             // Kiểm tra trạng thái token
             cancellationToken.ThrowIfCancellationRequested();
+            var storagePath = GetStoragePath(filePath);
 
-            _logger.LogInformation("Tiến hành xóa file: {FilePath}", filePath);
+            _logger.LogInformation("Tiến hành xóa file: {FilePath}", storagePath);
 
             await _supabaseClient.Storage
                 .From(_bucketName)
-                .Remove(new List<string> { filePath });
+                .Remove(new List<string> { storagePath });
 
-            _logger.LogInformation("Xóa thành công file: {FilePath}", filePath);
+            _logger.LogInformation("Xóa thành công file: {FilePath}", storagePath);
             return true;
         }
         catch (Exception ex)
@@ -168,6 +169,7 @@ public class SupabaseStorageUtil : ISupabaseService
     public string GetPublicUrl(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath)) return string.Empty;
+        if (Uri.TryCreate(filePath, UriKind.Absolute, out _)) return filePath;
 
         return _supabaseClient.Storage
             .From(_bucketName)
@@ -211,5 +213,25 @@ public class SupabaseStorageUtil : ISupabaseService
         var path = Regex.Replace(folderPath.Trim(), @"/+", "/");
         // Xóa dấu gạch chéo ở đầu và cuối
         return path.Trim('/');
+    }
+
+    private string GetStoragePath(string filePath)
+    {
+        var value = filePath.Trim();
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri))
+        {
+            return value.TrimStart('/');
+        }
+
+        var decodedPath = Uri.UnescapeDataString(uri.AbsolutePath);
+        var bucketMarker = $"/{_bucketName}/";
+        var bucketIndex = decodedPath.IndexOf(bucketMarker, StringComparison.Ordinal);
+        if (bucketIndex < 0)
+        {
+            _logger.LogWarning("Không thể tách storage path từ URL: {FileUrl}", filePath);
+            return value;
+        }
+
+        return decodedPath[(bucketIndex + bucketMarker.Length)..].TrimStart('/');
     }
 }
