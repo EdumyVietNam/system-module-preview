@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.13.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.12.0...v3.13.0) (2026-09-21)
+
+
+### Features
+
+* add GetStoragePath and support public URL in SupabaseService ([4205a76](https://github.com/EdumyVietNam/SystemManagementModule/commit/4205a76ec4cccd04d75357745e8efc7c0e5fb82a))
+
 ## [3.12.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.11.0...v3.12.0) (2026-09-21)
 
 
