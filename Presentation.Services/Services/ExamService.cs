@@ -28,7 +28,8 @@ namespace Presentation.Services.Services
                 .Where(x => x.Status != GeneralStatus.Deleted)
                 .Include(x => x.Course)
                 .Include(x => x.ExamQuestions)
-                .OrderBy(x => x.CreatedAt)
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(request.Keyword))
