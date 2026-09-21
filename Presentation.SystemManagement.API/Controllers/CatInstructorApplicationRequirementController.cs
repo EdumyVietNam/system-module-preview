@@ -76,7 +76,9 @@ namespace Presentation.SystemManagement.API.Controllers
 
                 var standardPageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
                 var record = _service.GetMany(x => x.Status != Common.Constants.GeneralStatus.Deleted)
-                    .OrderBy(x => x.CreatedAt).AsQueryable();
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id)
+                    .AsQueryable();
 
                 if (request.Keyword != null)
                 {

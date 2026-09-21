@@ -82,21 +82,9 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var totalRecords = records.Count();
-                var sorted = (request.SortBy?.ToLowerInvariant()) switch
-                {
-                    "name" => request.IsDescending == true
-                        ? records.OrderByDescending(x => x.Name)
-                        : records.OrderBy(x => x.Name),
-                    "code" => request.IsDescending == true
-                        ? records.OrderByDescending(x => x.Code)
-                        : records.OrderBy(x => x.Code),
-                    "sortorder" => request.IsDescending == true
-                        ? records.OrderByDescending(x => x.SortOrder)
-                        : records.OrderBy(x => x.SortOrder),
-                    _ => request.IsDescending == true
-                        ? records.OrderByDescending(x => x.CreatedAt)
-                        : records.OrderBy(x => x.CreatedAt)
-                };
+                var sorted = records
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id);
 
                 var items = sorted.Skip((pageNumber - 1) * request.PageSize)
                     .Take(request.PageSize)
