@@ -93,7 +93,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CatInstructorApplicationRequirementVM>()
                 {
                     Records = _mapper.Map<List<CatInstructorApplicationRequirementVM>>(items),
-                    TotalRecords = items.Count,
+                    TotalRecords = record.Count(),
                     PageNumber = request.PageNumber
                 };
 

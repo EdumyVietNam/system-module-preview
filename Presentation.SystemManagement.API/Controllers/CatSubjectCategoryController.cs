@@ -109,6 +109,8 @@ namespace Presentation.SystemManagement.API.Controllers
                     .OrderByDescending(x => x.CreatedAt)
                     .ThenByDescending(x => x.Id)
                     .AsQueryable();
+                
+                var totalRecord = record.Count();
 
                 if (request.Keyword != null)
                 {
@@ -126,7 +128,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CatSubjectCategoryVM>()
                 {
                     Records = _mapper.Map<List<CatSubjectCategoryVM>>(items),
-                    TotalRecords = items.Count,
+                    TotalRecords = record.Count(),
                     PageNumber = request.PageNumber
                 };
 

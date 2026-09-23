@@ -31,6 +31,8 @@ namespace Presentation.Services.Services
                 .OrderByDescending(x => x.CreatedAt)
                 .ThenByDescending(x => x.Id)
                 .AsQueryable();
+            
+            var totalRecord = query.Count();
 
             if (!string.IsNullOrWhiteSpace(request.Keyword))
             {
@@ -55,7 +57,7 @@ namespace Presentation.Services.Services
             return new PagingResponse<ExamVM>()
             {
                 Records = examVms,
-                TotalRecords = query.Count(),
+                TotalRecords = totalRecord,
                 PageNumber = request.PageNumber
             };
         }

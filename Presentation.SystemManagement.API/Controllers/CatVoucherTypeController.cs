@@ -78,6 +78,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     .ThenByDescending(x => x.Id)
                     .AsQueryable();
 
+                var totalRecord = record.Count();
                 if (request.Keyword != null)
                 {
                     record = record.Where(x => x.Name != null && x.Name.Contains(request.Keyword));
@@ -91,7 +92,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CatVoucherTypeVM>()
                 {
                     Records = _mapper.Map<List<CatVoucherTypeVM>>(items),
-                    TotalRecords = items.Count,
+                    TotalRecords = totalRecord,
                     PageNumber = request.PageNumber
                 };
 

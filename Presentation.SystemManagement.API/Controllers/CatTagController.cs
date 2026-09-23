@@ -91,7 +91,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CatTagVM>()
                 {
                     Records = _mapper.Map<List<CatTagVM>>(items),
-                    TotalRecords = items.Count,
+                    TotalRecords = record.Count(),
                     PageNumber = request.PageNumber
                 };
 

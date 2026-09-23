@@ -107,7 +107,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     .OrderByDescending(x => x.CreatedAt)
                     .ThenByDescending(x => x.Id)
                     .AsQueryable();
-
+                var totalRecord = record.Count();
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
                     record = record.Where(x => x.Title != null && x.Title.Contains(request.Keyword));
@@ -125,7 +125,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var res = new PagingResponse<CourseVM>()
                 {
                     Records = courseVms,
-                    TotalRecords = record.Count(),
+                    TotalRecords = totalRecord,
                     PageNumber = request.PageNumber
                 };
 
