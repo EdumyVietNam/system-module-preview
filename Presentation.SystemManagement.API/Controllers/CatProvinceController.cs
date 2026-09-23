@@ -290,7 +290,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="cancellationToken">Token huỷ request.</param>
         /// <returns>Số lượng bản ghi đã thêm, cập nhật hoặc giữ nguyên theo từng cấp.</returns>
         [HttpPost("[action]")]
-        [AllowAnonymous]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Seed(CancellationToken cancellationToken)
         {
             try
