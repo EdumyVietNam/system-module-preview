@@ -205,6 +205,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient();
+builder.Services.AddSingleton(TimeProvider.System);
 
 #endregion Caching & Context Configuration
 
