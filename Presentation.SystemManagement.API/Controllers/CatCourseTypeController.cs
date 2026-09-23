@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.CourseType;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
@@ -75,9 +76,10 @@ namespace Presentation.SystemManagement.API.Controllers
                     .ThenByDescending(x => x.Id)
                     .AsQueryable();
 
-                if (request.Keyword != null)
+                if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    record = record.Where(x => x.Name != null && x.Name.Contains(request.Keyword));
+                    record = record.Where(x =>
+                        VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword));
                 }
 
                 var items = record

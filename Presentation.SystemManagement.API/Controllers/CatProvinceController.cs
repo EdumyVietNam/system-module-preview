@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
@@ -104,7 +105,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
                     allItems = allItems.Where(x =>
-                        x.Name != null && x.Name.Contains(request.Keyword)
+                        VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword)
                     ).ToList();
                 }
 

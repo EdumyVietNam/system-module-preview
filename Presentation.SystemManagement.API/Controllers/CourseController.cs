@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
@@ -110,7 +111,8 @@ namespace Presentation.SystemManagement.API.Controllers
                 var totalRecord = record.Count();
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    record = record.Where(x => x.Title != null && x.Title.Contains(request.Keyword));
+                    record = record.Where(x =>
+                        VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword));
                 }
 
                 var items = record
