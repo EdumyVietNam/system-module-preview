@@ -1,4 +1,5 @@
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
@@ -66,11 +67,11 @@ namespace Presentation.Services.Services
                 entities = entities.Where(x =>
                 {
                     users.TryGetValue(x.UserId, out var user);
-                    return (x.Code?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (x.Name?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
+                    return VietnameseStringHelper.ContainsNormalized(x.Code, keyword)
+                        || VietnameseStringHelper.ContainsNormalized(x.Name, keyword)
                         || x.UserId.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                        || (user?.FullName?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                        || (user?.Email?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false);
+                        || VietnameseStringHelper.ContainsNormalized(user?.FullName, keyword)
+                        || VietnameseStringHelper.ContainsNormalized(user?.Email, keyword);
                 }).ToList();
             }
 

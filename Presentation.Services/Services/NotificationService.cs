@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.Notification;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Models;
 using Presentation.Services.Hubs;
 using Presentation.Services.Interfaces;
@@ -34,9 +35,11 @@ public class NotificationService : INotificationService
     public async Task PushNotificationAsync(PushNotificationRequest request)
     {
         // 1. Tim NotificationType theo Code
-        var notificationType = await _context.CAT_NotificationTypes
-            .FirstOrDefaultAsync(x => x.Code == request.NotificationTypeCode
-                                   && x.Status == GeneralStatus.Active);
+        var activeNotificationTypes = await _context.CAT_NotificationTypes
+            .Where(x => x.Status == GeneralStatus.Active)
+            .ToListAsync();
+        var notificationType = activeNotificationTypes.FirstOrDefault(x =>
+            VietnameseStringHelper.EqualsNormalized(x.Code, request.NotificationTypeCode));
 
         if (notificationType == null)
             throw new InvalidOperationException(
