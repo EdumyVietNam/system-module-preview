@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Level;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
@@ -77,8 +78,8 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
                     records = records.Where(x =>
-                        (x.Name?.Contains(request.Keyword, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                        (x.Code?.Contains(request.Keyword, StringComparison.OrdinalIgnoreCase) ?? false));
+                        VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword) ||
+                        VietnameseStringHelper.ContainsNormalized(x.Code, request.Keyword));
                 }
 
                 var totalRecords = records.Count();

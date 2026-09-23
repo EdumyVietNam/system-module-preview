@@ -1,4 +1,5 @@
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Repository;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -96,13 +97,20 @@ namespace Presentation.Services
             }
 
             var parameter = Expression.Parameter(typeof(T), "entity");
-            var predicate = BuildCodePredicate(parameter, codeProperty, code.Trim());
+            Expression predicate = Expression.Constant(true);
             predicate = ApplyIdExclusion(parameter, predicate, id);
             predicate = ApplyDeletedStatusExclusion(parameter, predicate);
 
             var lambda = Expression.Lambda<Func<T, bool>>(predicate, parameter);
 
-            return Task.FromResult(_repository.AsQueryable().Any(lambda));
+            var isDuplicate = _repository.AsQueryable()
+                .Where(lambda)
+                .AsEnumerable()
+                .Any(entity => VietnameseStringHelper.EqualsNormalized(
+                    codeProperty.GetValue(entity) as string,
+                    code));
+
+            return Task.FromResult(isDuplicate);
         }
 
         public virtual void SaveChanges()
@@ -133,24 +141,6 @@ namespace Presentation.Services
             return typeof(T).GetProperty(
                 propertyName,
                 BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-        }
-
-        private static Expression BuildCodePredicate(
-            ParameterExpression parameter,
-            PropertyInfo codeProperty,
-            string normalizedCode)
-        {
-            var propertyAccess = Expression.Property(parameter, codeProperty);
-            var notNull = Expression.NotEqual(propertyAccess, Expression.Constant(null, typeof(string)));
-
-            var toLowerMethod = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)
-                ?? throw new InvalidOperationException("Could not resolve string.ToLower method.");
-
-            var left = Expression.Call(propertyAccess, toLowerMethod);
-            var right = Expression.Constant(normalizedCode.ToLower());
-            var equal = Expression.Equal(left, right);
-
-            return Expression.AndAlso(notNull, equal);
         }
 
         private static Expression ApplyIdExclusion(

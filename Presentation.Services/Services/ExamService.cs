@@ -3,6 +3,7 @@ using System.Linq;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
@@ -27,17 +28,20 @@ namespace Presentation.Services.Services
             var query = _repository.AsQueryable()
                 .Where(x => x.Status != GeneralStatus.Deleted)
                 .Include(x => x.Course)
-                .Include(x => x.ExamQuestions)
-                .OrderByDescending(x => x.CreatedAt)
-                .ThenByDescending(x => x.Id)
-                .AsQueryable();
+                .Include(x => x.ExamQuestions);
+
+            var filteredItems = query.ToList();
 
             if (!string.IsNullOrWhiteSpace(request.Keyword))
             {
-                query = query.Where(x => x.Title != null && x.Title.Contains(request.Keyword));
+                filteredItems = filteredItems.Where(x =>
+                    VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword)).ToList();
             }
 
-            var items = query
+            var totalRecord = filteredItems.Count;
+            var items = filteredItems
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
                 .Skip((request.PageNumber - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .ToList();
@@ -55,7 +59,7 @@ namespace Presentation.Services.Services
             return new PagingResponse<ExamVM>()
             {
                 Records = examVms,
-                TotalRecords = query.Count(),
+                TotalRecords = totalRecord,
                 PageNumber = request.PageNumber
             };
         }

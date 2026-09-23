@@ -165,6 +165,54 @@ public class InstructorRequestServiceTests
             It.IsAny<Func<IQueryable<CAT_InstructorApplicationRequirement>, IOrderedQueryable<CAT_InstructorApplicationRequirement>>>()), Times.Once);
     }
 
+    [Fact]
+    public void GetPagination_SearchesBusinessTextWithoutVietnameseDiacritics()
+    {
+        var requestRepository = CreateRepositoryMock(new[]
+        {
+            new InstructorRequest
+            {
+                Id = 1,
+                Code = "YÊU CẦU-01",
+                Name = "Đăng ký giảng viên",
+                UserId = "user-1",
+                Status = GeneralStatus.Active
+            },
+            new InstructorRequest
+            {
+                Id = 2,
+                Code = "REQ-02",
+                Name = "Other request",
+                UserId = "user-2",
+                Status = GeneralStatus.Active
+            }
+        });
+        var userRepository = CreateRepositoryMock(new[]
+        {
+            new ApplicationUser { Id = "user-1", FullName = "Nguyễn Văn An", Email = "an@example.com" },
+            new ApplicationUser { Id = "user-2", FullName = "Other User", Email = "other@example.com" }
+        });
+        var service = new InstructorRequestService(
+            requestRepository.Object,
+            userRepository.Object,
+            CreateServiceMock(Array.Empty<UserDocument>()).Object,
+            CreateServiceMock(Array.Empty<CAT_Province>()).Object,
+            CreateServiceMock(Array.Empty<CAT_Occupation>()).Object,
+            CreateServiceMock(Array.Empty<CAT_Level>()).Object,
+            CreateServiceMock(Array.Empty<CAT_InstructorApplicationRequirement>()).Object);
+
+        var result = service.GetPagination(new PagingRequest
+        {
+            PageNumber = 1,
+            PageSize = 10,
+            Keyword = "  nguyen   van "
+        });
+
+        var record = Assert.Single(result.Records!);
+        Assert.Equal(1, record.Id);
+        Assert.Equal(1, result.TotalRecords);
+    }
+
     private static Mock<TRepository> CreateRepositoryMock<TEntity, TRepository>(IEnumerable<TEntity> values)
         where TEntity : class
         where TRepository : class, Presentation.Repository.IRepository<TEntity>
