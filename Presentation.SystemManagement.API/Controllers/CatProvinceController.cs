@@ -2,13 +2,17 @@ using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
 using Presentation.Common.Helpers;
+using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 using Presentation.Services.interfaces;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
@@ -22,19 +26,25 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IStringLocalizer _localizer;
         private readonly IProvinceService _catProvinceService;
         private readonly IReferenceChecker _referenceChecker;
+        private readonly ApplicationDbContext _dbContext;
+        private readonly IWebHostEnvironment _environment;
 
         public CatProvinceController(
             ILogger<CatProvinceController> logger,
             IMapper mapper,
             IProvinceService catProvinceService,
             IReferenceChecker referenceChecker,
-            IStringLocalizerFactory stringLocalizerFactory
+            IStringLocalizerFactory stringLocalizerFactory,
+            ApplicationDbContext dbContext,
+            IWebHostEnvironment environment
         )
         {
             _catProvinceService = catProvinceService;
             _logger = logger;
             _mapper = mapper;
             _referenceChecker = referenceChecker;
+            _dbContext = dbContext;
+            _environment = environment;
             _localizer = stringLocalizerFactory.Create("CatProvinceController", "Presentation.SystemManagement.API");
         }
 
@@ -270,6 +280,332 @@ namespace Presentation.SystemManagement.API.Controllers
                 _logger.LogError(e.Message);
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
+        }
+
+
+        /// <summary>
+        /// Seed danh mục tỉnh/thành và phường/xã từ dữ liệu đóng gói cùng ứng dụng.
+        /// Endpoint hỗ trợ chạy lại an toàn bằng cách upsert theo mã địa bàn.
+        /// </summary>
+        /// <param name="cancellationToken">Token huỷ request.</param>
+        /// <returns>Số lượng bản ghi đã thêm, cập nhật hoặc giữ nguyên theo từng cấp.</returns>
+        [HttpPost("[action]")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Seed(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var seedDirectory = Path.Combine(_environment.ContentRootPath, "Data", "Seeds");
+                var provincePath = Path.Combine(seedDirectory, "province.json");
+                var wardPath = Path.Combine(seedDirectory, "ward.json");
+
+                if (!System.IO.File.Exists(provincePath) || !System.IO.File.Exists(wardPath))
+                {
+                    _logger.LogError(
+                        "Không tìm thấy dữ liệu seed tỉnh thành tại {SeedDirectory}",
+                        seedDirectory);
+                    return StatusCode(500, _localizer["interal_server_error"].Value);
+                }
+
+                Dictionary<string, ProvinceSeedItem> provinces;
+                Dictionary<string, WardSeedItem> wards;
+
+                try
+                {
+                    provinces = await DeserializeSeedFileAsync<ProvinceSeedItem>(
+                        provincePath,
+                        cancellationToken);
+                    wards = await DeserializeSeedFileAsync<WardSeedItem>(
+                        wardPath,
+                        cancellationToken);
+                }
+                catch (JsonException e)
+                {
+                    _logger.LogWarning(e, "Không thể đọc dữ liệu seed tỉnh thành");
+                    return BadRequest(new
+                    {
+                        Message = "Dữ liệu seed tỉnh thành không hợp lệ.",
+                        Errors = new[] { e.Message }
+                    });
+                }
+
+                var validationErrors = ValidateSeedData(provinces, wards);
+                if (validationErrors.Count > 0)
+                {
+                    _logger.LogWarning(
+                        "Dữ liệu seed tỉnh thành không hợp lệ: {ValidationErrors}",
+                        string.Join("; ", validationErrors));
+                    return BadRequest(new
+                    {
+                        Message = "Dữ liệu seed tỉnh thành không hợp lệ.",
+                        Errors = validationErrors
+                    });
+                }
+
+                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+                try
+                {
+                    var existingEntities = await _dbContext.CAT_Provinces
+                        .Where(x => x.Code != null && x.Code != string.Empty)
+                        .ToListAsync(cancellationToken);
+                    var entitiesByCode = existingEntities.ToDictionary(
+                        x => x.Code!,
+                        StringComparer.Ordinal);
+
+                    var provinceInserted = 0;
+                    var provinceUpdated = 0;
+                    var provinceUnchanged = 0;
+
+                    foreach (var item in provinces.Values.OrderBy(x => x.Code, StringComparer.Ordinal))
+                    {
+                        if (!entitiesByCode.TryGetValue(item.Code, out var entity))
+                        {
+                            entity = CreateSeedEntity(item.Code, item.NameWithType);
+                            _dbContext.CAT_Provinces.Add(entity);
+                            entitiesByCode.Add(item.Code, entity);
+                            provinceInserted++;
+                            continue;
+                        }
+
+                        if (ApplySeedValues(entity, item.NameWithType, null))
+                        {
+                            provinceUpdated++;
+                        }
+                        else
+                        {
+                            provinceUnchanged++;
+                        }
+                    }
+
+                    // Cần lưu cấp tỉnh trước để EF sinh Id dùng làm ParentId cho phường/xã.
+                    await _dbContext.SaveChangesAsync(cancellationToken);
+
+                    var wardInserted = 0;
+                    var wardUpdated = 0;
+                    var wardUnchanged = 0;
+
+                    foreach (var item in wards.Values.OrderBy(x => x.Code, StringComparer.Ordinal))
+                    {
+                        var parentId = entitiesByCode[item.ParentCode].Id;
+
+                        if (!entitiesByCode.TryGetValue(item.Code, out var entity))
+                        {
+                            entity = CreateSeedEntity(item.Code, item.NameWithType, parentId);
+                            _dbContext.CAT_Provinces.Add(entity);
+                            entitiesByCode.Add(item.Code, entity);
+                            wardInserted++;
+                            continue;
+                        }
+
+                        if (ApplySeedValues(entity, item.NameWithType, parentId))
+                        {
+                            wardUpdated++;
+                        }
+                        else
+                        {
+                            wardUnchanged++;
+                        }
+                    }
+
+                    await _dbContext.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+
+                    return Ok(new
+                    {
+                        Provinces = new
+                        {
+                            Inserted = provinceInserted,
+                            Updated = provinceUpdated,
+                            Unchanged = provinceUnchanged,
+                            Total = provinces.Count
+                        },
+                        Wards = new
+                        {
+                            Inserted = wardInserted,
+                            Updated = wardUpdated,
+                            Unchanged = wardUnchanged,
+                            Total = wards.Count
+                        }
+                    });
+                }
+                catch
+                {
+                    try
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        _logger.LogError(rollbackException, "Lỗi khi rollback transaction seed tỉnh thành");
+                    }
+
+                    throw;
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Lỗi khi seed dữ liệu tỉnh thành");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        private static async Task<Dictionary<string, TSeedItem>> DeserializeSeedFileAsync<TSeedItem>(
+            string path,
+            CancellationToken cancellationToken)
+        {
+            await using var stream = System.IO.File.OpenRead(path);
+            var result = await JsonSerializer.DeserializeAsync<Dictionary<string, TSeedItem>>(
+                stream,
+                cancellationToken: cancellationToken);
+
+            return result ?? throw new JsonException($"Không thể đọc dữ liệu seed từ {path}.");
+        }
+
+        private static List<string> ValidateSeedData(
+            IReadOnlyDictionary<string, ProvinceSeedItem> provinces,
+            IReadOnlyDictionary<string, WardSeedItem> wards)
+        {
+            var errors = new List<string>();
+            var provinceCodes = new HashSet<string>(StringComparer.Ordinal);
+            var allCodes = new HashSet<string>(StringComparer.Ordinal);
+
+            if (provinces.Count == 0)
+            {
+                errors.Add("Danh sách tỉnh/thành không được rỗng.");
+            }
+
+            if (wards.Count == 0)
+            {
+                errors.Add("Danh sách phường/xã không được rỗng.");
+            }
+
+            foreach (var (key, item) in provinces)
+            {
+                ValidateCommonSeedItem(key, item.Code, item.NameWithType, errors);
+
+                if (!string.IsNullOrWhiteSpace(item.Code))
+                {
+                    if (!provinceCodes.Add(item.Code))
+                    {
+                        errors.Add($"Mã tỉnh/thành bị trùng: {item.Code}.");
+                    }
+
+                    if (!allCodes.Add(item.Code))
+                    {
+                        errors.Add($"Mã địa bàn bị trùng: {item.Code}.");
+                    }
+                }
+            }
+
+            foreach (var (key, item) in wards)
+            {
+                ValidateCommonSeedItem(key, item.Code, item.NameWithType, errors);
+
+                if (!string.IsNullOrWhiteSpace(item.Code) && !allCodes.Add(item.Code))
+                {
+                    errors.Add($"Mã địa bàn bị trùng giữa hai cấp: {item.Code}.");
+                }
+
+                if (string.IsNullOrWhiteSpace(item.ParentCode))
+                {
+                    errors.Add($"Phường/xã {key} thiếu parent_code.");
+                }
+                else if (!provinceCodes.Contains(item.ParentCode))
+                {
+                    errors.Add($"Phường/xã {key} tham chiếu tỉnh cha không tồn tại: {item.ParentCode}.");
+                }
+            }
+
+            return errors;
+        }
+
+        /// <summary>
+        /// valid seed item tỉnh thành từ json
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="code"></param>
+        /// <param name="nameWithType"></param>
+        /// <param name="errors"></param>
+        private static void ValidateCommonSeedItem(
+            string key,
+            string code,
+            string nameWithType,
+            ICollection<string> errors)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                errors.Add($"Bản ghi {key} thiếu code.");
+            }
+            else
+            {
+                if (!string.Equals(key, code, StringComparison.Ordinal))
+                {
+                    errors.Add($"Key {key} không khớp code {code}.");
+                }
+
+                if (code.Length > 50)
+                {
+                    errors.Add($"Code {code} vượt quá 50 ký tự.");
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(nameWithType))
+            {
+                errors.Add($"Bản ghi {key} thiếu name_with_type.");
+            }
+            else if (nameWithType.Length > 255)
+            {
+                errors.Add($"Tên của bản ghi {key} vượt quá 255 ký tự.");
+            }
+        }
+
+        private static CAT_Province CreateSeedEntity(string code, string name, int? parentId = null)
+            => new()
+            {
+                Code = code,
+                Name = name,
+                ParentId = parentId,
+                CreatedBy = "system:province-seed",
+                Status = GeneralStatus.Active
+            };
+
+        private static bool ApplySeedValues(CAT_Province entity, string name, int? parentId)
+        {
+            var hasChanges = !string.Equals(entity.Name, name, StringComparison.Ordinal)
+                || entity.ParentId != parentId
+                || entity.Status != GeneralStatus.Active;
+
+            if (!hasChanges)
+            {
+                return false;
+            }
+
+            entity.Name = name;
+            entity.ParentId = parentId;
+            entity.Status = GeneralStatus.Active;
+            return true;
+        }
+
+        private sealed class ProvinceSeedItem
+        {
+            [JsonPropertyName("code")]
+            public string Code { get; init; } = string.Empty;
+
+            [JsonPropertyName("name_with_type")]
+            public string NameWithType { get; init; } = string.Empty;
+        }
+
+        private sealed class WardSeedItem
+        {
+            [JsonPropertyName("code")]
+            public string Code { get; init; } = string.Empty;
+
+            [JsonPropertyName("name_with_type")]
+            public string NameWithType { get; init; } = string.Empty;
+
+            [JsonPropertyName("parent_code")]
+            public string ParentCode { get; init; } = string.Empty;
         }
     }
 }
