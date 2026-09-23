@@ -37,4 +37,10 @@
     <ProjectReference Include="..\Presentation.Common\Presentation.Common.csproj" />
     <ProjectReference Include="..\CommonLibrary\CommonLibrary.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Data\Seeds\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
 </Project>
