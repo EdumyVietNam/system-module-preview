@@ -61,6 +61,30 @@ public sealed class SystemDashboardServiceTests
         Assert.Equal(expectedGranularity, result.Range.Granularity);
     }
 
+    [Fact]
+    public async Task GetInstructorOverviewAsync_OnlyAggregatesOwnedContentAndItemRevenue()
+    {
+        await using var db = CreateContext();
+        await SeedAsync(db);
+        var service = new SystemDashboardService(db, new FixedTimeProvider(Now));
+
+        var result = await service.GetInstructorOverviewAsync(
+            "instructor",
+            SystemDashboardPeriod.Last30Days);
+
+        Assert.Equal(2, result.Kpis.PublishedContent);
+        Assert.Equal(1, result.Kpis.DraftContent);
+        Assert.Equal(1, result.Kpis.TotalStudents);
+        Assert.Equal(1, result.Kpis.NewEnrollments);
+        Assert.Equal(80m, result.Kpis.Revenue);
+        Assert.Equal(5m, result.Kpis.AverageRating);
+        Assert.Equal(1, result.Kpis.UnreadMessages);
+        Assert.Equal(30, result.PerformanceTrend.Points.Count);
+        Assert.Equal(80m, result.TopContent.First().Revenue);
+        Assert.Single(result.RecentEnrollments);
+        Assert.Single(result.RecentReviews);
+    }
+
     private static ApplicationDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -97,6 +121,7 @@ public sealed class SystemDashboardServiceTests
                 Title = "Published course",
                 CreatorId = instructor.Id,
                 CourseTypeId = 1,
+                Price = 80m,
                 Status = GeneralStatus.Active,
                 BusinessStatus = BusinessStatus.Published,
                 CreatedAt = Now.AddDays(-2).UtcDateTime
@@ -116,6 +141,7 @@ public sealed class SystemDashboardServiceTests
             Id = 1,
             Title = "Published exam",
             CreatorId = instructor.Id,
+            Price = 30m,
             Status = GeneralStatus.Active,
             BusinessStatus = BusinessStatus.Published,
             CreatedAt = Now.AddDays(-3).UtcDateTime
@@ -186,6 +212,51 @@ public sealed class SystemDashboardServiceTests
                 CreatedAt = Now.AddMinutes(-30).UtcDateTime,
                 Status = GeneralStatus.Active
             });
+
+        db.Enrollments.Add(new Enrollment
+        {
+            UserId = student.Id,
+            CourseId = 1,
+            EnrolledAt = Now.AddDays(-2).UtcDateTime,
+            Status = GeneralStatus.Active,
+            PaymentOrderId = 1
+        });
+        db.ExamEnrollments.Add(new ExamEnrollment
+        {
+            UserId = student.Id,
+            ExamId = 1,
+            EnrolledAt = Now.AddDays(-35).UtcDateTime,
+            Status = GeneralStatus.Active,
+            PaymentOrderId = 2
+        });
+        db.CourseComments.Add(new CourseComment
+        {
+            Id = 1,
+            CourseId = 1,
+            UserId = student.Id,
+            Content = "Great course",
+            Rating = 5,
+            Status = GeneralStatus.Active,
+            CreatedAt = Now.AddDays(-1).UtcDateTime
+        });
+        db.Conversations.Add(new Conversation
+        {
+            Id = 1,
+            CourseId = 1,
+            StudentId = student.Id,
+            InstructorId = instructor.Id,
+            Status = GeneralStatus.Active
+        });
+        db.ChatMessages.Add(new ChatMessage
+        {
+            Id = 1,
+            ClientMessageId = Guid.NewGuid(),
+            ConversationId = 1,
+            SenderId = student.Id,
+            Content = "I need help",
+            IsRead = false,
+            CreatedAt = Now.AddHours(-1).UtcDateTime
+        });
 
         await db.SaveChangesAsync();
     }
