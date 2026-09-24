@@ -82,13 +82,13 @@ jobs:
                     --no-build \
                     --output ./publish
 
-            - name: Upload build artifacts
-              uses: actions/upload-artifact@v4
-              with:
-                  name: api-build-${{ github.sha }}
-                  path: ./publish
-                  retention-days: 7
-                  if-no-files-found: error
+            # - name: Upload build artifacts
+            #   uses: actions/upload-artifact@v4
+            #   with:
+            #       name: api-build-${{ github.sha }}
+            #       path: ./publish
+            #       retention-days: 7
+            #       if-no-files-found: error
 
             - name: Summary
               if: success()
