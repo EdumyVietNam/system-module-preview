@@ -63,6 +63,25 @@ builder.Services.AddSingleton<Supabase.Client>(sp =>
 
 #region Controller & API Configuration
 
+const string frontendCorsPolicy = "FrontendCors";
+var frontendOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(frontendCorsPolicy, policy =>
+    {
+        if (frontendOrigins.Length > 0)
+        {
+            policy.WithOrigins(frontendOrigins);
+        }
+
+        policy.AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add(typeof(ApiExceptionFilterAttribute));
@@ -312,6 +331,7 @@ app.UseRequestLocalization(localizationOptions);
 
 app.Map("/health", () => Results.Ok(new { status = "healthy", service = "system" })).AllowAnonymous();
 
+app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 
