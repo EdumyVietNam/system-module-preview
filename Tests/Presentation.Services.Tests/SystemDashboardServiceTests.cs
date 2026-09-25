@@ -129,12 +129,23 @@ public sealed class SystemDashboardServiceTests
             new Course
             {
                 Id = 2,
+                Title = "Course under review",
+                CreatorId = instructor.Id,
+                CourseTypeId = 1,
+                Status = GeneralStatus.Active,
+                BusinessStatus = BusinessStatus.PendingReview,
+                SubmittedAt = Now.AddHours(-3).UtcDateTime,
+                CreatedAt = Now.AddHours(-3).UtcDateTime
+            },
+            new Course
+            {
+                Id = 3,
                 Title = "Draft course",
                 CreatorId = instructor.Id,
                 CourseTypeId = 1,
                 Status = GeneralStatus.Active,
                 BusinessStatus = BusinessStatus.Draft,
-                CreatedAt = Now.AddHours(-3).UtcDateTime
+                CreatedAt = Now.AddHours(-4).UtcDateTime
             });
         db.Exams.Add(new Exam
         {
@@ -258,6 +269,16 @@ public sealed class SystemDashboardServiceTests
             CreatedAt = Now.AddHours(-1).UtcDateTime
         });
 
+        await db.SaveChangesAsync();
+
+        // ApplicationDbContext stamps audit columns on insert. Restore the
+        // scenario timestamps so this fixed-clock test remains deterministic.
+        db.InstructorRequests.Local.Single(request => request.Id == 1).CreatedAt =
+            Now.AddHours(-2).UtcDateTime;
+        db.PaymentTransactions.Local.Single(transaction => transaction.Id == 2).CreatedAt =
+            Now.AddMinutes(-30).UtcDateTime;
+        db.CourseComments.Local.Single(comment => comment.Id == 1).CreatedAt =
+            Now.AddDays(-1).UtcDateTime;
         await db.SaveChangesAsync();
     }
 
