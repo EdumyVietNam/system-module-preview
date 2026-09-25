@@ -18,7 +18,8 @@ namespace Presentation.Common.Constants
     {
         Draft = 0,
         Published = 1,
-        Archived = 2
+        Archived = 2,
+        PendingReview = 3
     }
 
     public enum TokenType : byte

@@ -14,8 +14,13 @@ namespace Presentation.Context.ViewModels
         public int? TagId { get; set; }
         public int? SubjectCategoryId { get; set; }
         public GeneralStatus Status { get; set; }
+        public BusinessStatus BusinessStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
+        public DateTime? SubmittedAt { get; set; }
+        public DateTime? ReviewedAt { get; set; }
+        public string? ReviewedBy { get; set; }
+        public string? ReviewNote { get; set; }
 
         // Yêu cầu: Số lượng Exam
         public int TotalExams { get; set; }
