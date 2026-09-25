@@ -92,7 +92,7 @@ public sealed class SystemDashboardService : ISystemDashboardService
                 ReconciliationStatuses.Contains(transaction.ProcessStatus),
             cancellationToken);
         var draftContent = await _db.Courses.AsNoTracking().CountAsync(
-                course => course.Status != GeneralStatus.Deleted && course.BusinessStatus == BusinessStatus.Draft,
+                course => course.Status != GeneralStatus.Deleted && course.BusinessStatus == BusinessStatus.PendingReview,
                 cancellationToken)
             + await _db.Exams.AsNoTracking().CountAsync(
                 exam => exam.Status != GeneralStatus.Deleted && exam.BusinessStatus == BusinessStatus.Draft,
@@ -100,22 +100,26 @@ public sealed class SystemDashboardService : ISystemDashboardService
 
         var newPendingActions = await _db.InstructorRequests.AsNoTracking().CountAsync(
                 request => request.Status != GeneralStatus.Deleted && request.RequestStatus == 0
-                    && request.CreatedAt >= last24HoursUtc,
+                    && request.CreatedAt >= last24HoursUtc
+                    && request.CreatedAt < currentEndUtc,
                 cancellationToken)
             + await _db.PaymentTransactions.AsNoTracking().CountAsync(
                 transaction => transaction.Status != GeneralStatus.Deleted
                     && ReconciliationStatuses.Contains(transaction.ProcessStatus)
-                    && transaction.CreatedAt >= last24HoursUtc,
+                    && transaction.CreatedAt >= last24HoursUtc
+                    && transaction.CreatedAt < currentEndUtc,
                 cancellationToken)
             + await _db.Courses.AsNoTracking().CountAsync(
                 course => course.Status != GeneralStatus.Deleted
-                    && course.BusinessStatus == BusinessStatus.Draft
-                    && course.CreatedAt >= last24HoursUtc,
+                    && course.BusinessStatus == BusinessStatus.PendingReview
+                    && course.SubmittedAt >= last24HoursUtc
+                    && course.SubmittedAt < currentEndUtc,
                 cancellationToken)
             + await _db.Exams.AsNoTracking().CountAsync(
                 exam => exam.Status != GeneralStatus.Deleted
                     && exam.BusinessStatus == BusinessStatus.Draft
-                    && exam.CreatedAt >= last24HoursUtc,
+                    && exam.CreatedAt >= last24HoursUtc
+                    && exam.CreatedAt < currentEndUtc,
                 cancellationToken);
 
         var recentTransactions = await GetRecentTransactionsAsync(

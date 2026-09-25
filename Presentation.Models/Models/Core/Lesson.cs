@@ -13,6 +13,12 @@ namespace Presentation.Models
     public class Lesson : BaseEntity
     {
         /// <summary>
+        /// Tiêu đề bài học
+        /// </summary>
+        [Column(TypeName = "varchar(255)")]
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>
         /// FK đến chương chứa bài học
         /// </summary>
         public int SectionId { get; set; }
@@ -37,5 +43,10 @@ namespace Presentation.Models
         /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
         /// </summary>
         public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
+
+        /// <summary>
+        /// Thời gian dự kiến (phút)
+        /// </summary>
+        public int? Duration { get; set; }
     }
 }

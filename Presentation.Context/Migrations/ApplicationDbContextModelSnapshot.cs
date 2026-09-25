@@ -1307,6 +1307,15 @@ namespace Presentation.Context.Migrations
                     b.Property<decimal?>("PromotionPrice")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("ReviewNote")
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("varchar(36)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
@@ -1315,6 +1324,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int?>("SubjectCategoryId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("TagId")
                         .HasColumnType("integer");
@@ -1850,6 +1862,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<int?>("Duration")
+                        .HasColumnType("integer");
+
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
@@ -1867,6 +1882,10 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");

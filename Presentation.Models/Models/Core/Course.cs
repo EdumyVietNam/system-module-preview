@@ -83,6 +83,20 @@ namespace Presentation.Models
         /// </summary>
         public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
+        /// <summary>Thời điểm giảng viên gửi khóa học để quản trị viên duyệt.</summary>
+        public DateTime? SubmittedAt { get; set; }
+
+        /// <summary>Thời điểm quản trị viên hoàn tất lần duyệt gần nhất.</summary>
+        public DateTime? ReviewedAt { get; set; }
+
+        /// <summary>UserId của quản trị viên thực hiện lần duyệt gần nhất.</summary>
+        [Column(TypeName = "varchar(36)")]
+        public string? ReviewedBy { get; set; }
+
+        /// <summary>Phản hồi của quản trị viên khi từ chối khóa học.</summary>
+        [Column(TypeName = "varchar(2000)")]
+        public string? ReviewNote { get; set; }
+
         /// <summary>
         /// Danh sách đề thi thuộc khóa học
         /// </summary>
