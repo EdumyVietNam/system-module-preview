@@ -1,5 +1,115 @@
 # Changelog
 
+## [3.14.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.13.0...v3.14.0) (2026-09-25)
+
+
+### Features
+
+* add admin dashboard data ([cc2ad38](https://github.com/EdumyVietNam/SystemManagementModule/commit/cc2ad388f59aad830f84658be029f785aa3e2f65))
+* add province and ward seed data ([e5c3ae5](https://github.com/EdumyVietNam/SystemManagementModule/commit/e5c3ae55b465e32ba2cabb38a188c05b8b843ee0))
+* add province seed endpoint with upsert ([cde3d14](https://github.com/EdumyVietNam/SystemManagementModule/commit/cde3d14adcb7e8b18b0cf72a502662f2b4a19b28))
+* add Vietnamese string helper for accent-insensitive search ([9e76af1](https://github.com/EdumyVietNam/SystemManagementModule/commit/9e76af1f2da1c9a2ce8ccbced672a94f23998785))
+* instructor api ([d258eb8](https://github.com/EdumyVietNam/SystemManagementModule/commit/d258eb810f4599e55fb2eeb57b5d48f69ba3ae11))
+
+
+### Bug Fixes
+
+* apply accent-insensitive search in controllers ([a935a2b](https://github.com/EdumyVietNam/SystemManagementModule/commit/a935a2baa9ff1627718fdd54755604a52b63474c))
+* apply accent-insensitive search in services ([89962c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/89962c7c0c3626a5d207782ba7bf3a12f774fc7d))
+* check duplicate code with normalized comparison ([635ff28](https://github.com/EdumyVietNam/SystemManagementModule/commit/635ff28d81dd238b5363e0bedcb04eac17785f82))
+* ci ([eee123c](https://github.com/EdumyVietNam/SystemManagementModule/commit/eee123c54f92c4a1655c135a28d67a47fd18116d))
+* refactor policy authorize for seed province ([886d359](https://github.com/EdumyVietNam/SystemManagementModule/commit/886d359bfd54166026399c351b9f687120acf79a))
+* trả về đúng total record cho hệ thống ([9564c25](https://github.com/EdumyVietNam/SystemManagementModule/commit/9564c25a6b8a8e4ead90f8f195c05f0132340a35))
+* trigger workflow ([abd994f](https://github.com/EdumyVietNam/SystemManagementModule/commit/abd994fa12549754d06d0da50dc6388d66c759e8))
+
+## [3.13.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.12.0...v3.13.0) (2026-09-21)
+
+
+### Features
+
+* add GetStoragePath and support public URL in SupabaseService ([4205a76](https://github.com/EdumyVietNam/SystemManagementModule/commit/4205a76ec4cccd04d75357745e8efc7c0e5fb82a))
+
+## [3.12.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.11.0...v3.12.0) (2026-09-21)
+
+
+### Features
+
+* add pagination ViewModels and GetPagination interface for InstructorRequest ([a708246](https://github.com/EdumyVietNam/SystemManagementModule/commit/a708246ba4f46999335d942982dd560b8180c0d7))
+* implement GetPagination with related data mapping in InstructorRequestService ([b1bf63a](https://github.com/EdumyVietNam/SystemManagementModule/commit/b1bf63a59ddeabbd28d4f63bb490f3147ae34fe4))
+
+
+### Bug Fixes
+
+* unify sorting to OrderByDescending(CreatedAt) then Id in CourseController ([25b7ff6](https://github.com/EdumyVietNam/SystemManagementModule/commit/25b7ff6557e53470aee37ddb7c70c210a04d68b7))
+* unify sorting to OrderByDescending(CreatedAt) then Id in repository and services ([608a5f5](https://github.com/EdumyVietNam/SystemManagementModule/commit/608a5f56205be8fe64f4a039c15db466fbacc760))
+
+## [3.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.10.0...v3.11.0) (2026-09-20)
+
+
+### Features
+
+* add JobController for tracking job progress with localization ([9d68587](https://github.com/EdumyVietNam/SystemManagementModule/commit/9d68587063baaee3ee3ab33ea423cc26a7db8f25))
+
+
+### Bug Fixes
+
+* add FromForm attribute and fix document validation in ProfileController ([e20b106](https://github.com/EdumyVietNam/SystemManagementModule/commit/e20b1061944ad7caa30391cb5c729b5434485839))
+* quote SQL column alias Value in ReferenceChecker ([676eb20](https://github.com/EdumyVietNam/SystemManagementModule/commit/676eb2013c449f89dc7b5369115fff4f1a3781c2))
+* remove FromForm attribute from file parameter in UploadDocument ([d38469e](https://github.com/EdumyVietNam/SystemManagementModule/commit/d38469e8eaf0b5efe077e517e13900e6498eead2))
+* revert GetAll filter to != Deleted for CatInstructorApplicationRequirement ([cd0c23e](https://github.com/EdumyVietNam/SystemManagementModule/commit/cd0c23e022a296256af9292803e406e389330edb))
+* revert GetAll filter to == Active for CatInstructorApplicationRequirement ([436b0ee](https://github.com/EdumyVietNam/SystemManagementModule/commit/436b0eedd4541dc888413038b2267d66b49d6267))
+
+## [3.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.9.0...v3.10.0) (2026-09-20)
+
+
+### Features
+
+* add CatLevel CRUD endpoint with DTO, ViewModel, and localization resources ([5aea44c](https://github.com/EdumyVietNam/SystemManagementModule/commit/5aea44c576a4aac568613759badeb6121927277f))
+
+## [3.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.1...v3.9.0) (2026-09-20)
+
+
+### Features
+
+* add GET /profile/current endpoint returning authenticated user profile ([83b1975](https://github.com/EdumyVietNam/SystemManagementModule/commit/83b197511a80bd4aab27992ac306e89a7d7a3076))
+
+## [3.8.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.8.0...v3.8.1) (2026-09-20)
+
+
+### Bug Fixes
+
+* add . ([daa7bce](https://github.com/EdumyVietNam/SystemManagementModule/commit/daa7bcee9fa787d223879f52160fe3987984e25b))
+* error import in userService, replace repository to service ([21516cf](https://github.com/EdumyVietNam/SystemManagementModule/commit/21516cff560a2bb2191d00be20e18edefada8861))
+
+## [3.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.1...v3.8.0) (2026-09-20)
+
+
+### Features
+
+* add ExamEnrollment repository and service layer ([7f60e03](https://github.com/EdumyVietNam/SystemManagementModule/commit/7f60e03c7f1ed1dd6553e96b0534722e1596e099))
+* add profile dashboard feature with GET /profile/dashboard endpoint ([9d79016](https://github.com/EdumyVietNam/SystemManagementModule/commit/9d79016be386d8b48e119f5203deb163b38330c0))
+
+## [3.7.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.7.0...v3.7.1) (2026-09-20)
+
+
+### Bug Fixes
+
+* typo variable ([58789d0](https://github.com/EdumyVietNam/SystemManagementModule/commit/58789d04e9906ca86a8756daaf8527a3948f679a))
+
+## [3.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.2...v3.7.0) (2026-09-20)
+
+
+### Features
+
+* add instuctor requirement controller ([d12fcc6](https://github.com/EdumyVietNam/SystemManagementModule/commit/d12fcc655b801bcb0a5dcfa8145181153f1f7667))
+
+## [3.6.2](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.1...v3.6.2) (2026-09-17)
+
+
+### Bug Fixes
+
+* role ([a9c9373](https://github.com/EdumyVietNam/SystemManagementModule/commit/a9c9373273fa7ee0218460942c2b0cdefeb6ca10))
+
 ## [3.6.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.6.0...v3.6.1) (2026-09-15)
 
 
