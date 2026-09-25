@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.15.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.14.0...v3.15.0) (2026-09-25)
+
+
+### Features
+
+* add course review workflow and lesson metadata ([4b10d4a](https://github.com/EdumyVietNam/SystemManagementModule/commit/4b10d4a0ae0d95beaae9e38570ff904acb3ffa12))
+
+
+### Bug Fixes
+
+* frontend local cors origin configuration ([3afd2f1](https://github.com/EdumyVietNam/SystemManagementModule/commit/3afd2f1dee25b55252a310397ccab4bcd1502536))
+* use pending review status in dashboard counts ([27bd4c4](https://github.com/EdumyVietNam/SystemManagementModule/commit/27bd4c47b9a7112d3e8d4c737129be06a7272573))
+
 ## [3.14.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.13.0...v3.14.0) (2026-09-25)
 
 
