@@ -10,7 +10,7 @@ public class VietnameseStringHelperTests
     [InlineData("Lập trình C# & .NET", "lap trinh c# & .net")]
     [InlineData("A\u0302n Giang", "an giang")]
     [InlineData(null, "")]
-    [InlineData(" \r\n\t ", "")]
+    [InlineData(" \r\n\t ", "")] 
     public void NormalizeForComparison_NormalizesVietnameseAndWhitespace(
         string? input,
         string expected)
