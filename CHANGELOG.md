@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.14.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.13.0...v3.14.0) (2026-09-25)
+
+
+### Features
+
+* add admin dashboard data ([cc2ad38](https://github.com/EdumyVietNam/SystemManagementModule/commit/cc2ad388f59aad830f84658be029f785aa3e2f65))
+* add province and ward seed data ([e5c3ae5](https://github.com/EdumyVietNam/SystemManagementModule/commit/e5c3ae55b465e32ba2cabb38a188c05b8b843ee0))
+* add province seed endpoint with upsert ([cde3d14](https://github.com/EdumyVietNam/SystemManagementModule/commit/cde3d14adcb7e8b18b0cf72a502662f2b4a19b28))
+* add Vietnamese string helper for accent-insensitive search ([9e76af1](https://github.com/EdumyVietNam/SystemManagementModule/commit/9e76af1f2da1c9a2ce8ccbced672a94f23998785))
+* instructor api ([d258eb8](https://github.com/EdumyVietNam/SystemManagementModule/commit/d258eb810f4599e55fb2eeb57b5d48f69ba3ae11))
+
+
+### Bug Fixes
+
+* apply accent-insensitive search in controllers ([a935a2b](https://github.com/EdumyVietNam/SystemManagementModule/commit/a935a2baa9ff1627718fdd54755604a52b63474c))
+* apply accent-insensitive search in services ([89962c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/89962c7c0c3626a5d207782ba7bf3a12f774fc7d))
+* check duplicate code with normalized comparison ([635ff28](https://github.com/EdumyVietNam/SystemManagementModule/commit/635ff28d81dd238b5363e0bedcb04eac17785f82))
+* ci ([eee123c](https://github.com/EdumyVietNam/SystemManagementModule/commit/eee123c54f92c4a1655c135a28d67a47fd18116d))
+* refactor policy authorize for seed province ([886d359](https://github.com/EdumyVietNam/SystemManagementModule/commit/886d359bfd54166026399c351b9f687120acf79a))
+* trả về đúng total record cho hệ thống ([9564c25](https://github.com/EdumyVietNam/SystemManagementModule/commit/9564c25a6b8a8e4ead90f8f195c05f0132340a35))
+* trigger workflow ([abd994f](https://github.com/EdumyVietNam/SystemManagementModule/commit/abd994fa12549754d06d0da50dc6388d66c759e8))
+
 ## [3.13.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.12.0...v3.13.0) (2026-09-21)
 
 
