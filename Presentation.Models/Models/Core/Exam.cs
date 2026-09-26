@@ -103,6 +103,15 @@ namespace Presentation.Models
         /// </summary>
         public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
 
+        public DateTime? SubmittedAt { get; set; }
+        public DateTime? ReviewedAt { get; set; }
+
+        [Column(TypeName = "varchar(36)")]
+        public string? ReviewedBy { get; set; }
+
+        [Column(TypeName = "text")]
+        public string? ReviewNote { get; set; }
+
         /// <summary>
         /// Danh sách câu hỏi trong đề thi (qua bảng trung gian ExamQuestion)
         /// </summary>
