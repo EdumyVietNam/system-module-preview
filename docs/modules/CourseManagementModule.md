@@ -772,7 +772,7 @@ Ngan hang cau hoi la kho tap trung cac cau hoi — co the duoc su dung de tao de
 | Chi Instructor tao moi duoc sua/xoa             | Resource-based               |
 | Khong the xoa cau hoi dang duoc Exam tham chieu | ReferenceCheck               |
 | Cau hoi co the duoc dung lai o nhieu Exam       | Quan he N:N qua ExamQuestion |
-| Diem cau hoi co the override trong tung Exam    | ExamQuestion.Point           |
+| Diem bai thi duoc quy doi theo so cau dung      | (So cau dung / So cau thi) * 10 |
 
 ### 11.5 Import/Export Question Bank
 
@@ -794,9 +794,9 @@ Ngan hang cau hoi la kho tap trung cac cau hoi — co the duoc su dung de tao de
 **Cau truc file import:**
 
 ```
-Content,QuestionType,Point,Option1,IsCorrect1,Option2,IsCorrect2,Option3,IsCorrect3,Option4,IsCorrect4
-"1+1 bang may?",0,1.0,"2",true,"3",false,"4",false,"1",false
-"Troi co mua khong?",2,0.5,"Co",true,"Khong",false,,
+Content,QuestionType,Option1,IsCorrect1,Option2,IsCorrect2,Option3,IsCorrect3,Option4,IsCorrect4
+"1+1 bang may?",0,"2",true,"3",false,"4",false,"1",false
+"Troi co mua khong?",2,"Co",true,"Khong",false,,
 ```
 
 ---
@@ -805,7 +805,7 @@ Content,QuestionType,Point,Option1,IsCorrect1,Option2,IsCorrect2,Option3,IsCorre
 
 ### 12.1 Tong quan
 
-Exam la tap hop cac cau hoi duoc chon tu Question Bank, co cau hinh thoi gian, diem so, va quy tac chap diem. Exam co the thuoc 1 khoa hoc (embedded quiz) hoac doc lap (standalone).
+Exam la tap hop cac cau hoi duoc chon tu Question Bank, co cau hinh thoi gian, so cau moi luot va quy tac cham diem thang 10. Exam co the thuoc 1 khoa hoc (embedded quiz) hoac doc lap (standalone).
 
 ### 12.2 Exam Entity
 
@@ -816,8 +816,8 @@ Exam la tap hop cac cau hoi duoc chon tu Question Bank, co cau hinh thoi gian, d
 | CreatorId        | string         | FK -> AspNetUsers.Id                          |
 | CourseId         | int?           | FK -> Course.Id (SetNull - null = standalone) |
 | DurationMinutes  | int            | Thoi gian lam bai (phut)                      |
-| TotalPoints      | decimal(18,2)  | Tong diem toi da                              |
-| PassingScore     | decimal(18,2)? | Diem dat (null = khong co)                    |
+| QuestionsPerAttempt | int         | So cau hoi lay ngau nhien cho moi luot thi    |
+| PassingScore     | decimal(18,2)? | Diem dat thang 10 (null = khong co)           |
 | ShuffleQuestions | bool           | Co xao tron cau hoi hay khong                 |
 | ShuffleOptions   | bool           | Co xao tron dap an hay khong                  |
 | MaxAttempts      | int            | So lan lam bai toi da (0 = khong gioi han)    |
@@ -1202,8 +1202,8 @@ Module su dung chung database `lxctpfwi_edumy_master` voi he thong. Cac bang cua
 | CreatorId        | varchar(36)   | NO       | FK -> AspNetUsers.Id (Restrict) |                   |
 | CourseId         | int           | YES      | FK -> Courses.Id (SetNull)      | null = standalone |
 | DurationMinutes  | int           | NO       | 60                              |                   |
-| TotalPoints      | decimal(18,2) | NO       | -                               |                   |
-| PassingScore     | decimal(18,2) | YES      | -                               |                   |
+| QuestionsPerAttempt | int        | NO       | > 0, default 10                 |                   |
+| PassingScore     | decimal(18,2) | YES      | 0-10                            |                   |
 | ShuffleQuestions | tinyint(1)    | NO       | true                            |                   |
 | ShuffleOptions   | tinyint(1)    | NO       | true                            |                   |
 | MaxAttempts      | int           | NO       | 0 (unlimited)                   |                   |
@@ -2012,7 +2012,6 @@ Tuong tu submit nhung khong cham diem — chi luu tam. Goi dinh ky (moi 60s) tu 
 | ------------------- | ------------------------------ | --------------------------------- |
 | Content             | Bat buoc                       | QUESTION_CONTENT_REQUIRED         |
 | QuestionType        | 0-3                            | QUESTION_TYPE_INVALID             |
-| Point               | > 0                            | QUESTION_POINT_INVALID            |
 | Options (Single)    | >= 2 options, 1 IsCorrect      | QUESTION_OPTIONS_SINGLE_INVALID   |
 | Options (Multiple)  | >= 2 options, >= 1 IsCorrect   | QUESTION_OPTIONS_MULTIPLE_INVALID |
 | Options (TrueFalse) | Exactly 2 options, 1 IsCorrect | QUESTION_OPTIONS_TF_INVALID       |
@@ -2024,9 +2023,9 @@ Tuong tu submit nhung khong cham diem — chi luu tam. Goi dinh ky (moi 60s) tu 
 | --------------- | ----------------------------- | -------------------------- |
 | Title           | Bat buoc, 1-255               | EXAM_TITLE_REQUIRED        |
 | DurationMinutes | >= 1, <= 480 (8 tieng)        | EXAM_DURATION_INVALID      |
-| TotalPoints     | > 0                           | EXAM_POINTS_INVALID        |
-| PassingScore    | >= 0, <= TotalPoints          | EXAM_PASSING_SCORE_INVALID |
-| Questions       | >= 1 cau hoi truoc khi active | EXAM_NO_QUESTIONS          |
+| QuestionsPerAttempt | > 0                       | EXAM_QUESTIONS_PER_ATTEMPT_INVALID |
+| PassingScore    | >= 0, <= 10                   | EXAM_PASSING_SCORE_INVALID |
+| Questions       | >= QuestionsPerAttempt truoc khi active | EXAM_NO_QUESTIONS |
 
 ### 18.4 Attempt Validation
 
@@ -2679,7 +2678,7 @@ public class Exam
     public string CreatorId { get; set; }
     public int? CourseId { get; set; }
     public int DurationMinutes { get; set; }
-    public decimal TotalPoints { get; set; }
+    public int QuestionsPerAttempt { get; set; } = 10;
     public decimal? PassingScore { get; set; }
     public bool ShuffleQuestions { get; set; } = true;
     public bool ShuffleOptions { get; set; } = true;
@@ -2954,7 +2953,8 @@ public enum DiscountType : int
 | Title            | string   | Co       | 1-255           |
 | CourseId         | int?     | Khong    | -               |
 | DurationMinutes  | int      | Co       | 1-480           |
-| PassingScore     | decimal? | Khong    | 0 - TotalPoints |
+| QuestionsPerAttempt | int   | Co       | > 0, mac dinh 10 |
+| PassingScore     | decimal? | Khong    | 0 - 10          |
 | ShuffleQuestions | bool     | Khong    | Mac dinh true   |
 | ShuffleOptions   | bool     | Khong    | Mac dinh true   |
 | MaxAttempts      | int      | Khong    | >= 0            |

@@ -1574,11 +1574,28 @@ namespace Presentation.Context.Migrations
                     b.Property<decimal?>("PromotionPrice")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("QuestionsPerAttempt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(10);
+
+                    b.Property<string>("ReviewNote")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("varchar(36)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ThumbnailUrl")
                         .HasColumnType("varchar(500)");
@@ -1586,9 +1603,6 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
-
-                    b.Property<decimal>("TotalPoints")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1606,7 +1620,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Exams");
+                    b.ToTable("Exams", t =>
+                        {
+                            t.HasCheckConstraint("CK_Exams_PassingScore_Range", "\"PassingScore\" IS NULL OR (\"PassingScore\" >= 0 AND \"PassingScore\" <= 10)");
+
+                            t.HasCheckConstraint("CK_Exams_QuestionsPerAttempt_Positive", "\"QuestionsPerAttempt\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("Presentation.Models.ExamAttempt", b =>
@@ -1637,6 +1656,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
+
+                    b.Property<decimal?>("PassingScoreSnapshot")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("Score")
                         .HasColumnType("decimal(18,2)");
@@ -1672,7 +1694,12 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ExamAttempts");
+                    b.ToTable("ExamAttempts", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExamAttempts_PassingScoreSnapshot_Range", "\"PassingScoreSnapshot\" IS NULL OR (\"PassingScoreSnapshot\" >= 0 AND \"PassingScoreSnapshot\" <= 10)");
+
+                            t.HasCheckConstraint("CK_ExamAttempts_Score_Range", "\"Score\" IS NULL OR (\"Score\" >= 0 AND \"Score\" <= 10)");
+                        });
                 });
 
             modelBuilder.Entity("Presentation.Models.ExamComment", b =>
@@ -1773,9 +1800,6 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
-
-                    b.Property<decimal>("Point")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
@@ -2180,9 +2204,6 @@ namespace Presentation.Context.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
-
-                    b.Property<decimal>("Point")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
@@ -3139,7 +3160,7 @@ namespace Presentation.Context.Migrations
                     b.HasOne("Presentation.Models.Exam", "Exam")
                         .WithMany("ExamQuestions")
                         .HasForeignKey("ExamId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Presentation.Models.Question", "Question")

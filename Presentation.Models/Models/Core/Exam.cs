@@ -87,10 +87,9 @@ namespace Presentation.Models
         public int DurationMinutes { get; set; } = 0;
 
         /// <summary>
-        /// Tổng điểm tối đa của đề thi
+        /// Số câu hỏi được rút ngẫu nhiên cho mỗi lượt làm bài
         /// </summary>
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal TotalPoints { get; set; } = 0;
+        public int QuestionsPerAttempt { get; set; } = 10;
 
         /// <summary>
         /// Điểm đạt yêu cầu (đậu)
@@ -102,6 +101,15 @@ namespace Presentation.Models
         /// Trạng thái xuất bản: Draft = nháp, Published = đã xuất bản, Archived = đã lưu trữ
         /// </summary>
         public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
+
+        public DateTime? SubmittedAt { get; set; }
+        public DateTime? ReviewedAt { get; set; }
+
+        [Column(TypeName = "varchar(36)")]
+        public string? ReviewedBy { get; set; }
+
+        [Column(TypeName = "text")]
+        public string? ReviewNote { get; set; }
 
         /// <summary>
         /// Danh sách câu hỏi trong đề thi (qua bảng trung gian ExamQuestion)

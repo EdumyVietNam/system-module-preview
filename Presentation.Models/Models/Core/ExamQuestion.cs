@@ -33,12 +33,6 @@ namespace Presentation.Models
         public virtual Question? Question { get; set; }
 
         /// <summary>
-        /// Điểm số của câu hỏi trong đề thi này (ghi đè điểm mặc định của câu hỏi)
-        /// </summary>
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Point { get; set; }
-
-        /// <summary>
         /// Thứ tự xuất hiện của câu hỏi trong đề thi
         /// </summary>
         public int SortOrder { get; set; } = 0;

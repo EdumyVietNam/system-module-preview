@@ -471,10 +471,10 @@ public class Article : BaseEntity
 
 | Entity           | Bảng              | FK                                                                  | Ghi chú                                                                                                                                                                                          |
 | ---------------- | ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Exam`           | `Exams`           | → AspNetUsers (Creator), → Courses, → Lessons, → CAT_ExamCategories | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl/`DurationMinutes`/`TotalPoints`/`PassingScore`/`BusinessStatus` |
-| `Question`       | `Questions`       | → AspNetUsers (Creator)                                             | Câu hỏi trong ngân hàng đề: Content, Point                                                                                                                                                       |
+| `Exam`           | `Exams`           | → AspNetUsers (Creator), → Courses, → Lessons, → CAT_ExamCategories | Đề thi: 2 loại — đi kèm khóa học (`CourseId`/`LessonId` != null) hoặc bán lẻ (cả hai null). Có Price/PromotionPrice/ThumbnailUrl/`DurationMinutes`/`QuestionsPerAttempt`/`PassingScore`/`BusinessStatus`; điểm luôn theo thang 10 |
+| `Question`       | `Questions`       | → AspNetUsers (Creator)                                             | Câu hỏi trong ngân hàng đề: Content                                                                                                                                                              |
 | `QuestionOption` | `QuestionOptions` | → Questions (Cascade)                                               | Lựa chọn trả lời: Content, IsCorrect                                                                                                                                                             |
-| `ExamQuestion`   | `ExamQuestions`   | → Exams (Cascade), → Questions (Restrict)                           | Bảng trung gian N:N, PK `(ExamId, QuestionId)`, ghi đè Point, SortOrder                                                                                                                          |
+| `ExamQuestion`   | `ExamQuestions`   | → Exams (Cascade), → Questions (Restrict)                           | Bảng trung gian N:N, PK `(ExamId, QuestionId)`, SortOrder                                                                                                                                       |
 
 ```csharp
 // Exam
@@ -502,8 +502,7 @@ public class Exam : BaseEntity
 
     public int DurationMinutes { get; set; } = 0;
 
-    [Column(TypeName = "decimal(18,2)")]
-    public decimal TotalPoints { get; set; } = 0;
+    public int QuestionsPerAttempt { get; set; } = 10;
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal? PassingScore { get; set; }
