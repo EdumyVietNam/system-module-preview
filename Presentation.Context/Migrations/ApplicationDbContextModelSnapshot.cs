@@ -1574,11 +1574,23 @@ namespace Presentation.Context.Migrations
                     b.Property<decimal?>("PromotionPrice")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("ReviewNote")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("varchar(36)");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ThumbnailUrl")
                         .HasColumnType("varchar(500)");
@@ -3139,7 +3151,7 @@ namespace Presentation.Context.Migrations
                     b.HasOne("Presentation.Models.Exam", "Exam")
                         .WithMany("ExamQuestions")
                         .HasForeignKey("ExamId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Presentation.Models.Question", "Question")

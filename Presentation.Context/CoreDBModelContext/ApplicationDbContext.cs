@@ -378,7 +378,7 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasOne(e => e.Exam)
                     .WithMany(e => e.ExamQuestions)
                     .HasForeignKey(e => e.ExamId)
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Question)
                     .WithMany(e => e.ExamQuestions)
