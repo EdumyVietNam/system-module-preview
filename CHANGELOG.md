@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.16.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.15.0...v3.16.0) (2026-09-26)
+
+
+### Features
+
+* add exam review workflow fields ([e2f9a53](https://github.com/EdumyVietNam/SystemManagementModule/commit/e2f9a536fcaa582337b10b5ca08dc73f1a8811bb))
+
+
+### Bug Fixes
+
+* restrict exam-question delete behavior ([19e8f05](https://github.com/EdumyVietNam/SystemManagementModule/commit/19e8f05c999505fbd6b16ef96e345082f3c837c9))
+
 ## [3.15.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.14.0...v3.15.0) (2026-09-25)
 
 
