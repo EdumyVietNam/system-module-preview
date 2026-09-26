@@ -319,6 +319,12 @@ namespace Presentation.Context.CoreDBModelContext
             // === Exam ===
             builder.Entity<Exam>(entity =>
             {
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_Exams_QuestionsPerAttempt_Positive", "\"QuestionsPerAttempt\" > 0");
+                    t.HasCheckConstraint("CK_Exams_PassingScore_Range", "\"PassingScore\" IS NULL OR (\"PassingScore\" >= 0 AND \"PassingScore\" <= 10)");
+                });
+                entity.Property(e => e.QuestionsPerAttempt).HasDefaultValue(10);
                 entity.HasIndex(e => e.CreatorId);
                 entity.HasIndex(e => e.CourseId);
                 entity.HasIndex(e => e.ExamCategoryId);
@@ -389,6 +395,11 @@ namespace Presentation.Context.CoreDBModelContext
             // === ExamAttempt ===
             builder.Entity<ExamAttempt>(entity =>
             {
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint("CK_ExamAttempts_Score_Range", "\"Score\" IS NULL OR (\"Score\" >= 0 AND \"Score\" <= 10)");
+                    t.HasCheckConstraint("CK_ExamAttempts_PassingScoreSnapshot_Range", "\"PassingScoreSnapshot\" IS NULL OR (\"PassingScoreSnapshot\" >= 0 AND \"PassingScoreSnapshot\" <= 10)");
+                });
                 entity.HasIndex(e => e.ExamId);
                 entity.HasIndex(e => e.UserId);
 

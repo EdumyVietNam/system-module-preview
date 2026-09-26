@@ -53,6 +53,12 @@ namespace Presentation.Models
         public decimal? Score { get; set; }
 
         /// <summary>
+        /// Ngưỡng đạt được snapshot tại thời điểm bắt đầu lượt thi
+        /// </summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? PassingScoreSnapshot { get; set; }
+
+        /// <summary>
         /// Số câu trả lời đúng (hỗ trợ hiển thị nhanh)
         /// </summary>
         public int? TotalCorrect { get; set; }

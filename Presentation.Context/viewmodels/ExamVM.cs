@@ -8,7 +8,8 @@ namespace Presentation.Context.ViewModels
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public int DurationMinutes { get; set; }
-        public decimal TotalPoints { get; set; }
+        public int QuestionsPerAttempt { get; set; }
+        public decimal MaxScore => 10m;
         public decimal? PassingScore { get; set; }
 
         public GeneralStatus Status { get; set; }

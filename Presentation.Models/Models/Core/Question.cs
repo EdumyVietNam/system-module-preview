@@ -31,12 +31,6 @@ namespace Presentation.Models
         public virtual ApplicationUser? Creator { get; set; }
 
         /// <summary>
-        /// Điểm số mặc định của câu hỏi (có thể ghi đè trong từng đề thi)
-        /// </summary>
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Point { get; set; } = 1;
-
-        /// <summary>
         /// Danh sách lựa chọn trả lời
         /// </summary>
         [InverseProperty(nameof(QuestionOption.Question))]
