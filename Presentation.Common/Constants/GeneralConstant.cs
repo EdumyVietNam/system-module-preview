@@ -99,6 +99,12 @@ namespace Presentation.Common.Constants
         Expired = 4
     }
 
+    public enum OrderItemType
+    {
+        Course = 0,
+        Exam = 1
+    }
+
     public enum TransactionProcessStatus
     {
         Pending = 0,
