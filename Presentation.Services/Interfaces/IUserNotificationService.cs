@@ -9,6 +9,10 @@ namespace Presentation.Services.Interfaces;
 /// </summary>
 public interface IUserNotificationService
 {
+    /// <summary>Đếm thông báo chưa đọc của người dùng.</summary>
+    /// <param name="userId">ID người dùng.</param>
+    /// <returns>Số thông báo chưa đọc.</returns>
+    Task<int> GetUnreadCountAsync(string userId);
     /// <summary>
     /// Lấy danh sách thông báo của một người dùng, sắp xếp theo ngày tạo giảm dần.
     /// </summary>
@@ -32,4 +36,9 @@ public interface IUserNotificationService
     /// <param name="request">Danh sách ID thông báo cần đánh dấu.</param>
     /// <returns>true nếu thành công.</returns>
     Task<bool> MarkAsReadAsync(string userId, MarkAsReadRequest request);
+
+    /// <summary>Đánh dấu toàn bộ thông báo chưa đọc của một người dùng là đã đọc.</summary>
+    /// <param name="userId">ID người dùng.</param>
+    /// <returns>Số thông báo được cập nhật.</returns>
+    Task<int> MarkAllAsReadAsync(string userId);
 }

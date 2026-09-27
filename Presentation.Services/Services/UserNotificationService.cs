@@ -13,6 +13,10 @@ namespace Presentation.Services.Services;
 /// </summary>
 public class UserNotificationService : IUserNotificationService
 {
+    /// <inheritdoc />
+    public Task<int> GetUnreadCountAsync(string userId) =>
+        _context.UserNotifications.AsNoTracking()
+            .CountAsync(item => item.UserId == userId && !item.IsRead);
     private readonly ApplicationDbContext _context;
     private readonly IMapper _mapper;
 
@@ -95,5 +99,16 @@ public class UserNotificationService : IUserNotificationService
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    /// <inheritdoc />
+    public Task<int> MarkAllAsReadAsync(string userId)
+    {
+        var readAt = DateTime.UtcNow;
+        return _context.UserNotifications
+            .Where(item => item.UserId == userId && !item.IsRead)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(item => item.IsRead, true)
+                .SetProperty(item => item.ReadAt, (DateTime?)readAt));
     }
 }
