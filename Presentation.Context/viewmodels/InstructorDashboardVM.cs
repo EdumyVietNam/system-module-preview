@@ -62,6 +62,8 @@ public sealed class InstructorDashboardContentVM
 
 public sealed class InstructorDashboardEnrollmentVM
 {
+    /// <summary>ID đơn thanh toán liên quan, null với ghi danh không qua đơn.</summary>
+    public int? PaymentOrderId { get; set; }
     public string ContentType { get; set; } = string.Empty;
     public int ContentId { get; set; }
     public string ContentTitle { get; set; } = string.Empty;
