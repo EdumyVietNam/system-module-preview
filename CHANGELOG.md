@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.17.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.16.0...v3.17.0) (2026-09-27)
+
+
+### Features
+
+* add payment order item snapshot entity ([824b4e5](https://github.com/EdumyVietNam/SystemManagementModule/commit/824b4e510019565ada733186e2036b7201d8322d))
+* configure payment order item persistence ([22e84c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/22e84c763ea1ff2fe064cd3f78964bac21fe494e))
+
 ## [3.16.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.15.0...v3.16.0) (2026-09-26)
 
 
