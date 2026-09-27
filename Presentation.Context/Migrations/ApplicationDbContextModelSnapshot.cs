@@ -2031,6 +2031,9 @@ namespace Presentation.Context.Migrations
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("ItemsComplete")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
 
@@ -2077,6 +2080,26 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("VoucherId");
 
                     b.ToTable("PaymentOrders");
+                });
+
+            modelBuilder.Entity("Presentation.Models.PaymentOrderItem", b =>
+                {
+                    b.Property<int>("PaymentOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ItemType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("PaymentOrderId", "ItemType", "ItemId");
+
+                    b.ToTable("PaymentOrderItems");
                 });
 
             modelBuilder.Entity("Presentation.Models.PaymentTransaction", b =>
@@ -3225,6 +3248,17 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Voucher");
                 });
 
+            modelBuilder.Entity("Presentation.Models.PaymentOrderItem", b =>
+                {
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany("Items")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PaymentOrder");
+                });
+
             modelBuilder.Entity("Presentation.Models.PaymentTransaction", b =>
                 {
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
@@ -3528,6 +3562,8 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("ExamEnrollments");
+
+                    b.Navigation("Items");
 
                     b.Navigation("Transactions");
                 });

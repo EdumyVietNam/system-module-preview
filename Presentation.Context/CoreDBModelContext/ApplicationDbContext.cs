@@ -112,6 +112,7 @@ namespace Presentation.Context.CoreDBModelContext
 
         /// <summary>Đơn thanh toán</summary>
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
+        public DbSet<PaymentOrderItem> PaymentOrderItems { get; set; }
 
         /// <summary>Giao dịch thanh toán (webhook SePay)</summary>
         public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
@@ -650,6 +651,15 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany()
                     .HasForeignKey(e => e.VoucherId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            builder.Entity<PaymentOrderItem>(entity =>
+            {
+                entity.HasKey(e => new { e.PaymentOrderId, e.ItemType, e.ItemId });
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany(e => e.Items)
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // === PaymentTransaction ===
