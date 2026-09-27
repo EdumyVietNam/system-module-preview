@@ -231,6 +231,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 #region SignalR Configuration
 
 builder.Services.AddSignalR();
+builder.Services.AddHostedService<Presentation.SystemManagement.API.Services.NotificationOutboxWorker>();
 
 #endregion SignalR Configuration
 
