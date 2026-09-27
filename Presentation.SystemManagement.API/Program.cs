@@ -74,7 +74,8 @@ builder.Services.AddCors(options =>
     {
         if (frontendOrigins.Length > 0)
         {
-            policy.WithOrigins(frontendOrigins);
+            policy.WithOrigins(frontendOrigins)
+                  .AllowCredentials();
         }
 
         policy.AllowAnyHeader()
