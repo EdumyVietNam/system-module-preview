@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Presentation.Common.Constants;
 using Presentation.Context.DTOs.Chat;
+using Presentation.Context.CoreDBModelContext;
 using Presentation.Models;
 using Presentation.Repository.Interfaces;
 using Presentation.Services.Hubs;
@@ -141,6 +143,10 @@ public class ChatServiceTests
         hub.SetupGet(x => x.Clients).Returns(clients.Object);
 
         var dependencies = new ChatDependencies();
+        var notificationDb = new ApplicationDbContext(
+            new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options);
         dependencies.Service = new ChatService(
             dependencies.Users.Object,
             dependencies.Courses.Object,
@@ -148,7 +154,8 @@ public class ChatServiceTests
             dependencies.Conversations.Object,
             dependencies.Messages.Object,
             hub.Object,
-            NullLogger<ChatService>.Instance);
+            NullLogger<ChatService>.Instance,
+            notificationDb);
         return dependencies;
     }
 
