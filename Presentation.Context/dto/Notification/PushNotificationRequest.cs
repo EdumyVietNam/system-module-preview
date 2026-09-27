@@ -6,6 +6,11 @@ namespace Presentation.Context.DTOs.Notification;
 /// </summary>
 public class PushNotificationRequest
 {
+    /// <summary>Khóa sự kiện dùng để chống gửi trùng khi gọi lại.</summary>
+    public string? EventKey { get; set; }
+
+    /// <summary>Dữ liệu JSON để FE hiển thị nội dung theo ngôn ngữ.</summary>
+    public string? TemplateData { get; set; }
     /// <summary>ID nguoi dung nhan notification (UserId trong Identity).</summary>
     public string UserId { get; set; } = string.Empty;
 

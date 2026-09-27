@@ -9,11 +9,17 @@ public class NotificationResponse
     /// <summary>ID cua notification.</summary>
     public int Id { get; set; }
 
+    /// <summary>ID thống nhất với UserNotification API.</summary>
+    public int NotificationId { get; set; }
+
     /// <summary>Tieu de notification.</summary>
     public string Title { get; set; } = string.Empty;
 
     /// <summary>Noi dung chi tiet notification.</summary>
     public string Content { get; set; } = string.Empty;
+
+    /// <summary>Dữ liệu JSON cho nội dung đa ngôn ngữ.</summary>
+    public string? TemplateData { get; set; }
 
     /// <summary>URL dieu huong khi click vao notification.</summary>
     public string? ActionUrl { get; set; }
