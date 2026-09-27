@@ -265,6 +265,8 @@ namespace Presentation.Common.Constants
 
         public const string InstructorCourseApproved = "INSTRUCTOR_COURSE_APPROVED";
         public const string InstructorCourseRejected = "INSTRUCTOR_COURSE_REJECTED";
+        public const string InstructorExamApproved = "INSTRUCTOR_EXAM_APPROVED";
+        public const string InstructorExamRejected = "INSTRUCTOR_EXAM_REJECTED";
 
         
         // REVENUE
