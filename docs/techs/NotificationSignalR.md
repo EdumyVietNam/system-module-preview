@@ -37,6 +37,20 @@
 
 Hệ thống **Realtime Notification** sử dụng **SignalR** để push thông báo real-time đến client (Web/Mobile) trong kiến trúc modular của Edumy. System Module đóng vai trò là **trung tâm hub** — host SignalR Hub và Internal REST API, trong khi các Business Module (Course, Payment, Authentication) gọi qua HTTP nội bộ để yêu cầu gửi notification.
 
+## Luồng hiện hành
+
+Triển khai migration `AddNotificationOutboxAndTemplates` trước khi khởi động các module phát thông báo. Bảng `NotificationOutbox` do System Module sở hữu, dùng khóa `Id` tự tăng và `EventKey` duy nhất. Auth, Course và Payment ghi yêu cầu vào cùng bảng trong transaction nghiệp vụ; worker của mỗi module đọc các hàng có `SourceModule` tương ứng và gửi bằng `InternalNotificationClient` hiện có. Worker System xử lý tin nhắn chat. Khi gửi lỗi, worker lưu số lần thử, lỗi và thời điểm thử lại; `EventKey` bảo vệ việc tạo bản ghi `Notifications` trùng. `NotificationOutbox` không kế thừa `BaseEntity` vì hàng đợi cần khóa `long` và không dùng các trường danh mục/soft delete của `BaseEntity`.
+
+Migration `AddNotificationOutboxWakeup` tạo trigger phát PostgreSQL `NOTIFY` sau khi insert outbox được commit. Mỗi worker giữ một kết nối `LISTEN edumy_notification_{SourceModule}`, quét hàng tồn sau khi đăng ký kênh, rồi xử lý ngay khi được đánh thức. Một lần quét dự phòng mỗi 60 giây xử lý tín hiệu bị lỡ và các retry đến hạn. Khi kết nối lắng nghe lỗi, worker tự nối lại với thời gian chờ tăng dần tới 60 giây. Index một phần trên `(SourceModule, NextAttemptAt, Id)` phục vụ truy vấn lấy hàng đến hạn. Phải áp dụng **cả hai migration** trước khi chạy phiên bản worker này.
+
+Để theo dõi sau triển khai, kiểm tra số lần gọi truy vấn claim trong PostgreSQL, các hàng có `DeliveredAt IS NULL` và `NextAttemptAt <= NOW()`, cùng log `Notification listener failed; reconnecting`. Khi hàng đợi rỗng và kết nối ổn định, mỗi worker chỉ chạy một truy vấn claim mỗi phút.
+
+Gọi `POST /system-module/api/v2/CatNotificationType/Seed` với JWT có policy `AdminOrMaintainer` để đồng bộ tất cả mã từ `NotificationType` vào `CAT_NotificationTypes`. Endpoint có thể gọi lại, giữ ID và trạng thái của bản ghi cũ. Bản ghi mới ở trạng thái Active. Notification được lưu với khóa ngoại `NotificationTypeId` trỏ đến danh mục này; mã chưa được seed hoặc inactive sẽ tiếp tục nằm trong hàng đợi để thử lại.
+
+FE kết nối `/system-module/hubs/notification` bằng JWT, nghe `NotificationReceived`, lấy danh sách qua `POST /api/v2/UserNotification/Pagination`, lấy số chưa đọc qua `GET /api/v2/UserNotification/unread-count` và đánh dấu từng mục bằng `PUT /api/v2/UserNotification/read`. `PUT /api/v2/UserNotification/read-all` không cần body, chỉ đánh dấu các mục chưa đọc của người dùng đang đăng nhập và trả về số mục đã cập nhật. `TemplateData` là chuỗi JSON dùng để dựng nội dung theo ngôn ngữ của FE.
+
+Các ví dụ `Task.Run` ở các mục bên dưới mô tả cách gửi cũ và không còn là mẫu để thêm sự kiện nghiệp vụ; dùng hàng đợi trong transaction như luồng hiện hành.
+
 **Vấn đề giải quyết:**
 
 - Mỗi Business Module cần gửi thông báo khi có sự kiện (đăng ký khóa học, thanh toán thành công, xác thực, etc.)
@@ -500,6 +514,7 @@ NotificationType là bắt buộc trước khi gửi notification. Code phải *
 | `POST /CatNotificationType/Pagination` | `HttpPost("[action]")` | `Pagination(PagingRequest)` | Phân trang tìm kiếm |
 | `GET /CatNotificationType/{id}` | `HttpGet("{id}")` | `GetById(int id)` | Lấy theo ID |
 | `POST /CatNotificationType` | `HttpPost` | `Create(CatNotificationTypeVM)` | Tạo mới |
+| `POST /CatNotificationType/Seed` | `HttpPost("[action]")` | `Seed()` | Đồng bộ các mã trong `NotificationType` |
 | `PUT /CatNotificationType/{id}` | `HttpPut("{id}")` | `Update(int id, NotificationTypeCreate)` | Cập nhật |
 | `DELETE /CatNotificationType/{id}` | `HttpDelete("{id}")` | `Delete(int id)` | Soft delete (đổi Status) |
 
@@ -905,6 +920,23 @@ _ = Task.Run(async () =>
 ---
 
 # 11. Troubleshooting
+
+Khi FE local (`http://localhost:5173`) kết nối trực tiếp tới System Module
+(`http://localhost:5243`), SignalR JavaScript client gửi negotiate với
+credentials. CORS của System Module phải cho phép chính xác origin này và
+trả `Access-Control-Allow-Credentials: true`. Kiểm tra preflight bằng:
+
+```bash
+curl -i -X OPTIONS 'http://localhost:5243/system-module/hubs/notification/negotiate?negotiateVersion=1' \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: x-requested-with,x-signalr-user-agent,content-type'
+```
+
+Response cần có `Access-Control-Allow-Origin: http://localhost:5173`,
+`Access-Control-Allow-Credentials: true` và cho phép các request header trên.
+Ở production, Nginx còn phải cho phép `X-SignalR-User-Agent` trong CORS
+preflight và chuyển tiếp WebSocket `Upgrade` tới System Module.
 
 | Vấn đề                                                      | Nguyên nhân                                                    | Giải pháp                                                                                                   |
 | ----------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
