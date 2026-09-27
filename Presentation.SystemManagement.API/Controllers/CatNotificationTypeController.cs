@@ -2,14 +2,18 @@ using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
 using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.NotificationType;
+using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
 using Presentation.Models;
 using Presentation.Services.Interfaces;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Presentation.SystemManagement.API.Controllers
 {
@@ -23,20 +27,125 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IStringLocalizer _localizer;
         private readonly ICatNotificationTypeService _catNotificationTypeService;
         private readonly IReferenceChecker _referenceChecker;
+        private readonly ApplicationDbContext _dbContext;
 
         public CatNotificationTypeController(
             ILogger<CatNotificationTypeController> logger,
             IMapper mapper,
             ICatNotificationTypeService service,
             IReferenceChecker referenceChecker,
-            IStringLocalizerFactory stringLocalizerFactory
+            IStringLocalizerFactory stringLocalizerFactory,
+            ApplicationDbContext dbContext
         )
         {
             _logger = logger;
             _mapper = mapper;
             _referenceChecker = referenceChecker;
+            _dbContext = dbContext;
             _catNotificationTypeService = service;
             _localizer = stringLocalizerFactory.Create("CatNotificationTypeController", "Presentation.SystemManagement.API");
+        }
+
+        /// <summary>
+        /// Đồng bộ toàn bộ mã trong NotificationType vào danh mục loại thông báo.
+        /// Có thể gọi lại; ID và trạng thái của bản ghi hiện có được giữ nguyên.
+        /// </summary>
+        /// <param name="cancellationToken">Token hủy yêu cầu.</param>
+        /// <returns>Số bản ghi được thêm, cập nhật và giữ nguyên.</returns>
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Seed(CancellationToken cancellationToken)
+        {
+            var fields = typeof(NotificationType).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(field => field.IsLiteral && !field.IsInitOnly && field.FieldType == typeof(string))
+                .OrderBy(field => field.Name, StringComparer.Ordinal)
+                .ToArray();
+            var definitions = fields.Select(field => new
+            {
+                Code = (string)field.GetRawConstantValue()!,
+                Name = Regex.Replace(field.Name, "([a-z0-9])([A-Z])", "$1 $2")
+            }).ToArray();
+            if (definitions.GroupBy(item => item.Code, StringComparer.Ordinal).Any(group => group.Count() > 1))
+                return BadRequest("NotificationType contains duplicate codes.");
+
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var existing = await _dbContext.CAT_NotificationTypes
+                    .Where(item => item.Code != null)
+                    .ToDictionaryAsync(item => item.Code!, StringComparer.Ordinal, cancellationToken);
+                var inserted = 0;
+                var updated = 0;
+                var unchanged = 0;
+                foreach (var definition in definitions)
+                {
+                    var (name, icon, color) = GetSeedMetadata(definition.Code, definition.Name);
+                    var description = $"Loại thông báo {definition.Code}.";
+                    if (!existing.TryGetValue(definition.Code, out var entity))
+                    {
+                        _dbContext.CAT_NotificationTypes.Add(new CAT_NotificationType
+                        {
+                            Code = definition.Code,
+                            Name = name,
+                            Description = description,
+                            Icon = icon,
+                            Color = color,
+                            Status = GeneralStatus.Active,
+                            CreatedBy = "system:notification-type-seed"
+                        });
+                        inserted++;
+                    }
+                    else if (entity.Name != name || entity.Description != description
+                        || entity.Icon != icon || entity.Color != color)
+                    {
+                        entity.Name = name;
+                        entity.Description = description;
+                        entity.Icon = icon;
+                        entity.Color = color;
+                        entity.UpdatedAt = DateTime.UtcNow;
+                        updated++;
+                    }
+                    else unchanged++;
+                }
+
+                await _dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return Ok(new { Inserted = inserted, Updated = updated, Unchanged = unchanged, Total = definitions.Length });
+            }
+            catch (Exception exception)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                _logger.LogError(exception, "Cannot seed notification types");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        private static (string Name, string Icon, string Color) GetSeedMetadata(string code, string fallbackName)
+        {
+            var names = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                [NotificationType.PaymentSuccess] = "Thanh toán thành công",
+                [NotificationType.CourseEnrolled] = "Học viên đăng ký khóa học",
+                [NotificationType.ExamEnrolled] = "Học viên đăng ký đề thi",
+                [NotificationType.ChatMessageReceived] = "Tin nhắn học viên",
+                [NotificationType.CommentReply] = "Trả lời bình luận",
+                [NotificationType.InstructorApplicationApproved] = "Đơn giảng viên được duyệt",
+                [NotificationType.InstructorApplicationRejected] = "Đơn giảng viên bị từ chối",
+                [NotificationType.InstructorCourseApproved] = "Khóa học được duyệt",
+                [NotificationType.InstructorCourseRejected] = "Khóa học bị từ chối",
+                [NotificationType.InstructorExamApproved] = "Đề thi được duyệt",
+                [NotificationType.InstructorExamRejected] = "Đề thi bị từ chối"
+            };
+            var category = code.Split('_', 2)[0];
+            var (icon, color) = category switch
+            {
+                "PAYMENT" or "PAYOUT" or "REVENUE" => ("payment", "#16A34A"),
+                "COURSE" or "EXAM" or "ENROLLMENT" => ("school", "#2563EB"),
+                "CHAT" or "CONVERSATION" or "COMMENT" => ("forum", "#7C3AED"),
+                "INSTRUCTOR" => ("verified", "#0D9488"),
+                "SYSTEM" => ("notifications", "#475569"),
+                _ => ("notifications", "#475569")
+            };
+            return (names.GetValueOrDefault(code, fallbackName), icon, color);
         }
 
         /// <summary>
