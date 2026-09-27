@@ -48,6 +48,10 @@ namespace Presentation.Models
         /// </summary>
         public int? VoucherId { get; set; }
 
+        /// <summary>Mã voucher tại thời điểm tạo đơn; null với đơn cũ hoặc không dùng voucher.</summary>
+        [Column(TypeName = "varchar(100)")]
+        public string? VoucherCodeSnapshot { get; set; }
+
         /// <summary>
         /// Voucher áp dụng cho đơn
         /// </summary>

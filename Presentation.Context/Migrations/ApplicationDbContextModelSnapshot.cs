@@ -2157,6 +2157,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(36)");
 
+                    b.Property<string>("VoucherCodeSnapshot")
+                        .HasColumnType("varchar(100)");
+
                     b.Property<int?>("VoucherId")
                         .HasColumnType("integer");
 
@@ -2188,6 +2191,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("PaymentOrderId", "ItemType", "ItemId");
 

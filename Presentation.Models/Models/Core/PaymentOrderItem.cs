@@ -17,5 +17,9 @@ namespace Presentation.Models
 
         [Column(TypeName = "text")]
         public string Title { get; set; } = string.Empty;
+
+        /// <summary>Giá sản phẩm đã tính vào đơn trước voucher; null với dữ liệu cũ.</summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? UnitPrice { get; set; }
     }
 }
