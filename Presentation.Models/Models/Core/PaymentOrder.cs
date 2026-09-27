@@ -59,6 +59,9 @@ namespace Presentation.Models
         /// </summary>
         public OrderStatus OrderStatus { get; set; } = OrderStatus.Pending;
 
+        /// <summary>True when every purchased product was snapshotted at order creation.</summary>
+        public bool ItemsComplete { get; set; }
+
         /// <summary>
         /// Số tài khoản nhận tiền (tham số acc trong QR VietQR)
         /// </summary>
@@ -100,6 +103,8 @@ namespace Presentation.Models
         /// </summary>
         [InverseProperty(nameof(PaymentTransaction.PaymentOrder))]
         public virtual ICollection<PaymentTransaction> Transactions { get; set; } = new List<PaymentTransaction>();
+
+        public virtual ICollection<PaymentOrderItem> Items { get; set; } = new List<PaymentOrderItem>();
 
         /// <summary>
         /// Danh sách ghi danh khóa học thuộc đơn thanh toán
