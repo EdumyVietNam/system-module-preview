@@ -51,6 +51,14 @@ namespace Presentation.Models
         /// </summary>
         public int? EntityId { get; set; }
 
+        /// <summary>Khóa sự kiện chống tạo thông báo trùng khi gửi lại.</summary>
+        [Column(TypeName = "varchar(200)")]
+        public string? EventKey { get; set; }
+
+        /// <summary>Dữ liệu JSON để hiển thị nội dung theo ngôn ngữ.</summary>
+        [Column(TypeName = "jsonb")]
+        public string? TemplateData { get; set; }
+
         /// <summary>
         /// true = thông báo gửi cho toàn hệ thống, false = thông báo cá nhân
         /// </summary>
