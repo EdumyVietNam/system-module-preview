@@ -86,6 +86,9 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Chương khóa học</summary>
         public DbSet<CourseSection> CourseSections { get; set; }
 
+        /// <summary>Chương đã hoàn thành theo từng ghi danh.</summary>
+        public DbSet<EnrollmentSectionCompletion> EnrollmentSectionCompletions { get; set; }
+
         /// <summary>Bài học</summary>
         public DbSet<Lesson> Lessons { get; set; }
 
@@ -496,6 +499,25 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Enrollments)
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === EnrollmentSectionCompletion ===
+            builder.Entity<EnrollmentSectionCompletion>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.HasIndex(e => new { e.UserId, e.CourseId, e.SectionId }).IsUnique();
+                entity.HasIndex(e => e.SectionId);
+
+                entity.HasOne<Enrollment>()
+                    .WithMany()
+                    .HasForeignKey(e => new { e.UserId, e.CourseId })
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne<CourseSection>()
+                    .WithMany()
+                    .HasForeignKey(e => e.SectionId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // === ExamEnrollment ===
