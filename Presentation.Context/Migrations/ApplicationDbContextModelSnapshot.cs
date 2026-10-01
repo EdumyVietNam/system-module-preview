@@ -1520,6 +1520,64 @@ namespace Presentation.Context.Migrations
                     b.ToTable("Enrollments");
                 });
 
+            modelBuilder.Entity("Presentation.Models.EnrollmentSectionCompletion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectionId");
+
+                    b.HasIndex("UserId", "CourseId", "SectionId")
+                        .IsUnique();
+
+                    b.ToTable("EnrollmentSectionCompletions");
+                });
+
             modelBuilder.Entity("Presentation.Models.Exam", b =>
                 {
                     b.Property<int>("Id")
@@ -1693,6 +1751,10 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("ExamId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "ExamId")
+                        .IsUnique()
+                        .HasFilter("\"SubmitAt\" IS NULL AND \"Status\" <> -1");
 
                     b.ToTable("ExamAttempts", t =>
                         {
@@ -1957,6 +2019,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("EntityType")
                         .HasColumnType("varchar(50)");
 
+                    b.Property<string>("EventKey")
+                        .HasColumnType("varchar(200)");
+
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
@@ -1975,6 +2040,9 @@ namespace Presentation.Context.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("TemplateData")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("varchar(500)");
@@ -1986,11 +2054,97 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("CreatedAt");
 
+                    b.HasIndex("EventKey")
+                        .IsUnique();
+
                     b.HasIndex("NotificationTypeId");
 
                     b.HasIndex("EntityType", "EntityId");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("Presentation.Models.NotificationOutbox", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActionUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("EventKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("NotificationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RecipientUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("SourceModule")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("TemplateData")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("TypeCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventKey")
+                        .IsUnique();
+
+                    b.HasIndex("SourceModule", "NextAttemptAt", "Id")
+                        .HasFilter("\"DeliveredAt\" IS NULL");
+
+                    b.ToTable("NotificationOutbox", (string)null);
                 });
 
             modelBuilder.Entity("Presentation.Models.PaymentOrder", b =>
@@ -2065,6 +2219,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(36)");
 
+                    b.Property<string>("VoucherCodeSnapshot")
+                        .HasColumnType("varchar(100)");
+
                     b.Property<int?>("VoucherId")
                         .HasColumnType("integer");
 
@@ -2096,6 +2253,9 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("PaymentOrderId", "ItemType", "ItemId");
 
@@ -3073,6 +3233,21 @@ namespace Presentation.Context.Migrations
                     b.Navigation("PaymentOrder");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Presentation.Models.EnrollmentSectionCompletion", b =>
+                {
+                    b.HasOne("Presentation.Models.CourseSection", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Presentation.Models.Exam", b =>

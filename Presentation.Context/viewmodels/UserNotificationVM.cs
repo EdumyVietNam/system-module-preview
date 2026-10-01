@@ -17,6 +17,9 @@
         /// <summary>Nội dung thông báo.</summary>
         public string Content { get; set; } = string.Empty;
 
+        /// <summary>Dữ liệu JSON cho nội dung đa ngôn ngữ.</summary>
+        public string? TemplateData { get; set; }
+
         /// <summary>URL điều hướng khi click vào thông báo.</summary>
         public string? ActionUrl { get; set; }
 

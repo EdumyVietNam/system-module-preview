@@ -86,6 +86,9 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Chương khóa học</summary>
         public DbSet<CourseSection> CourseSections { get; set; }
 
+        /// <summary>Chương đã hoàn thành theo từng ghi danh.</summary>
+        public DbSet<EnrollmentSectionCompletion> EnrollmentSectionCompletions { get; set; }
+
         /// <summary>Bài học</summary>
         public DbSet<Lesson> Lessons { get; set; }
 
@@ -144,9 +147,27 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>
         /// Cấu hình model relationships và indexes
         /// </summary>
+        public DbSet<NotificationOutbox> NotificationOutbox { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<NotificationOutbox>(entity =>
+            {
+                entity.ToTable("NotificationOutbox");
+                entity.HasIndex(item => item.EventKey).IsUnique();
+                entity.HasIndex(item => new { item.SourceModule, item.NextAttemptAt, item.Id })
+                    .HasFilter("\"DeliveredAt\" IS NULL");
+                entity.Property(item => item.EventKey).HasMaxLength(200);
+                entity.Property(item => item.SourceModule).HasMaxLength(30);
+                entity.Property(item => item.RecipientUserId).HasMaxLength(450);
+                entity.Property(item => item.TypeCode).HasMaxLength(100);
+                entity.Property(item => item.Title).HasMaxLength(500);
+                entity.Property(item => item.ActionUrl).HasMaxLength(1000);
+                entity.Property(item => item.EntityType).HasMaxLength(50);
+                entity.Property(item => item.TemplateData).HasColumnType("jsonb");
+            });
 
             builder.ApplyConfiguration(new RoleConfiguration());
             builder.ApplyConfiguration(new UserConfiguration());
@@ -404,6 +425,10 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasIndex(e => e.ExamId);
                 entity.HasIndex(e => e.UserId);
 
+                entity.HasIndex(e => new { e.UserId, e.ExamId })
+                    .HasFilter("\"SubmitAt\" IS NULL AND \"Status\" <> -1")
+                    .IsUnique();
+
                 entity.HasOne(e => e.Exam)
                     .WithMany(e => e.Attempts)
                     .HasForeignKey(e => e.ExamId)
@@ -478,6 +503,25 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Enrollments)
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // === EnrollmentSectionCompletion ===
+            builder.Entity<EnrollmentSectionCompletion>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.HasIndex(e => new { e.UserId, e.CourseId, e.SectionId }).IsUnique();
+                entity.HasIndex(e => e.SectionId);
+
+                entity.HasOne<Enrollment>()
+                    .WithMany()
+                    .HasForeignKey(e => new { e.UserId, e.CourseId })
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne<CourseSection>()
+                    .WithMany()
+                    .HasForeignKey(e => e.SectionId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // === ExamEnrollment ===
@@ -766,6 +810,7 @@ namespace Presentation.Context.CoreDBModelContext
             // === Notification ===
             builder.Entity<Notification>(entity =>
             {
+                entity.HasIndex(e => e.EventKey).IsUnique();
                 entity.HasIndex(e => e.NotificationTypeId);
                 entity.HasIndex(e => e.CreatedAt);
                 entity.HasIndex(e => new { e.EntityType, e.EntityId });

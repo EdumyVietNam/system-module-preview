@@ -34,49 +34,60 @@ public class NotificationService : INotificationService
     /// <exception name="InvalidOperationException">NotificationType voi code cho truoc khong ton tai hoac inactive.</exception>
     public async Task PushNotificationAsync(PushNotificationRequest request)
     {
-        // 1. Tim NotificationType theo Code
-        var activeNotificationTypes = await _context.CAT_NotificationTypes
-            .Where(x => x.Status == GeneralStatus.Active)
-            .ToListAsync();
-        var notificationType = activeNotificationTypes.FirstOrDefault(x =>
-            VietnameseStringHelper.EqualsNormalized(x.Code, request.NotificationTypeCode));
-
-        if (notificationType == null)
-            throw new InvalidOperationException(
-                $"NotificationType with code '{request.NotificationTypeCode}' not found or inactive.");
-
-        // 2. Tao Notification entity va luu vao DB
-        var notification = new Notification
+        var notification = string.IsNullOrWhiteSpace(request.EventKey)
+            ? null
+            : await _context.Notifications
+                .Include(item => item.NotificationType)
+                .Include(item => item.UserNotifications)
+                .FirstOrDefaultAsync(item => item.EventKey == request.EventKey);
+        CAT_NotificationType notificationType;
+        UserNotification userNotification;
+        if (notification is null)
         {
-            NotificationTypeId = notificationType.Id,
-            Title = request.Title,
-            Content = request.Message,
-            ActionUrl = request.ActionUrl,
-            EntityId = request.EntityId,
-            EntityType = request.EntityType,
-            Status = GeneralStatus.Active
-        };
-
-        _context.Notifications.Add(notification);
-
-        // 3. Tao UserNotification (trang thai chua doc) va luu vao DB
-        var userNotification = new UserNotification
+            notificationType = await _context.CAT_NotificationTypes
+                .FirstOrDefaultAsync(item => item.Code == request.NotificationTypeCode
+                    && item.Status == GeneralStatus.Active)
+                ?? throw new InvalidOperationException(
+                    $"NotificationType with code '{request.NotificationTypeCode}' not found or inactive.");
+            notification = new Notification
+            {
+                NotificationType = notificationType,
+                EventKey = request.EventKey,
+                Title = request.Title,
+                Content = request.Message,
+                TemplateData = request.TemplateData,
+                ActionUrl = request.ActionUrl,
+                EntityId = request.EntityId,
+                EntityType = request.EntityType,
+                Status = GeneralStatus.Active
+            };
+            userNotification = new UserNotification
+            {
+                Notification = notification,
+                UserId = request.UserId,
+                IsRead = false,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Notifications.Add(notification);
+            _context.UserNotifications.Add(userNotification);
+            await _context.SaveChangesAsync();
+        }
+        else
         {
-            NotificationId = notification.Id,
-            UserId = request.UserId,
-            IsRead = false,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _context.UserNotifications.Add(userNotification);
-        await _context.SaveChangesAsync();
+            userNotification = notification.UserNotifications.SingleOrDefault(item => item.UserId == request.UserId)
+                ?? throw new InvalidOperationException("EventKey belongs to another recipient.");
+            notificationType = notification.NotificationType
+                ?? throw new InvalidOperationException("Notification type is missing.");
+        }
 
         // 4. Push notification qua SignalR Hub den client
         var payload = new NotificationResponse
         {
             Id = notification.Id,
+            NotificationId = notification.Id,
             Title = notification.Title,
             Content = notification.Content,
+            TemplateData = notification.TemplateData,
             ActionUrl = notification.ActionUrl,
             EntityId = notification.EntityId,
             EntityType = notification.EntityType,

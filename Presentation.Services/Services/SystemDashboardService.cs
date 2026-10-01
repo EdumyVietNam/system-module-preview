@@ -245,7 +245,8 @@ public sealed class SystemDashboardService : ISystemDashboardService
                 StudentId = student.Id,
                 StudentName = student.FullName,
                 StudentAvatarUrl = student.AvatarUrl,
-                EnrolledAt = enrollment.EnrolledAt
+                EnrolledAt = enrollment.EnrolledAt,
+                PaymentOrderId = enrollment.PaymentOrderId
             }).ToListAsync(cancellationToken);
         var examEnrollments = await (
             from enrollment in _db.ExamEnrollments.AsNoTracking()
@@ -264,7 +265,8 @@ public sealed class SystemDashboardService : ISystemDashboardService
                 StudentId = student.Id,
                 StudentName = student.FullName,
                 StudentAvatarUrl = student.AvatarUrl,
-                EnrolledAt = enrollment.EnrolledAt
+                EnrolledAt = enrollment.EnrolledAt,
+                PaymentOrderId = enrollment.PaymentOrderId
             }).ToListAsync(cancellationToken);
         var enrollments = courseEnrollments.Concat(examEnrollments).ToList();
 
@@ -273,6 +275,10 @@ public sealed class SystemDashboardService : ISystemDashboardService
             join course in _db.Courses.AsNoTracking() on enrollment.CourseId equals course.Id
             join order in _db.PaymentOrders.AsNoTracking()
                 on enrollment.PaymentOrderId equals (int?)order.Id
+            join snapshot in _db.PaymentOrderItems.AsNoTracking()
+                on new { PaymentOrderId = order.Id, ItemType = OrderItemType.Course, ItemId = course.Id }
+                equals new { snapshot.PaymentOrderId, snapshot.ItemType, snapshot.ItemId } into snapshots
+            from snapshot in snapshots.DefaultIfEmpty()
             where course.CreatorId == instructorId
                 && course.Status != GeneralStatus.Deleted
                 && enrollment.Status == GeneralStatus.Active
@@ -284,7 +290,8 @@ public sealed class SystemDashboardService : ISystemDashboardService
             select new InstructorRevenueRow
             {
                 PaidAt = order.PaidAt!.Value,
-                Amount = course.PromotionPrice ?? course.Price,
+                Amount = snapshot != null && snapshot.UnitPrice.HasValue
+                    ? snapshot.UnitPrice.Value : course.PromotionPrice ?? course.Price,
                 ContentType = "course",
                 ContentId = course.Id
             }).ToListAsync(cancellationToken);
@@ -293,6 +300,10 @@ public sealed class SystemDashboardService : ISystemDashboardService
             join exam in _db.Exams.AsNoTracking() on enrollment.ExamId equals exam.Id
             join order in _db.PaymentOrders.AsNoTracking()
                 on enrollment.PaymentOrderId equals (int?)order.Id
+            join snapshot in _db.PaymentOrderItems.AsNoTracking()
+                on new { PaymentOrderId = order.Id, ItemType = OrderItemType.Exam, ItemId = exam.Id }
+                equals new { snapshot.PaymentOrderId, snapshot.ItemType, snapshot.ItemId } into snapshots
+            from snapshot in snapshots.DefaultIfEmpty()
             where exam.CreatorId == instructorId
                 && exam.Status != GeneralStatus.Deleted
                 && enrollment.Status == GeneralStatus.Active
@@ -304,7 +315,8 @@ public sealed class SystemDashboardService : ISystemDashboardService
             select new InstructorRevenueRow
             {
                 PaidAt = order.PaidAt!.Value,
-                Amount = exam.PromotionPrice ?? exam.Price,
+                Amount = snapshot != null && snapshot.UnitPrice.HasValue
+                    ? snapshot.UnitPrice.Value : exam.PromotionPrice ?? exam.Price,
                 ContentType = "exam",
                 ContentId = exam.Id
             }).ToListAsync(cancellationToken);
@@ -464,7 +476,8 @@ public sealed class SystemDashboardService : ISystemDashboardService
                 StudentId = row.StudentId,
                 StudentName = row.StudentName,
                 StudentAvatarUrl = row.StudentAvatarUrl,
-                EnrolledAtUtc = row.EnrolledAt
+                EnrolledAtUtc = row.EnrolledAt,
+                PaymentOrderId = row.PaymentOrderId
             })
             .ToList();
         var recentReviews = recentCourseReviews.Concat(recentExamReviews)
@@ -731,6 +744,7 @@ public sealed class SystemDashboardService : ISystemDashboardService
 
     private sealed class InstructorEnrollmentRow
     {
+        public int? PaymentOrderId { get; set; }
         public string ContentType { get; set; } = string.Empty;
         public int ContentId { get; set; }
         public string ContentTitle { get; set; } = string.Empty;

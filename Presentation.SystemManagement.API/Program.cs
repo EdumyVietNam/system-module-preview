@@ -74,7 +74,8 @@ builder.Services.AddCors(options =>
     {
         if (frontendOrigins.Length > 0)
         {
-            policy.WithOrigins(frontendOrigins);
+            policy.WithOrigins(frontendOrigins)
+                  .AllowCredentials();
         }
 
         policy.AllowAnyHeader()
@@ -231,6 +232,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 #region SignalR Configuration
 
 builder.Services.AddSignalR();
+builder.Services.AddHostedService<Presentation.SystemManagement.API.Services.NotificationOutboxWorker>();
 
 #endregion SignalR Configuration
 

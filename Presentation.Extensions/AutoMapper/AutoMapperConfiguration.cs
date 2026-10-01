@@ -70,6 +70,7 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<UserNotification, UserNotificationVM>()
                 .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Title : string.Empty))
                 .ForMember(dest => dest.Content, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.Content : string.Empty))
+                .ForMember(dest => dest.TemplateData, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.TemplateData : null))
                 .ForMember(dest => dest.ActionUrl, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.ActionUrl : null))
                 .ForMember(dest => dest.EntityType, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityType : null))
                 .ForMember(dest => dest.EntityId, opt => opt.MapFrom(src => src.Notification != null ? src.Notification.EntityId : null))

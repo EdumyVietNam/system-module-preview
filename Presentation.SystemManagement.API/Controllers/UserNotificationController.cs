@@ -86,6 +86,16 @@ namespace Presentation.SystemManagement.API.Controllers
             }
         }
 
+        /// <summary>Đếm thông báo chưa đọc của người dùng đang đăng nhập.</summary>
+        /// <returns>Số thông báo chưa đọc.</returns>
+        [HttpGet("unread-count")]
+        public async Task<IActionResult> GetUnreadCount()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Unauthorized();
+            return Ok(await _userNotificationService.GetUnreadCountAsync(userId));
+        }
+
         /// <summary>
         /// Đánh dấu danh sách thông báo là đã đọc.
         /// </summary>
@@ -109,6 +119,26 @@ namespace Presentation.SystemManagement.API.Controllers
             catch (Exception e)
             {
                 _logger.LogError(e, "Lỗi khi đánh dấu danh sách thông báo đã đọc");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>Đánh dấu toàn bộ thông báo chưa đọc của người dùng đang đăng nhập.</summary>
+        /// <returns>Số thông báo được cập nhật.</returns>
+        [HttpPut("read-all")]
+        public async Task<IActionResult> MarkAllAsRead()
+        {
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userId)) return Unauthorized();
+
+                var updatedCount = await _userNotificationService.MarkAllAsReadAsync(userId);
+                return Ok(updatedCount);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Lỗi khi đánh dấu tất cả thông báo đã đọc");
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }

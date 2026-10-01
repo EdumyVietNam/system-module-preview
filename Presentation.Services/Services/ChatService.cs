@@ -8,6 +8,8 @@ using Presentation.Models;
 using Presentation.Repository.Interfaces;
 using Presentation.Services.Hubs;
 using Presentation.Services.Interfaces;
+using Presentation.Context.CoreDBModelContext;
+using System.Text.Json;
 
 namespace Presentation.Services.Services;
 
@@ -21,6 +23,7 @@ public class ChatService : IChatService
     private readonly IChatMessageRepository _messageRepository;
     private readonly IHubContext<ChatHub> _hubContext;
     private readonly ILogger<ChatService> _logger;
+    private readonly ApplicationDbContext _notificationDb;
 
     public ChatService(
         IApplicationUserRepository userRepository,
@@ -29,7 +32,8 @@ public class ChatService : IChatService
         IConversationRepository conversationRepository,
         IChatMessageRepository messageRepository,
         IHubContext<ChatHub> hubContext,
-        ILogger<ChatService> logger)
+        ILogger<ChatService> logger,
+        ApplicationDbContext notificationDb)
     {
         _userRepository = userRepository;
         _courseRepository = courseRepository;
@@ -38,6 +42,7 @@ public class ChatService : IChatService
         _messageRepository = messageRepository;
         _hubContext = hubContext;
         _logger = logger;
+        _notificationDb = notificationDb;
     }
 
     public async Task<ChatConversationVM> CreateOrGetAsync(
@@ -204,6 +209,24 @@ public class ChatService : IChatService
         conversation.LastMessageSnippet = content[..Math.Min(content.Length, 500)];
         conversation.UpdatedAt = now;
         _messageRepository.Add(message);
+        if (currentUserId == conversation.StudentId)
+        {
+            var actorName = await _notificationDb.Users.AsNoTracking()
+                .Where(user => user.Id == currentUserId)
+                .Select(user => user.FullName)
+                .FirstOrDefaultAsync(cancellationToken) ?? "Học viên";
+            _notificationDb.NotificationOutbox.Add(new NotificationOutbox
+            {
+                EventKey = $"chat:{message.ClientMessageId}:instructor:{conversation.InstructorId}",
+                RecipientUserId = conversation.InstructorId,
+                TypeCode = "CHAT_MESSAGE_RECEIVED",
+                Title = "Có tin nhắn mới",
+                Content = $"{actorName} đã gửi tin nhắn cho bạn.",
+                TemplateData = JsonSerializer.Serialize(new { actorName }),
+                EntityType = "ChatConversation",
+                EntityId = conversationId
+            });
+        }
 
         try
         {
