@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.18.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.17.0...v3.18.0) (2026-10-01)
+
+
+### Features
+
+* update db to tracking personal progress ([1f2dec4](https://github.com/EdumyVietNam/SystemManagementModule/commit/1f2dec4567daa8fd3a46997ca412c604c134e4a0))
+
 ## [3.17.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.16.0...v3.17.0) (2026-09-27)
 
 
