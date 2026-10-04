@@ -311,6 +311,7 @@ namespace Presentation.Context.CoreDBModelContext
             // === Course ===
             builder.Entity<Course>(entity =>
             {
+                entity.Property(e => e.HasCertificate).HasDefaultValue(false);
                 entity.HasIndex(e => e.CourseTypeId);
                 entity.HasIndex(e => e.CreatorId);
                 entity.HasIndex(e => e.TagId);
