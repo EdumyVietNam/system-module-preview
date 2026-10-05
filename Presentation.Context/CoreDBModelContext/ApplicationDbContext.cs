@@ -426,10 +426,6 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasIndex(e => e.ExamId);
                 entity.HasIndex(e => e.UserId);
 
-                entity.HasIndex(e => new { e.UserId, e.ExamId })
-                    .HasFilter("\"SubmitAt\" IS NULL AND \"Status\" <> -1")
-                    .IsUnique();
-
                 entity.HasOne(e => e.Exam)
                     .WithMany(e => e.Attempts)
                     .HasForeignKey(e => e.ExamId)

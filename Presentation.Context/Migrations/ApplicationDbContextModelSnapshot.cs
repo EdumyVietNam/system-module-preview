@@ -1757,10 +1757,6 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("UserId", "ExamId")
-                        .IsUnique()
-                        .HasFilter("\"SubmitAt\" IS NULL AND \"Status\" <> -1");
-
                     b.ToTable("ExamAttempts", t =>
                         {
                             t.HasCheckConstraint("CK_ExamAttempts_PassingScoreSnapshot_Range", "\"PassingScoreSnapshot\" IS NULL OR (\"PassingScoreSnapshot\" >= 0 AND \"PassingScoreSnapshot\" <= 10)");
