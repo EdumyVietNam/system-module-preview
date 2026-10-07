@@ -19,6 +19,7 @@ using Presentation.Extensions.AutofacDependencies;
 using Presentation.Extensions.AutoMapper;
 using Presentation.Models.Configurations;
 using Presentation.Services.Hubs;
+using Presentation.Services.Initialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,10 @@ builder.Services.Configure<SupabaseConfiguration>(
 
 builder.Services.Configure<InternalApiConfiguration>(
     builder.Configuration.GetSection("InternalApi"));
+
+builder.Services.Configure<BootstrapAdminOptions>(
+    builder.Configuration.GetSection(BootstrapAdminOptions.SectionName));
+builder.Services.AddScoped<IdentityBootstrapSeeder>();
 
 #endregion AppSettings Configuration
 
@@ -296,6 +301,18 @@ builder.Host.ConfigureContainer<ContainerBuilder>(build =>
 #endregion Autofac DI Configuration
 
 var app = builder.Build();
+
+try
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<IdentityBootstrapSeeder>()
+        .SeedAsync(app.Lifetime.ApplicationStopping);
+}
+catch (Exception exception)
+{
+    app.Logger.LogCritical(exception, "Startup role/admin initialization failed; API will not start.");
+    throw;
+}
 
 #region Middleware Pipeline
 
