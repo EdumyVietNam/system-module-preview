@@ -29,6 +29,21 @@ Backend API quản trị hệ thống cho nền tảng EDUMY. Module cung cấp 
 2. `appsettings.{Environment}.json`
 3. Environment variables
 
+### Khởi tạo role và admin
+
+Mỗi lần khởi động, API kiểm tra và bổ sung các role hệ thống còn thiếu, tài khoản admin theo email cấu hình và liên kết quyền `Admin`. Cấu hình trong `Presentation.SystemManagement.API/appsettings.json`:
+
+```json
+"BootstrapAdmin": {
+  "Email": "admin@edumy.com",
+  "Password": ""
+}
+```
+
+Điền mật khẩu đáp ứng quy tắc ASP.NET Identity trước khi khởi động nếu tài khoản chưa tồn tại. Mật khẩu chỉ được sử dụng để tạo mới; tài khoản đã tồn tại giữ nguyên mật khẩu, thông tin và trạng thái. Nếu thiếu quyền `Admin`, API bổ sung quyền đó. Đổi email cấu hình sẽ chọn một tài khoản bootstrap khác, không đổi tên hoặc xóa tài khoản trước đó. Có thể ghi đè cấu hình bằng appsettings theo môi trường hoặc biến môi trường `BootstrapAdmin__Email`, `BootstrapAdmin__Password`.
+
+Database phải có schema đã được áp dụng migration; API không tự chạy migration. Seeder dùng transaction và khóa PostgreSQL để phối hợp nhiều instance. Nếu cấu hình cần thiết thiếu/không hợp lệ hoặc quá trình seed thất bại, API dừng khởi động. Các migration và `HasData` cũ được giữ nguyên; nếu migration đã tạo admin cùng email, mật khẩu cấu hình không ghi đè mật khẩu tài khoản đó.
+
 ## Chạy local
 
 Restore package:

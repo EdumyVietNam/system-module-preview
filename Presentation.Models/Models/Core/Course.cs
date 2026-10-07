@@ -28,6 +28,11 @@ namespace Presentation.Models
         public decimal? PromotionPrice { get; set; }
 
         /// <summary>
+        /// Khóa học có cấp chứng chỉ hay không.
+        /// </summary>
+        public bool HasCertificate { get; set; } = false;
+
+        /// <summary>
         /// URL ảnh thumbnail đại diện khóa học
         /// </summary>
         [Column(TypeName = "varchar(500)")]

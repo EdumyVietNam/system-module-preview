@@ -1295,6 +1295,11 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<bool>("HasCertificate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
@@ -1751,10 +1756,6 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("ExamId");
 
                     b.HasIndex("UserId");
-
-                    b.HasIndex("UserId", "ExamId")
-                        .IsUnique()
-                        .HasFilter("\"SubmitAt\" IS NULL AND \"Status\" <> -1");
 
                     b.ToTable("ExamAttempts", t =>
                         {
