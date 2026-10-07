@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.18.0...v4.0.0) (2026-10-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* Chuyển sang giai đoạn cập nhật và bảo trì
+
+### Features
+
+* add field HasCertificate column in course entity ([16f3bf9](https://github.com/EdumyVietNam/SystemManagementModule/commit/16f3bf93f32e8ece96cd70d15609be8e1aeef86a))
+* Chuyển sang giai đoạn cập nhật và bảo trì ([3fbed02](https://github.com/EdumyVietNam/SystemManagementModule/commit/3fbed025291227d93cc395b656838488126acce8))
+
+
+### Bug Fixes
+
+* remove unique index in exam attemp ([8e0db51](https://github.com/EdumyVietNam/SystemManagementModule/commit/8e0db51553f5ca6271ac8cb201fdffbc01bc3f6a))
+
 ## [3.18.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.17.0...v3.18.0) (2026-10-01)
 
 
