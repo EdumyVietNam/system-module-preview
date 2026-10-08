@@ -1,3 +1,7 @@
+using System.Text.Json.Serialization;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Presentation.Context.CoreDBModelContext;
 using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +29,8 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly IMapper _mapper;
         private readonly IStringLocalizer _localizer;
         private readonly ICatLevelService _service;
+        private readonly ApplicationDbContext _dbContext;
+        private readonly IWebHostEnvironment _environment;
         private readonly IReferenceChecker _referenceChecker;
 
         public CatLevelController(
@@ -32,10 +38,14 @@ namespace Presentation.SystemManagement.API.Controllers
             IMapper mapper,
             ICatLevelService service,
             IReferenceChecker referenceChecker,
-            IStringLocalizerFactory stringLocalizerFactory)
+            IStringLocalizerFactory stringLocalizerFactory,
+            ApplicationDbContext dbContext,
+            IWebHostEnvironment environment)
         {
             _logger = logger;
             _mapper = mapper;
+            _dbContext = dbContext;
+            _environment = environment;
             _service = service;
             _referenceChecker = referenceChecker;
             _localizer = stringLocalizerFactory.Create("CatLevelController", "Presentation.SystemManagement.API");
@@ -207,6 +217,178 @@ namespace Presentation.SystemManagement.API.Controllers
                 _logger.LogError(ex, "Lỗi xóa trình độ học vấn {LevelId}", id);
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
+        }
+
+        /// <summary>
+        /// Seed trình độ từ dữ liệu đóng gói cùng ứng dụng.
+        /// Endpoint hỗ trợ chạy lại an toàn bằng cách upsert theo mã chính xác.
+        /// </summary>
+        /// <param name="cancellationToken">Token huỷ request.</param>
+        /// <returns>Số lượng bản ghi đã thêm, cập nhật hoặc giữ nguyên.</returns>
+        [HttpPost("[action]")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+        public async Task<IActionResult> Seed(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var seedDirectory = Path.Combine(_environment.ContentRootPath, "Data", "Seeds");
+                var seedPath = Path.Combine(seedDirectory, "cat_level.json");
+                if (!System.IO.File.Exists(seedPath))
+                {
+                    _logger.LogError("Không tìm thấy dữ liệu seed trình độ tại {SeedPath}", seedPath);
+                    return StatusCode(500, _localizer["interal_server_error"].Value);
+                }
+
+                List<LevelSeedItem> items;
+                try
+                {
+                    items = await DeserializeSeedFileAsync(seedPath, cancellationToken);
+                }
+                catch (JsonException e)
+                {
+                    _logger.LogWarning(e, "Không thể đọc dữ liệu seed trình độ");
+                    return BadRequest(new
+                    {
+                        Message = "Dữ liệu seed trình độ không hợp lệ.",
+                        Errors = new[] { e.Message }
+                    });
+                }
+
+                var validationErrors = ValidateSeedData(items);
+                if (validationErrors.Count > 0)
+                {
+                    _logger.LogWarning("Dữ liệu seed trình độ không hợp lệ: {ValidationErrors}",
+                        string.Join("; ", validationErrors));
+                    return BadRequest(new
+                    {
+                        Message = "Dữ liệu seed trình độ không hợp lệ.",
+                        Errors = validationErrors
+                    });
+                }
+
+                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+                try
+                {
+                    var existingEntities = await _dbContext.CAT_Levels
+                        .Where(x => x.Code != null && x.Code != string.Empty)
+                        .ToListAsync(cancellationToken);
+                    var entitiesByCode = existingEntities.ToDictionary(x => x.Code!, StringComparer.Ordinal);
+                    var itemInserted = 0;
+                    var itemUpdated = 0;
+                    var itemUnchanged = 0;
+                    foreach (var item in items.OrderBy(x => x.Code, StringComparer.Ordinal))
+                    {
+                        if (!entitiesByCode.TryGetValue(item.Code, out var entity))
+                        {
+                            entity = CreateSeedEntity(item);
+                            _dbContext.CAT_Levels.Add(entity);
+                            entitiesByCode.Add(item.Code, entity);
+                            itemInserted++;
+                            continue;
+                        }
+                        if (ApplySeedValues(entity, item))
+                            itemUpdated++;
+                        else
+                            itemUnchanged++;
+                    }
+                    await _dbContext.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return Ok(new { Inserted = itemInserted, Updated = itemUpdated, Unchanged = itemUnchanged, Total = items.Count });
+                }
+                catch
+                {
+                    try
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        _logger.LogError(rollbackException, "Lỗi khi rollback transaction seed trình độ");
+                    }
+                    throw;
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Lỗi khi seed dữ liệu trình độ");
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        private static async Task<List<LevelSeedItem>> DeserializeSeedFileAsync(
+            string path, CancellationToken cancellationToken)
+        {
+            await using var stream = System.IO.File.OpenRead(path);
+            return await JsonSerializer.DeserializeAsync<List<LevelSeedItem>>(stream, cancellationToken: cancellationToken)
+                ?? throw new JsonException($"Không thể đọc dữ liệu seed từ {path}.");
+        }
+
+        private static List<string> ValidateSeedData(IReadOnlyList<LevelSeedItem> items)
+        {
+            var errors = new List<string>();
+            var codes = new HashSet<string>(StringComparer.Ordinal);
+            if (items.Count == 0) errors.Add("Danh sách trình độ không được rỗng.");
+            foreach (var item in items)
+            {
+                ValidateCommonSeedItem(item, codes, errors);
+            }
+            return errors;
+        }
+
+        private static void ValidateCommonSeedItem(LevelSeedItem? item, ISet<string> codes, ICollection<string> errors)
+        {
+            if (item == null) { errors.Add("Bản ghi seed không được null."); return; }
+            if (string.IsNullOrWhiteSpace(item.Code)) errors.Add("Bản ghi thiếu code.");
+            else
+            {
+                if (item.Code.Length > 50) errors.Add($"Code {item.Code} vượt quá 50 ký tự.");
+                if (!codes.Add(item.Code)) errors.Add($"Mã bị trùng: {item.Code}.");
+            }
+            if (string.IsNullOrWhiteSpace(item.Name)) errors.Add($"Bản ghi {item.Code} thiếu name.");
+            else if (item.Name.Length > 255) errors.Add($"Tên của bản ghi {item.Code} vượt quá 255 ký tự.");
+            if (item.Status != GeneralStatus.Active && item.Status != GeneralStatus.InActive)
+                errors.Add($"Trạng thái của {item.Code} thiếu hoặc không hợp lệ.");
+            if (!item.IsDefault.HasValue || !item.SortOrder.HasValue)
+                errors.Add($"Bản ghi {item.Code} thiếu isDefault hoặc sortOrder.");
+        }
+
+        private static CAT_Level CreateSeedEntity(LevelSeedItem item)
+            => new()
+            {
+                Code = item.Code,
+                Name = item.Name,
+                CreatedBy = "system:level-seed",
+                Status = item.Status!.Value,
+                IsDefault = item.IsDefault!.Value,
+                SortOrder = item.SortOrder!.Value
+            };
+
+        private static bool ApplySeedValues(CAT_Level entity, LevelSeedItem item)
+        {
+            var hasChanges = !string.Equals(entity.Name, item.Name, StringComparison.Ordinal)
+                || entity.Status != item.Status!.Value
+                || entity.IsDefault != item.IsDefault!.Value
+                || entity.SortOrder != item.SortOrder!.Value;
+            if (!hasChanges) return false;
+            entity.Name = item.Name;
+            entity.Status = item.Status!.Value;
+            entity.IsDefault = item.IsDefault!.Value;
+            entity.SortOrder = item.SortOrder!.Value;
+            return true;
+        }
+
+        private sealed class LevelSeedItem
+        {
+            [JsonPropertyName("code")]
+            public string Code { get; init; } = string.Empty;
+            [JsonPropertyName("name")]
+            public string Name { get; init; } = string.Empty;
+            [JsonPropertyName("status")]
+            public GeneralStatus? Status { get; init; }
+            [JsonPropertyName("isDefault")]
+            public bool? IsDefault { get; init; }
+            [JsonPropertyName("sortOrder")]
+            public int? SortOrder { get; init; }
         }
     }
 }

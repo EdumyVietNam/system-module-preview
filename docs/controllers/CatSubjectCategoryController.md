@@ -68,3 +68,19 @@ DELETE chỉ đổi status thành Deleted; không xóa dây chuyền. Chặn xó
 GET route gốc đổi từ danh sách chứa cả cha/con sang mảng mục gốc với children, đồng thời chỉ lấy Active. Pagination đổi từ chia trang từng bản ghi sang chia trang từng cha; frontend phải dùng cấu trúc cây và tổng số cha mới.
 
 Không migration và không tự sửa dữ liệu cũ. Cây chỉ hiển thị mục gốc và con trực tiếp hợp lệ. Mục mồ côi/cấp sâu chưa Deleted vẫn có thể tra theo ID để chỉnh ParentId. Cấu trúc được kiểm tra tại service của các endpoint này; các đường ghi khác hoặc ghi trực tiếp DB phải tuân thủ cùng quy tắc.
+
+## POST /SubjectCategory/Seed
+
+Đường dẫn: `/system-module/api/v2/SubjectCategory/Seed`. Không nhận body. Action có policy AdminOrMaintainer, giống CatProvinceController.Seed. Đọc file cố định tại ContentRootPath/Data/Seeds; kiểm tra file tồn tại trước khi mở.
+
+Đọc cây trong subjectCategory.json; lưu cha trước để lấy ID, rồi đồng bộ con theo ParentId. Đồng bộ name, status, isDefault, sortOrder. Chặn cấp thứ ba khi mục sẽ trở thành con còn con chưa Deleted ngoài file.
+
+Upsert theo mã chính xác bằng StringComparer.Ordinal: không chuẩn hóa, không trim, không đổi hoa/thường. Ví dụ MASTER và master là hai mã khác nhau. Tên giữ nguyên nội dung file. Lấy cả bản ghi Deleted có code khác null/rỗng; mã tồn tại được cập nhật theo file, có thể phục hồi Deleted. Giữ ID, CreatedAt, CreatedBy và Description; không thay đổi các mục ngoài file. Mục mới có CreatedBy là system:subject-category-seed.
+
+DTO với JsonPropertyName và các helper DeserializeSeedFileAsync, ValidateSeedData, CreateSeedEntity, ApplySeedValues được đặt riêng trong controller, theo cấu trúc Province. Kiểm tra danh sách không rỗng, code/name bắt buộc, giới hạn 50/255 ký tự, mã trùng chính xác và trường seed hợp lệ; SubjectCategory tối đa 2 cấp.
+
+Một transaction bao trọn thao tác; khi lỗi gọi RollbackAsync(CancellationToken.None), log riêng nếu rollback lỗi, rồi trả 500 theo catch ngoài như Province. Hủy request cũng đi qua xử lý lỗi này. Dữ liệu không đổi được đếm Unchanged và không ghi timestamp cập nhật.
+
+Response data có parents và children, mỗi nhóm gồm inserted, updated, unchanged, total. Giữ envelope hiện có.
+
+File thiếu/lỗi đọc/lỗi DB hoặc hủy request trả 500 interal_server_error đã localize. JSON sai hoặc validation thất bại trả 400 với Message và Errors tiếng Việt theo mẫu Province. Không tự seed khi khởi động.

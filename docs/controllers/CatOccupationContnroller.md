@@ -94,3 +94,19 @@ Tra ID, `404` nếu không có (`id <= 0` có thể trả 500 như GET theo ID);
 GET tập hợp trả **cả node cha lẫn node con** trong mảng ngoài; `parent` và `children` liên kết đối tượng. Serializer bỏ qua chu trình nên một nhánh lồng có thể bị cắt. FE nên dùng `id`/`parentId` để dựng cây ổn định và tránh hiển thị trùng node. GET theo ID chỉ map đối tượng đơn, không dựng đầy đủ cây.
 
 Controller nằm trong file `CatOccupationContnroller.cs` nhưng route là `/Occupation`. POST nhận `parentId` từ `CatOccupationVM` nhưng `OccupationCreate` dùng cho PUT không có field này, nên không đổi được cha qua PUT. Action POST không kiểm tra cha tồn tại, độ sâu hay chu trình; lỗi FK hoặc dữ liệu cây không hợp lệ có thể xuất hiện như 500.
+
+## POST /Occupation/Seed
+
+Đường dẫn: `/system-module/api/v2/Occupation/Seed`. Không nhận body. Action có policy AdminOrMaintainer, giống CatProvinceController.Seed. Đọc file cố định tại ContentRootPath/Data/Seeds; kiểm tra file tồn tại trước khi mở.
+
+Đọc dictionary trong occupation.json; key tiếng Anh là Code, value tiếng Việt là Name. Đồng bộ mục gốc Active, isDefault false; sortOrder tăng từng 10 theo key sắp Ordinal.
+
+Upsert theo mã chính xác bằng StringComparer.Ordinal: không chuẩn hóa, không trim, không đổi hoa/thường. Ví dụ MASTER và master là hai mã khác nhau. Tên giữ nguyên nội dung file. Lấy cả bản ghi Deleted có code khác null/rỗng; mã tồn tại được cập nhật theo file, có thể phục hồi Deleted. Giữ ID, CreatedAt, CreatedBy và Description; không thay đổi các mục ngoài file. Mục mới có CreatedBy là system:occupation-seed.
+
+DTO với JsonPropertyName và các helper DeserializeSeedFileAsync, ValidateSeedData, CreateSeedEntity, ApplySeedValues được đặt riêng trong controller, theo cấu trúc Province. Kiểm tra danh sách không rỗng, code/name bắt buộc, giới hạn 50/255 ký tự, mã trùng chính xác và trường seed hợp lệ; SubjectCategory tối đa 2 cấp.
+
+Một transaction bao trọn thao tác; khi lỗi gọi RollbackAsync(CancellationToken.None), log riêng nếu rollback lỗi, rồi trả 500 theo catch ngoài như Province. Hủy request cũng đi qua xử lý lỗi này. Dữ liệu không đổi được đếm Unchanged và không ghi timestamp cập nhật.
+
+Response data gồm inserted, updated, unchanged, total. Giữ envelope hiện có.
+
+File thiếu/lỗi đọc/lỗi DB hoặc hủy request trả 500 interal_server_error đã localize. JSON sai hoặc validation thất bại trả 400 với Message và Errors tiếng Việt theo mẫu Province. Không tự seed khi khởi động.
