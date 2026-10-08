@@ -1,0 +1,51 @@
+[
+  {
+    "code": "INTERMEDIATE",
+    "name": "Trung cấp",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 10
+  },
+  {
+    "code": "COLLEGE",
+    "name": "Cao đẳng",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 20
+  },
+  {
+    "code": "UNIVERSITY",
+    "name": "Đại học",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 30
+  },
+  {
+    "code": "MASTER",
+    "name": "Thạc sĩ",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 40
+  },
+  {
+    "code": "DOCTORATE",
+    "name": "Tiến sĩ",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 50
+  },
+  {
+    "code": "ASSOCIATE_PROFESSOR",
+    "name": "Phó giáo sư",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 60
+  },
+  {
+    "code": "PROFESSOR",
+    "name": "Giáo sư",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 70
+  }
+]
