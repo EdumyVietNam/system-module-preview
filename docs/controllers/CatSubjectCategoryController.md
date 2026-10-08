@@ -1,101 +1,70 @@
-# CatSubjectCategoryController — Danh mục môn học
+# SubjectCategory — Danh mục môn học, cây 2 cấp
 
-**Nguồn:** `Presentation.SystemManagement.API/Controllers/CatSubjectCategoryController.cs` · **Route gốc:** `/system-module/api/v2/SubjectCategory` · **Cập nhật tài liệu:** 2026-09-27.
+Nguồn: `Presentation.SystemManagement.API/Controllers/CatSubjectCategoryController.cs`. Route gốc: `/system-module/api/v2/SubjectCategory`. Cập nhật: 2026-10-08.
 
-## Nghiệp vụ và quyền truy cập
+## Quyền và response
 
-Quản lý danh mục môn học. Bản ghi danh mục có `status` số: `-1` Deleted, `0` InActive, `1` Active. DELETE là xóa mềm, chỉ chuyển `status` sang `-1` sau khi kiểm tra tham chiếu; không xóa dữ liệu vật lý. GET tập hợp: Không cần JWT. Các endpoint còn lại: JWT role `Admin` hoặc `Maintainer`. Riêng GET theo ID có thể trả cả bản ghi đã Deleted vì action không lọc trạng thái.
+GET route gốc không cần JWT. Các endpoint còn lại cần JWT theo policy AdminOrMaintainer. Giữ envelope hiện có: response có dữ liệu là `{"success":true,"error":"","data":...}`; DELETE thành công HTTP 200 body rỗng. JSON camelCase; POST/PUT nhận application/json. Lỗi nghiệp vụ được localize theo vi/en.
 
-Base URL trên là đường dẫn đầy đủ từ `Program.cs` và `RoutingConfiguration`. JSON dùng camelCase. Response thành công có dạng `{"success":true,"error":"","data":...}` nếu action trả object; `Ok()` không payload trả HTTP 200 body rỗng. Lỗi action trả object/string được bọc thành `{"success":false,"error":"...","data":...}`. Lỗi xác thực 401/403 từ middleware có thể không theo envelope. `Content-Type: application/json` cho POST/PUT. Thông điệp lỗi lấy từ resource localizer theo culture `vi`/`en`; key nêu dưới đây là key trong code, không phải chuỗi luôn trả về.
-
-## Hợp đồng dữ liệu
-
-### `CatSubjectCategoryVM` — GET, POST và response
-
-| Field JSON | Kiểu C# / JSON | Ghi chú |
-|---|---|---|
-| `id` | `integer` | ID bản ghi; path ID ưu tiên ở PUT/DELETE |
-| `code` | `string` | Mã danh mục; POST kiểm tra trùng mã |
-| `name` | `string` | Tên hiển thị |
-| `description` | `string?` | Mô tả |
-| `parentId` | `integer?` | ID cha, null là node gốc |
-| `parent` | `CatSubjectCategoryVM?` | Đối tượng cha khi GET tập hợp; có thể null |
-| `isDefault` | `boolean` | Có phải lựa chọn mặc định |
-| `sortOrder` | `integer` | Thứ tự hiển thị |
-| `status` | `number` | -1 Deleted, 0 InActive, 1 Active |
-| `createdAt` | `date-time` | Thời điểm tạo; có thể do server ghi |
-| `children` | `array<CatSubjectCategoryVM>?` | Danh sách con khi GET tập hợp; có thể null |
-
-POST nhận chính view model này. `id` thường để 0; `createdAt` có thể được AutoMapper ghi vào entity và nhánh lưu đồng bộ không tự gán lại thời gian tạo. Gửi ISO UTC hợp lệ hoặc phối hợp backend để server tự gán; không gửi `DateTime.MinValue`. View model không đặt mặc định Active cho `status`: bỏ field này trong POST thường dẫn đến giá trị enum 0 (InActive). FE cần gửi `status:1` khi muốn mục xuất hiện như Active. Không có validation annotation rõ ràng trên view model; ràng buộc DB khác có thể gây 500 nếu payload không hợp lệ.
-
-### `SubjectCategoryCreate` — PUT
-
-| Field JSON | Kiểu C# / JSON | Ghi chú |
-|---|---|---|
-| `id` | `integer, mặc định 0` | ID bản ghi; path ID ưu tiên ở PUT/DELETE |
-| `code` | `string?` | Mã danh mục; POST kiểm tra trùng mã |
-| `name` | `string?` | Tên hiển thị |
-| `description` | `string?` | Mô tả |
-| `createdAt` | `ISO 8601 UTC?` | Thời điểm tạo; có thể do server ghi |
-| `createdBy` | `string?` | Người tạo |
-| `status` | `number (-1/0/1)` | -1 Deleted, 0 InActive, 1 Active |
-| `parentId` | `integer?` | ID cha, null là node gốc |
-| `isDefault` | `boolean` | Có phải lựa chọn mặc định |
-| `sortOrder` | `integer` | Thứ tự hiển thị |
-
-Nếu kiểu PUT kế thừa `BaseCreateModel`, body có cả `id`, `createdAt`, `createdBy` dù path ID mới là ID tra cứu. Mapper có thể ghi các field này vào entity, trừ các mapping được bỏ qua; frontend nên giữ giá trị gốc khi gửi hoặc xác nhận với backend nếu chỉ muốn sửa một phần. PUT là cập nhật toàn bộ DTO, không phải PATCH.
-
-### Phân trang chung
-
-`PagingRequest`: `{"pageNumber":1,"pageSize":10,"keyword":null,"sortBy":null,"isDescending":false}`. `pageSize` mặc định 10, server ép về 20 khi >20 và về 10 khi <1. Response `data` là `{"pageNumber":1,"totalRecords":0,"records":[]}`, không có `pageSize`/`totalPages`. `pageNumber` trả nguyên giá trị request; số nhỏ hơn 1 không được chuẩn hóa ở phép Skip. `sortBy` và `isDescending` hiện không được áp dụng; server sắp xếp `createdAt` giảm dần, sau đó `id` giảm dần. Response phân trang là danh sách phẳng, khác GET tập hợp dựng cây.
+`status`: -1 Deleted, 0 InActive, 1 Active. Danh sách quản trị lấy mọi mục chưa Deleted. GET công khai chỉ lấy cha Active và con Active; con có cha không Active không xuất hiện.
 
 ## Endpoint
 
-| Method | Path | Quyền | Body | `data` thành công |
-|---|---|---|---|---|
-| GET | `/system-module/api/v2/SubjectCategory` | Không cần JWT | Không | `CatSubjectCategoryVM[]` |
-| POST | `/system-module/api/v2/SubjectCategory/Pagination` | JWT role `Admin` hoặc `Maintainer` | `PagingRequest` | `PagingResponse<CatSubjectCategoryVM>` |
-| GET | `/system-module/api/v2/SubjectCategory/{id}` | JWT role `Admin` hoặc `Maintainer` | Không | `CatSubjectCategoryVM` |
-| POST | `/system-module/api/v2/SubjectCategory` | JWT role `Admin` hoặc `Maintainer` | `CatSubjectCategoryVM` | `CatSubjectCategoryVM` (HTTP 200) |
-| PUT | `/system-module/api/v2/SubjectCategory/{id}` | JWT role `Admin` hoặc `Maintainer` | `SubjectCategoryCreate` | `CatSubjectCategoryVM` |
-| DELETE | `/system-module/api/v2/SubjectCategory/{id}` | JWT role `Admin` hoặc `Maintainer` | Không | HTTP 200, body rỗng |
+| Method | Path tương đối | Body | Dữ liệu thành công |
+|---|---|---|---|
+| GET | `/` | — | Cây Active |
+| GET | `/GetTree` | — | Cây chưa Deleted |
+| GET | `/GetParents` | — | Danh sách phẳng mục gốc chưa Deleted |
+| GET | `/GetChildren/{parentId}` | — | Danh sách phẳng con trực tiếp chưa Deleted |
+| GET | `/{id}` | — | Mục chưa Deleted; mục gốc kèm con trực tiếp |
+| POST | `/Pagination` | PagingRequest | PagingResponse với records là cây |
+| POST | `/` | CatSubjectCategoryVM | Mục vừa tạo, HTTP 200 |
+| PUT | `/{id}` | SubjectCategoryCreate | Mục vừa cập nhật, HTTP 200 |
+| DELETE | `/{id}` | — | HTTP 200 body rỗng |
 
+## Hợp đồng cây và phân trang
 
-### GET tập hợp
+`CatSubjectCategoryVM`: `id`, `code`, `name`, `description`, `parentId`, `parent`, `isDefault`, `sortOrder`, `status`, `createdAt`, `children`.
 
-Lọc `status != -1` (gồm Active và InActive); thứ tự node gốc trước node con, trong mỗi nhóm theo `createdAt` tăng dần. Trả mảng rỗng khi không có dữ liệu. Tên action `GetActive` không đảm bảo chỉ trạng thái Active ở các controller lọc `!= Deleted`.
+Cây chỉ trả mục gốc ở mảng ngoài; `children` chứa con trực tiếp. Mục gốc không có con trả `children: []`; mục con/danh sách phẳng trả `children: null`. `parent` luôn null, quan hệ cha được biểu diễn bằng `parentId`. Không tạo vòng tham chiếu và không lặp con ở mảng ngoài. Danh sách thường và danh sách con sắp theo sortOrder tăng dần (null coi là 0), rồi id tăng dần.
 
-### POST Pagination
+Ví dụ data cây:
 
-Tìm `keyword` không phân biệt dấu tiếng Việt trên `name`. Lọc bản ghi `status != Deleted`; tổng trả về là **tổng sau lọc keyword**. `sortBy` và `isDescending` hiện không được áp dụng; server sắp xếp `createdAt` giảm dần, sau đó `id` giảm dần. Response phân trang là danh sách phẳng, khác GET tập hợp dựng cây. Body null: các action có kiểm tra trả 400 `invalid_request`; `[ApiController]` có thể chặn body thiếu trước action.
+```json
+[{"id":1,"parentId":null,"parent":null,"children":[{"id":2,"parentId":1,"parent":null,"children":null}]}]
+```
 
-### GET theo ID
+`PagingRequest`: `{"pageNumber":1,"pageSize":10,"keyword":null,"sortBy":null,"isDescending":false}`. PageNumber nhỏ hơn 1 được chuẩn hóa thành 1. PageSize mặc định 10, nhỏ hơn 1 trở về 10, lớn hơn 20 bị giới hạn 20.
 
-`id` là số nguyên trong path. `200` trả `CatSubjectCategoryVM`; `404` với key `subject_category_not_found` khi không tìm thấy. Với `id <= 0`, repository có thể ném lỗi và action trả 500 thay vì 404. Bộ lọc trạng thái theo ID: không kiểm tra Deleted.
+Tìm keyword trên tên cha hoặc tên con, dùng chuẩn hóa tiếng Việt hiện có. Khi khớp, trả đầy đủ con chưa Deleted của cha đó. Phân trang theo cha; TotalRecords đếm số cha sau tìm kiếm. Trang vượt phạm vi trả records rỗng, tổng vẫn đúng. Response: `{"pageNumber":1,"totalRecords":2,"records":[...]}`.
 
-### POST tạo
+Không truyền sortBy: sắp cha theo createdAt giảm dần, rồi id giảm dần. SortBy hỗ trợ `id`, `code`, `name`, `sortOrder`, `createdAt`, không phân biệt hoa/thường; isDescending quyết định chiều sắp, id tăng dần làm tiêu chí phụ. SortBy không hợp lệ trả 400.
 
-Nhận `CatSubjectCategoryVM`. Kiểm tra trùng `code` với bản ghi chưa Deleted (so khớp chuẩn hóa tiếng Việt) và trả `400` key `subject_category_code_duplicate`; thành công lưu entity và trả 200 cùng bản ghi vừa tạo. Không có kiểm tra bắt buộc cho từng field trong action.
+## Tạo và cập nhật
 
-### PUT cập nhật
+POST giữ body CatSubjectCategoryVM. Chỉ ghi `code`, `name`, `description`, `parentId`, `isDefault`, `sortOrder`, `status`. ID và createdAt do server cấp; parent/children trong request bị bỏ qua. Bỏ status ở POST vẫn có giá trị mặc định VM là InActive; gửi `status: 1` để tạo Active.
 
-Tra ID, không tồn tại trả `404` `subject_category_not_found`; body null trả `400` `invalid_request` nếu action chạy. Map các field từ `SubjectCategoryCreate` vào entity, lưu và trả bản ghi mới. Đa số controller không kiểm tra trùng code khi PUT.
+PUT giữ body SubjectCategoryCreate, gồm các trường nghiệp vụ trên cùng id/createdAt/createdBy kế thừa; các trường ID và thông tin tạo trong body không được ghi. ID path xác định bản ghi. PUT cập nhật toàn bộ trường nghiệp vụ, không phải PATCH.
 
-### DELETE
+Code và name bắt buộc, được trim; giới hạn lần lượt 50 và 255 ký tự. POST/PUT chỉ nhận status 0 hoặc 1; xóa phải dùng DELETE. Mã được kiểm tra trùng bằng chuẩn hóa tiếng Việt, bao gồm cả bản ghi Deleted để phù hợp unique index toàn bảng. PUT loại trừ chính bản ghi đang sửa.
 
-Tra ID, `404` nếu không có (`id <= 0` có thể trả 500 như GET theo ID); tham chiếu đang tồn tại trả `400` `subject_category_is_inuse`; nếu qua kiểm tra thì đặt `status=-1` và trả 200 body rỗng. Thao tác này có thể ảnh hưởng hiển thị ở các API tham chiếu đến danh mục.
+ParentId null là mục gốc. Nếu có parentId, cha phải tồn tại, chưa Deleted và là mục gốc. Không cho tự làm cha, chọn mục con làm cha hoặc chuyển mục còn con chưa Deleted xuống cấp con. Cho phép chuyển con giữa các mục gốc và đưa con lên gốc. Cha InActive vẫn hợp lệ trong quản trị.
 
-## Lỗi và lưu ý triển khai
+## Xóa mềm và lỗi
 
-- `400`: request sai/null theo action, code trùng, code thiếu nếu có, hoặc không thể xóa vì tham chiếu.
-- `401`: thiếu/không hợp lệ JWT ở endpoint bảo vệ; `403`: JWT không đủ role.
-- `404`: ID không tồn tại theo lookup nêu trên.
-- `500`: ngoại lệ không dự kiến được action bắt và trả chuỗi localize key `interal_server_error` (chính tả trong code); không suy diễn nguyên nhân chỉ từ status.
-- `sortBy`/`isDescending` xuất hiện trong DTO nhưng các action ở controller này chưa áp dụng. Dùng `totalRecords` đúng theo mô tả riêng của Pagination ở trên.
+DELETE chỉ đổi status thành Deleted; không xóa dây chuyền. Chặn xóa nếu còn mục con hoặc khóa học chưa Deleted; tham chiếu đã Deleted không chặn.
 
+- 400 `invalid_request`: ID không dương, request null, thiếu code/name, quá giới hạn độ dài, status hoặc sortBy không hợp lệ.
+- 400 `subject_category_code_duplicate`: mã trùng, kể cả mã của mục đã Deleted.
+- 400 `subject_category_parent_invalid`: cha không hợp lệ; GetChildren nhận ID của mục con.
+- 400 `subject_category_has_children`: chuyển mục còn con xuống cấp con.
+- 400 `subject_category_is_inuse`: xóa mục còn tham chiếu chưa Deleted.
+- 404 `subject_category_not_found`: bản ghi không tồn tại hoặc đã Deleted.
+- 401/403: xác thực/phân quyền như hiện có.
+- 500 `interal_server_error`: ngoại lệ ngoài dự kiến.
 
-### Cấu trúc cây của GET tập hợp
+## Tương thích và dữ liệu cũ
 
-GET tập hợp trả cả node cha và node con trong mảng ngoài, mỗi node có thể có `parent`/`children`; FE dùng `id`/`parentId` để dựng cây không trùng. Serializer bỏ qua chu trình nên object lồng có thể bị cắt. Pagination trả danh sách phẳng và không ghép `children`.
+GET route gốc đổi từ danh sách chứa cả cha/con sang mảng mục gốc với children, đồng thời chỉ lấy Active. Pagination đổi từ chia trang từng bản ghi sang chia trang từng cha; frontend phải dùng cấu trúc cây và tổng số cha mới.
 
-POST/PUT map `parentId` nhưng action không kiểm tra cha tồn tại hoặc chu trình. FE nên chọn ID cha hợp lệ; lỗi FK hoặc cấu trúc không hợp lệ có thể xuất hiện như 500.
+Không migration và không tự sửa dữ liệu cũ. Cây chỉ hiển thị mục gốc và con trực tiếp hợp lệ. Mục mồ côi/cấp sâu chưa Deleted vẫn có thể tra theo ID để chỉnh ParentId. Cấu trúc được kiểm tra tại service của các endpoint này; các đường ghi khác hoặc ghi trực tiếp DB phải tuân thủ cùng quy tắc.

@@ -46,4 +46,6 @@
   <data name="subject_category_is_inuse" xml:space="preserve">
     <value>Subject category is in use, cannot delete.</value>
   </data>
+  <data name="subject_category_parent_invalid" xml:space="preserve"><value>Invalid parent category; select a non-deleted root category.</value></data>
+  <data name="subject_category_has_children" xml:space="preserve"><value>A category with children cannot become a child category.</value></data>
 </root>
