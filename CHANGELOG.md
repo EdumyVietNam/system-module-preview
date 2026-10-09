@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.0.0...v4.1.0) (2026-10-09)
+
+
+### Features
+
+* add seed enpoint ([b56fa7f](https://github.com/EdumyVietNam/SystemManagementModule/commit/b56fa7ff72e4a778b0d1b644eab768acc34a3fd1))
+* **chat:** close hub on auth expiration ([e8a7003](https://github.com/EdumyVietNam/SystemManagementModule/commit/e8a700300da8f00aafc49476b281f58970369a6a))
+* restructor exam category ([fa3a59f](https://github.com/EdumyVietNam/SystemManagementModule/commit/fa3a59f2584994a8c10442b0e3678f36e4a2f12a))
+
+
+### Bug Fixes
+
+* **chat:** allow zero forward cursor for message paging ([510f15c](https://github.com/EdumyVietNam/SystemManagementModule/commit/510f15c609e986b5c4c00f5a4b73f0f2e6662081))
+* **chat:** return structured send-disabled error response ([eeb1de6](https://github.com/EdumyVietNam/SystemManagementModule/commit/eeb1de6cf454695e02154a8cb4bfecc99327a4d4))
+* **chat:** scope advisory lock to PostgreSQL provider ([f9c96db](https://github.com/EdumyVietNam/SystemManagementModule/commit/f9c96db3543890991111e966cb680af4b633dd51))
+* optimize chat flow ([1b20654](https://github.com/EdumyVietNam/SystemManagementModule/commit/1b20654facf2e1d5255f0cedf4b365464fba8ac9))
+
 ## [4.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.18.0...v4.0.0) (2026-10-07)
 
 
