@@ -192,7 +192,7 @@ public class ChatService : IChatService
         // Serialize sends for one room so its last-message metadata cannot move backwards.
         await using var transaction = _notificationDb.Database.IsRelational()
             ? await _notificationDb.Database.BeginTransactionAsync(cancellationToken) : null;
-        if (transaction is not null)
+        if (_notificationDb.Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL")
             await _notificationDb.Database.ExecuteSqlInterpolatedAsync(
                 $"SELECT pg_advisory_xact_lock(73421, {conversationId})", cancellationToken);
         var conversation = await GetParticipantConversationAsync(
