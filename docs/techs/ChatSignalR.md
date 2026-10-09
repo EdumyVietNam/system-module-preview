@@ -41,3 +41,11 @@ Nên tạo duy nhất một `HubConnection` cho mỗi phiên đăng nhập, đă
 ## Ngoài phạm vi MVP
 
 Attachment, sửa/xóa message, typing, presence và push notification khi offline chưa thuộc luồng này.
+
+## Inbox and recovery
+
+Conversation responses include `canSendMessage` and `sendDisabledReason`. History stays readable to participants after enrollment becomes inactive; both sides cannot send until active enrollment, course and participants are restored. Instructor ownership changes lock old rooms.
+
+`GET /Chat/unread-count` returns the total unread messages across active participant rooms. Inbox orders by last activity then ID. Message history accepts either `beforeMessageId` (older) or `afterMessageId` (newer), never both. Forward results are ascending; `nextCursor` continues in the requested direction.
+
+Both sender roles create recipient notifications with `/messages/{conversationId}` links in the message transaction. Sends serialize per room using a PostgreSQL transaction advisory lock. Same UUID and content retries return the existing message; changed content yields conflict. Read events publish only when rows changed.

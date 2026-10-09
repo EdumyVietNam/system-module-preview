@@ -74,7 +74,7 @@ public class ChatService : IChatService
 
             var unreadCount = await _messageRepository.GetUnreadCountAsync(
                 existing.Id, currentUserId, cancellationToken);
-            return MapConversation(existing, currentUserId, unreadCount);
+            return await MapConversationAsync(existing, currentUserId, unreadCount, cancellationToken);
         }
 
         var conversation = new Conversation
@@ -93,14 +93,15 @@ public class ChatService : IChatService
             var created = await _conversationRepository.GetForParticipantAsync(
                 conversation.Id, currentUserId, false, cancellationToken)
                 ?? throw new ChatServiceException(ChatError.ConversationNotFound);
-            return MapConversation(created, currentUserId, 0);
+            return await MapConversationAsync(created, currentUserId, 0, cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (exception.InnerException is Npgsql.PostgresException { SqlState: "23505" })
         {
+            _notificationDb.ChangeTracker.Clear();
             existing = await _conversationRepository.GetByParticipantsAsync(
                 currentUserId, course.CreatorId, courseId, false, cancellationToken);
             if (existing is null) throw;
-            return MapConversation(existing, currentUserId, 0);
+            return await MapConversationAsync(existing, currentUserId, await _messageRepository.GetUnreadCountAsync(existing.Id, currentUserId, cancellationToken), cancellationToken);
         }
     }
 
@@ -119,15 +120,16 @@ public class ChatService : IChatService
         var unreadCounts = await _messageRepository.GetUnreadCountsAsync(
             page.Records.Select(x => x.Id).ToList(), currentUserId, cancellationToken);
 
+        var records = new List<ChatConversationVM>();
+        foreach (var item in page.Records)
+            records.Add(await MapConversationAsync(item, currentUserId, unreadCounts.GetValueOrDefault(item.Id), cancellationToken));
+
         return new ChatConversationPagingVM
         {
             PageNumber = pageNumber,
             PageSize = pageSize,
             TotalRecords = page.TotalRecords,
-            Records = page.Records.Select(x => MapConversation(
-                x,
-                currentUserId,
-                unreadCounts.GetValueOrDefault(x.Id))).ToList()
+            Records = records
         };
     }
 
@@ -141,7 +143,7 @@ public class ChatService : IChatService
             currentUserId, conversationId, false, cancellationToken);
         var unreadCount = await _messageRepository.GetUnreadCountAsync(
             conversationId, currentUserId, cancellationToken);
-        return MapConversation(conversation, currentUserId, unreadCount);
+        return await MapConversationAsync(conversation, currentUserId, unreadCount, cancellationToken);
     }
 
     public async Task<ChatMessageCursorVM> GetMessagesAsync(
@@ -149,26 +151,35 @@ public class ChatService : IChatService
         int conversationId,
         long? beforeMessageId,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        long? afterMessageId = null)
     {
         await EnsureActiveUserAsync(currentUserId, cancellationToken);
         await GetParticipantConversationAsync(currentUserId, conversationId, false, cancellationToken);
 
-        if (beforeMessageId <= 0)
+        if (beforeMessageId <= 0 || afterMessageId <= 0 || (beforeMessageId.HasValue && afterMessageId.HasValue))
             throw new ChatServiceException(ChatError.InvalidRequest);
 
         pageSize = Math.Clamp(pageSize, 1, MaxMessagePageSize);
-        var messages = await _messageRepository.GetMessagesAsync(
-            conversationId, beforeMessageId, pageSize + 1, cancellationToken);
+        var messages = afterMessageId.HasValue
+            ? await _messageRepository.GetMessagesAfterAsync(conversationId, afterMessageId.Value, pageSize + 1, cancellationToken)
+            : await _messageRepository.GetMessagesAsync(conversationId, beforeMessageId, pageSize + 1, cancellationToken);
         var hasMore = messages.Count > pageSize;
-        var selected = messages.Take(pageSize).Reverse().ToList();
+        var selected = messages.Take(pageSize).ToList();
+        if (!afterMessageId.HasValue) selected.Reverse();
 
         return new ChatMessageCursorVM
         {
             Records = selected.Select(MapMessage).ToList(),
             HasMore = hasMore,
-            NextCursor = hasMore ? selected[0].Id : null
+            NextCursor = hasMore ? (afterMessageId.HasValue ? selected[^1].Id : selected[0].Id) : null
         };
+    }
+
+    public async Task<ChatUnreadCountVM> GetUnreadCountAsync(string currentUserId, CancellationToken cancellationToken)
+    {
+        await EnsureActiveUserAsync(currentUserId, cancellationToken);
+        return new ChatUnreadCountVM { UnreadCount = await _messageRepository.GetTotalUnreadCountAsync(currentUserId, cancellationToken) };
     }
 
     public async Task<ChatMessageSendResult> SendAsync(
@@ -178,6 +189,12 @@ public class ChatService : IChatService
         CancellationToken cancellationToken)
     {
         await EnsureActiveUserAsync(currentUserId, cancellationToken);
+        // Serialize sends for one room so its last-message metadata cannot move backwards.
+        await using var transaction = _notificationDb.Database.IsRelational()
+            ? await _notificationDb.Database.BeginTransactionAsync(cancellationToken) : null;
+        if (transaction is not null)
+            await _notificationDb.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock(73421, {conversationId})", cancellationToken);
         var conversation = await GetParticipantConversationAsync(
             currentUserId, conversationId, true, cancellationToken);
         var content = request.Content?.Trim();
@@ -189,10 +206,13 @@ public class ChatService : IChatService
             currentUserId, request.ClientMessageId, cancellationToken);
         if (existing is not null)
         {
-            if (existing.ConversationId != conversationId)
+            if (existing.ConversationId != conversationId || existing.Content != content)
                 throw new ChatServiceException(ChatError.DuplicateClientMessage);
             return new ChatMessageSendResult(MapMessage(existing), false);
         }
+
+        if (await GetSendDisabledReasonAsync(conversation, cancellationToken) is not null)
+            throw new ChatServiceException(ChatError.SendDisabled);
 
         var now = DateTime.UtcNow;
         var message = new ChatMessage
@@ -209,35 +229,36 @@ public class ChatService : IChatService
         conversation.LastMessageSnippet = content[..Math.Min(content.Length, 500)];
         conversation.UpdatedAt = now;
         _messageRepository.Add(message);
-        if (currentUserId == conversation.StudentId)
+        var recipientId = currentUserId == conversation.StudentId ? conversation.InstructorId : conversation.StudentId;
+        var actorName = await _notificationDb.Users.AsNoTracking()
+            .Where(user => user.Id == currentUserId).Select(user => user.FullName)
+            .FirstOrDefaultAsync(cancellationToken) ?? currentUserId;
+        _notificationDb.NotificationOutbox.Add(new NotificationOutbox
         {
-            var actorName = await _notificationDb.Users.AsNoTracking()
-                .Where(user => user.Id == currentUserId)
-                .Select(user => user.FullName)
-                .FirstOrDefaultAsync(cancellationToken) ?? "Học viên";
-            _notificationDb.NotificationOutbox.Add(new NotificationOutbox
-            {
-                EventKey = $"chat:{message.ClientMessageId}:instructor:{conversation.InstructorId}",
-                RecipientUserId = conversation.InstructorId,
-                TypeCode = "CHAT_MESSAGE_RECEIVED",
-                Title = "Có tin nhắn mới",
-                Content = $"{actorName} đã gửi tin nhắn cho bạn.",
-                TemplateData = JsonSerializer.Serialize(new { actorName }),
-                EntityType = "ChatConversation",
-                EntityId = conversationId
-            });
-        }
+            EventKey = $"chat:{currentUserId}:{message.ClientMessageId}:recipient:{recipientId}",
+            RecipientUserId = recipientId,
+            TypeCode = "CHAT_MESSAGE_RECEIVED",
+            Title = "Có tin nhắn mới",
+            Content = $"{actorName} đã gửi tin nhắn cho bạn.",
+            TemplateData = JsonSerializer.Serialize(new { actorName }),
+            EntityType = "ChatConversation",
+            EntityId = conversationId,
+            ActionUrl = $"/messages/{conversationId}"
+        });
 
         try
         {
             await _conversationRepository.SaveChangesAsync(cancellationToken);
+            if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (exception.InnerException is Npgsql.PostgresException { SqlState: "23505" })
         {
+            if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
+            _notificationDb.ChangeTracker.Clear();
             existing = await _messageRepository.GetByClientMessageIdAsync(
                 currentUserId, request.ClientMessageId, cancellationToken);
             if (existing is null) throw;
-            if (existing.ConversationId != conversationId)
+            if (existing.ConversationId != conversationId || existing.Content != content)
                 throw new ChatServiceException(ChatError.DuplicateClientMessage);
             return new ChatMessageSendResult(MapMessage(existing), false);
         }
@@ -277,7 +298,7 @@ public class ChatService : IChatService
             UpdatedCount = updatedCount
         };
 
-        await PublishSafelyAsync(
+        if (updatedCount > 0) await PublishSafelyAsync(
             new[] { conversation.StudentId, conversation.InstructorId },
             "ChatMessagesRead",
             receipt,
@@ -319,6 +340,27 @@ public class ChatService : IChatService
         {
             _logger.LogWarning(exception, "Chat event {EventName} could not be delivered", eventName);
         }
+    }
+
+    private async Task<string?> GetSendDisabledReasonAsync(Conversation conversation, CancellationToken cancellationToken)
+    {
+        var course = await _courseRepository.GetActiveWithCreatorAsync(conversation.CourseId, cancellationToken);
+        if (course is null) return "course_inactive";
+        if (course.CreatorId != conversation.InstructorId) return "instructor_changed";
+        if (await _userRepository.GetActiveAsync(conversation.StudentId, cancellationToken) is null
+            || await _userRepository.GetActiveAsync(conversation.InstructorId, cancellationToken) is null)
+            return "participant_inactive";
+        if (!await _enrollmentRepository.HasActiveAsync(conversation.StudentId, conversation.CourseId, cancellationToken))
+            return "enrollment_inactive";
+        return null;
+    }
+
+    private async Task<ChatConversationVM> MapConversationAsync(Conversation conversation, string currentUserId, int unreadCount, CancellationToken cancellationToken)
+    {
+        var result = MapConversation(conversation, currentUserId, unreadCount);
+        result.SendDisabledReason = await GetSendDisabledReasonAsync(conversation, cancellationToken);
+        result.CanSendMessage = result.SendDisabledReason is null;
+        return result;
     }
 
     private static ChatConversationVM MapConversation(

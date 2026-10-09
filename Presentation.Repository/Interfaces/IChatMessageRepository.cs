@@ -13,6 +13,8 @@ public interface IChatMessageRepository
         long? beforeMessageId,
         int take,
         CancellationToken cancellationToken);
+    Task<IReadOnlyList<ChatMessage>> GetMessagesAfterAsync(int conversationId, long afterMessageId, int take, CancellationToken cancellationToken);
+    Task<int> GetTotalUnreadCountAsync(string userId, CancellationToken cancellationToken);
     Task<int> GetUnreadCountAsync(int conversationId, string userId, CancellationToken cancellationToken);
     Task<IReadOnlyDictionary<int, int>> GetUnreadCountsAsync(
         IReadOnlyCollection<int> conversationIds,
