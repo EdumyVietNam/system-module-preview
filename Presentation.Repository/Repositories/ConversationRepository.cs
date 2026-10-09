@@ -71,7 +71,7 @@ public class ConversationRepository : Repository<Conversation>, IConversationRep
 
         var totalRecords = await query.CountAsync(cancellationToken);
         var records = await query
-            .OrderByDescending(x => x.CreatedAt)
+            .OrderByDescending(x => x.LastMessageAt ?? x.CreatedAt)
             .ThenByDescending(x => x.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)

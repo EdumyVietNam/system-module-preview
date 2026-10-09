@@ -1,0 +1,1226 @@
+[
+  {
+    "code": "EC01",
+    "name": "Công nghệ thông tin",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 10,
+    "children": [
+      {
+        "code": "EC01_01",
+        "name": "Kỹ thuật phần mềm",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC01_02",
+        "name": "Khoa học máy tính",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC01_03",
+        "name": "Hệ thống thông tin",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC01_04",
+        "name": "Mạng máy tính",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC01_05",
+        "name": "An toàn thông tin",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC01_06",
+        "name": "Trí tuệ nhân tạo và khoa học dữ liệu",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC02",
+    "name": "Điện, điện tử và tự động hóa",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 20,
+    "children": [
+      {
+        "code": "EC02_01",
+        "name": "Kỹ thuật điện",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC02_02",
+        "name": "Kỹ thuật điện tử",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC02_03",
+        "name": "Kỹ thuật viễn thông",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC02_04",
+        "name": "Kỹ thuật điều khiển và tự động hóa",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC02_05",
+        "name": "Kỹ thuật hệ thống nhúng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC02_06",
+        "name": "Kỹ thuật robot",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC03",
+    "name": "Cơ khí và chế tạo",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 30,
+    "children": [
+      {
+        "code": "EC03_01",
+        "name": "Cơ khí chế tạo máy",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC03_02",
+        "name": "Cơ điện tử",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC03_03",
+        "name": "Kỹ thuật ô tô",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC03_04",
+        "name": "Kỹ thuật hàng không",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC03_05",
+        "name": "Kỹ thuật tàu thủy",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC03_06",
+        "name": "Kỹ thuật nhiệt và lạnh",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC04",
+    "name": "Xây dựng và kiến trúc",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 40,
+    "children": [
+      {
+        "code": "EC04_01",
+        "name": "Kiến trúc",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC04_02",
+        "name": "Kỹ thuật xây dựng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC04_03",
+        "name": "Kỹ thuật công trình giao thông",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC04_04",
+        "name": "Kỹ thuật công trình thủy",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC04_05",
+        "name": "Quản lý xây dựng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC04_06",
+        "name": "Quy hoạch đô thị",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC05",
+    "name": "Năng lượng và tài nguyên",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 50,
+    "children": [
+      {
+        "code": "EC05_01",
+        "name": "Năng lượng tái tạo",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC05_02",
+        "name": "Kỹ thuật hệ thống năng lượng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC05_03",
+        "name": "Kỹ thuật dầu khí",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC05_04",
+        "name": "Kỹ thuật khai thác mỏ",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC05_05",
+        "name": "Địa chất ứng dụng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC05_06",
+        "name": "Quản lý tài nguyên thiên nhiên",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC06",
+    "name": "Kinh doanh và quản trị",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 60,
+    "children": [
+      {
+        "code": "EC06_01",
+        "name": "Quản trị kinh doanh",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC06_02",
+        "name": "Quản trị nhân lực",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC06_03",
+        "name": "Quản trị vận hành",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC06_04",
+        "name": "Quản trị dự án",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC06_05",
+        "name": "Kinh doanh quốc tế",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC06_06",
+        "name": "Khởi nghiệp và đổi mới sáng tạo",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC07",
+    "name": "Tài chính, ngân hàng và bảo hiểm",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 70,
+    "children": [
+      {
+        "code": "EC07_01",
+        "name": "Tài chính doanh nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC07_02",
+        "name": "Ngân hàng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC07_03",
+        "name": "Đầu tư tài chính",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC07_04",
+        "name": "Bảo hiểm",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC07_05",
+        "name": "Công nghệ tài chính",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC07_06",
+        "name": "Quản trị rủi ro tài chính",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC08",
+    "name": "Kế toán và kiểm toán",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 80,
+    "children": [
+      {
+        "code": "EC08_01",
+        "name": "Kế toán doanh nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC08_02",
+        "name": "Kế toán quản trị",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC08_03",
+        "name": "Kế toán công",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC08_04",
+        "name": "Kiểm toán độc lập",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC08_05",
+        "name": "Kiểm toán nội bộ",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC08_06",
+        "name": "Thuế",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC09",
+    "name": "Marketing và thương mại",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 90,
+    "children": [
+      {
+        "code": "EC09_01",
+        "name": "Marketing",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC09_02",
+        "name": "Marketing số",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC09_03",
+        "name": "Quản trị thương hiệu",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC09_04",
+        "name": "Nghiên cứu thị trường",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC09_05",
+        "name": "Thương mại điện tử",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC09_06",
+        "name": "Quản trị bán hàng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC10",
+    "name": "Logistics và chuỗi cung ứng",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 100,
+    "children": [
+      {
+        "code": "EC10_01",
+        "name": "Logistics",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC10_02",
+        "name": "Quản trị chuỗi cung ứng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC10_03",
+        "name": "Vận tải đường bộ",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC10_04",
+        "name": "Vận tải biển",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC10_05",
+        "name": "Vận tải hàng không",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC10_06",
+        "name": "Xuất nhập khẩu và nghiệp vụ hải quan",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC11",
+    "name": "Luật và quản lý công",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 110,
+    "children": [
+      {
+        "code": "EC11_01",
+        "name": "Luật dân sự",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC11_02",
+        "name": "Luật kinh tế",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC11_03",
+        "name": "Luật hình sự",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC11_04",
+        "name": "Luật quốc tế",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC11_05",
+        "name": "Hành chính công",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC11_06",
+        "name": "Chính sách công",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC12",
+    "name": "Y tế và sức khỏe",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 120,
+    "children": [
+      {
+        "code": "EC12_01",
+        "name": "Y khoa",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC12_02",
+        "name": "Điều dưỡng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC12_03",
+        "name": "Dược",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC12_04",
+        "name": "Răng hàm mặt",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC12_05",
+        "name": "Y tế công cộng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC12_06",
+        "name": "Kỹ thuật phục hồi chức năng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC13",
+    "name": "Giáo dục và đào tạo",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 130,
+    "children": [
+      {
+        "code": "EC13_01",
+        "name": "Giáo dục mầm non",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC13_02",
+        "name": "Giáo dục tiểu học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC13_03",
+        "name": "Giáo dục trung học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC13_04",
+        "name": "Giáo dục đặc biệt",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC13_05",
+        "name": "Quản lý giáo dục",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC13_06",
+        "name": "Công nghệ giáo dục",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC14",
+    "name": "Ngôn ngữ và biên phiên dịch",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 140,
+    "children": [
+      {
+        "code": "EC14_01",
+        "name": "Ngôn ngữ Anh",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC14_02",
+        "name": "Ngôn ngữ Trung Quốc",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC14_03",
+        "name": "Ngôn ngữ Nhật",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC14_04",
+        "name": "Ngôn ngữ Hàn Quốc",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC14_05",
+        "name": "Ngôn ngữ Pháp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC14_06",
+        "name": "Biên phiên dịch",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC15",
+    "name": "Khoa học xã hội và nhân văn",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 150,
+    "children": [
+      {
+        "code": "EC15_01",
+        "name": "Tâm lý học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC15_02",
+        "name": "Xã hội học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC15_03",
+        "name": "Lịch sử",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC15_04",
+        "name": "Triết học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC15_05",
+        "name": "Văn học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC15_06",
+        "name": "Công tác xã hội",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC16",
+    "name": "Truyền thông và báo chí",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 160,
+    "children": [
+      {
+        "code": "EC16_01",
+        "name": "Báo chí",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC16_02",
+        "name": "Quan hệ công chúng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC16_03",
+        "name": "Truyền thông đa phương tiện",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC16_04",
+        "name": "Truyền thông doanh nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC16_05",
+        "name": "Sản xuất nội dung số",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC16_06",
+        "name": "Phát thanh và truyền hình",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC17",
+    "name": "Thiết kế và mỹ thuật",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 170,
+    "children": [
+      {
+        "code": "EC17_01",
+        "name": "Thiết kế đồ họa",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC17_02",
+        "name": "Thiết kế giao diện và trải nghiệm người dùng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC17_03",
+        "name": "Thiết kế nội thất",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC17_04",
+        "name": "Thiết kế thời trang",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC17_05",
+        "name": "Thiết kế công nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC17_06",
+        "name": "Mỹ thuật",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC18",
+    "name": "Nghệ thuật và giải trí",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 180,
+    "children": [
+      {
+        "code": "EC18_01",
+        "name": "Âm nhạc",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC18_02",
+        "name": "Nghệ thuật biểu diễn",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC18_03",
+        "name": "Điện ảnh",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC18_04",
+        "name": "Nhiếp ảnh",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC18_05",
+        "name": "Hoạt hình",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC18_06",
+        "name": "Quản lý văn hóa và nghệ thuật",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC19",
+    "name": "Du lịch, khách sạn và ẩm thực",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 190,
+    "children": [
+      {
+        "code": "EC19_01",
+        "name": "Quản trị du lịch và lữ hành",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC19_02",
+        "name": "Hướng dẫn du lịch",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC19_03",
+        "name": "Quản trị khách sạn",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC19_04",
+        "name": "Quản trị nhà hàng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC19_05",
+        "name": "Nghệ thuật ẩm thực",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC19_06",
+        "name": "Quản trị sự kiện",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC20",
+    "name": "Nông nghiệp, lâm nghiệp và thủy sản",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 200,
+    "children": [
+      {
+        "code": "EC20_01",
+        "name": "Khoa học cây trồng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC20_02",
+        "name": "Bảo vệ thực vật",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC20_03",
+        "name": "Chăn nuôi",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC20_04",
+        "name": "Thú y",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC20_05",
+        "name": "Lâm nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC20_06",
+        "name": "Nuôi trồng thủy sản",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC21",
+    "name": "Công nghệ thực phẩm và sinh học",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 210,
+    "children": [
+      {
+        "code": "EC21_01",
+        "name": "Công nghệ thực phẩm",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC21_02",
+        "name": "Công nghệ chế biến nông sản",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC21_03",
+        "name": "Công nghệ sinh học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC21_04",
+        "name": "Vi sinh ứng dụng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC21_05",
+        "name": "Công nghệ lên men",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC21_06",
+        "name": "Quản lý chất lượng thực phẩm",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC22",
+    "name": "Hóa học, vật liệu và môi trường",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 220,
+    "children": [
+      {
+        "code": "EC22_01",
+        "name": "Kỹ thuật hóa học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC22_02",
+        "name": "Hóa phân tích",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC22_03",
+        "name": "Khoa học vật liệu",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC22_04",
+        "name": "Công nghệ polymer",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC22_05",
+        "name": "Kỹ thuật môi trường",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC22_06",
+        "name": "Quản lý môi trường",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC23",
+    "name": "Khoa học tự nhiên và toán học",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 230,
+    "children": [
+      {
+        "code": "EC23_01",
+        "name": "Toán học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC23_02",
+        "name": "Toán ứng dụng",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC23_03",
+        "name": "Thống kê",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC23_04",
+        "name": "Vật lý",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC23_05",
+        "name": "Hóa học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC23_06",
+        "name": "Sinh học",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  },
+  {
+    "code": "EC24",
+    "name": "Thể thao và dịch vụ chăm sóc cá nhân",
+    "status": 1,
+    "isDefault": false,
+    "sortOrder": 240,
+    "children": [
+      {
+        "code": "EC24_01",
+        "name": "Huấn luyện thể thao",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 10
+      },
+      {
+        "code": "EC24_02",
+        "name": "Quản lý thể thao",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 20
+      },
+      {
+        "code": "EC24_03",
+        "name": "Thể dục thể hình",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 30
+      },
+      {
+        "code": "EC24_04",
+        "name": "Chăm sóc sắc đẹp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 40
+      },
+      {
+        "code": "EC24_05",
+        "name": "Tạo mẫu tóc",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 50
+      },
+      {
+        "code": "EC24_06",
+        "name": "Trang điểm chuyên nghiệp",
+        "status": 1,
+        "isDefault": false,
+        "sortOrder": 60
+      }
+    ]
+  }
+]

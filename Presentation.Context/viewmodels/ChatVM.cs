@@ -7,6 +7,11 @@ public class ChatParticipantVM
     public string? AvatarUrl { get; set; }
 }
 
+public class ChatUnreadCountVM
+{
+    public int UnreadCount { get; set; }
+}
+
 public class ChatConversationVM
 {
     public int Id { get; set; }
@@ -17,6 +22,8 @@ public class ChatConversationVM
     public string? LastMessageSnippet { get; set; }
     public int UnreadCount { get; set; }
     public DateTime CreatedAt { get; set; }
+    public bool CanSendMessage { get; set; }
+    public string? SendDisabledReason { get; set; }
 }
 
 public class ChatConversationPagingVM

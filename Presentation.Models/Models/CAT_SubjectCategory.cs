@@ -4,7 +4,7 @@ using Presentation.Model.Interfaces;
 namespace Presentation.Models
 {
     /// <summary>
-    /// Danh mục loại môn học, cấu trúc cây (tối đa 3 cấp)
+    /// Danh mục loại môn học, cấu trúc cây (tối đa 2 cấp)
     /// CAT_SubjectCategories
     /// </summary>
     [Table("CAT_SubjectCategories")]

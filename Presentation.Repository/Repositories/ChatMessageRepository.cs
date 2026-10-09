@@ -33,6 +33,18 @@ public class ChatMessageRepository : IChatMessageRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ChatMessage>> GetMessagesAfterAsync(
+        int conversationId, long afterMessageId, int take, CancellationToken cancellationToken)
+        => await _context.ChatMessages.AsNoTracking()
+            .Where(x => x.ConversationId == conversationId && x.Id > afterMessageId)
+            .OrderBy(x => x.Id).Take(take).ToListAsync(cancellationToken);
+
+    public Task<int> GetTotalUnreadCountAsync(string userId, CancellationToken cancellationToken)
+        => _context.ChatMessages.AsNoTracking().CountAsync(x =>
+            x.Conversation!.Status == Presentation.Common.Constants.GeneralStatus.Active
+            && (x.Conversation.StudentId == userId || x.Conversation.InstructorId == userId)
+            && x.SenderId != userId && !x.IsRead, cancellationToken);
+
     public Task<int> GetUnreadCountAsync(
         int conversationId,
         string userId,

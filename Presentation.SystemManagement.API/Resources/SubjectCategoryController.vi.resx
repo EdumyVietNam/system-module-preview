@@ -46,4 +46,6 @@
   <data name="subject_category_is_inuse" xml:space="preserve">
     <value>Danh mục môn học đang được sử dụng, không thể xoá.</value>
   </data>
+  <data name="subject_category_parent_invalid" xml:space="preserve"><value>Danh mục cha không hợp lệ; chỉ được chọn mục gốc chưa xóa.</value></data>
+  <data name="subject_category_has_children" xml:space="preserve"><value>Danh mục còn mục con, không thể chuyển xuống cấp con.</value></data>
 </root>

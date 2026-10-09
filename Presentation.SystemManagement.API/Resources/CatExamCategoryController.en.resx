@@ -44,4 +44,6 @@
   <data name="exam_category_is_inuse" xml:space="preserve">
     <value>Exam category is currently in use and cannot be deleted.</value>
   </data>
+  <data name="exam_category_parent_invalid" xml:space="preserve"><value>Invalid parent category; select a non-deleted root category.</value></data>
+  <data name="exam_category_has_children" xml:space="preserve"><value>A category with children cannot become a child category.</value></data>
 </root>
