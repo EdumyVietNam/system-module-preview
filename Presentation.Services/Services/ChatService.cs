@@ -157,7 +157,7 @@ public class ChatService : IChatService
         await EnsureActiveUserAsync(currentUserId, cancellationToken);
         await GetParticipantConversationAsync(currentUserId, conversationId, false, cancellationToken);
 
-        if (beforeMessageId <= 0 || afterMessageId <= 0 || (beforeMessageId.HasValue && afterMessageId.HasValue))
+        if (beforeMessageId <= 0 || afterMessageId < 0 || (beforeMessageId.HasValue && afterMessageId.HasValue))
             throw new ChatServiceException(ChatError.InvalidRequest);
 
         pageSize = Math.Clamp(pageSize, 1, MaxMessagePageSize);
