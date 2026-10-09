@@ -49,3 +49,5 @@ Conversation responses include `canSendMessage` and `sendDisabledReason`. Histor
 `GET /Chat/unread-count` returns the total unread messages across active participant rooms. Inbox orders by last activity then ID. Message history accepts either `beforeMessageId` (older) or `afterMessageId` (newer), never both. Forward results are ascending; `nextCursor` continues in the requested direction.
 
 Both sender roles create recipient notifications with `/messages/{conversationId}` links in the message transaction. Sends serialize per room using a PostgreSQL transaction advisory lock. Same UUID and content retries return the existing message; changed content yields conflict. Read events publish only when rows changed.
+
+Forward cursor `afterMessageId=0` is accepted for initial/read-receipt recovery. JWT expiration closes the hub connection; clients reconnect with the current token. The frontend has authenticated User and Instructor inbox aliases plus a shared course Drawer. Run ChatServiceTests and ChatPersistenceTests; SQLite verifies transactions/rollback, but PostgreSQL advisory-lock load tests remain a staging check.

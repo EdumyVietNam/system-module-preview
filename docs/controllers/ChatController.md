@@ -46,3 +46,11 @@ Khi gửi tin mới, HTTP 201 dùng `CreatedAtAction(GetById)` nên header `Loca
 ## Realtime và tích hợp FE
 
 Hub `/system-module/hubs/chat`; sự kiện `ChatMessageReceived` mang `ChatMessageVM`, `ChatMessagesRead` mang `ChatReadReceiptVM`. SignalR gửi đến hai thành viên sau khi DB lưu; lỗi phát realtime được log nhưng HTTP vẫn thành công. FE nên deduplicate bằng `id`/`clientMessageId`, cập nhật unread theo mốc đọc và đồng bộ lại bằng REST khi reconnect.
+
+## Inbox additions
+
+`GET /Chat/unread-count` returns `{ unreadCount }` across active participant rooms. Conversation VM includes `canSendMessage` and nullable `sendDisabledReason` (`course_inactive`, `instructor_changed`, `participant_inactive`, `enrollment_inactive`). Both participants retain history/read access after enrollment revocation; new sends return 403 `chat_send_disabled`.
+
+Messages accept mutually exclusive `beforeMessageId` and `afterMessageId`; forward cursor 0 starts from the beginning. `nextCursor` continues in the requested direction. Same sender UUID with changed content or another room returns 409. Room ordering is last activity descending then ID.
+
+Both roles create recipient notifications with `/messages/{id}` links in the message transaction. PostgreSQL sends acquire a per-room transaction advisory lock to preserve last activity order. The hub closes when JWT authentication expires so reconnect obtains a current token.
