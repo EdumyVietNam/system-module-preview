@@ -131,6 +131,104 @@ public class ChatServiceTests
             7, InstructorId, 25, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(StudentId)]
+    [InlineData(InstructorId)]
+    public async Task Send_BlocksBothSides_WhenEnrollmentIsInactive(string senderId)
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        SetupActiveCourse(dependencies);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, senderId, true, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        var exception = await Assert.ThrowsAsync<ChatServiceException>(() => dependencies.Service.SendAsync(senderId, 7,
+            new ChatMessageCreate { ClientMessageId = Guid.NewGuid(), Content = "hello" }, CancellationToken.None));
+        Assert.Equal(ChatError.SendDisabled, exception.Error);
+        dependencies.Messages.Verify(x => x.Add(It.IsAny<ChatMessage>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("enrollment_inactive")]
+    [InlineData("course_inactive")]
+    [InlineData("participant_inactive")]
+    [InlineData("instructor_changed")]
+    public async Task Get_KeepsHistoryAccessible_WithReadOnlyReason(string reason)
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        SetupActiveCourse(dependencies);
+        dependencies.Enrollments.Setup(x => x.HasActiveAsync(StudentId, 10, It.IsAny<CancellationToken>())).ReturnsAsync(reason != "enrollment_inactive");
+        if (reason == "course_inactive") dependencies.Courses.Setup(x => x.GetActiveWithCreatorAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync((Course?)null);
+        if (reason == "instructor_changed") dependencies.Courses.Setup(x => x.GetActiveWithCreatorAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(new Course { CreatorId = "replacement" });
+        if (reason == "participant_inactive") dependencies.Users.Setup(x => x.GetActiveAsync(InstructorId, It.IsAny<CancellationToken>())).ReturnsAsync((ApplicationUser?)null);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, StudentId, false, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        var room = await dependencies.Service.GetAsync(StudentId, 7, CancellationToken.None);
+        Assert.False(room.CanSendMessage);
+        Assert.Equal(reason, room.SendDisabledReason);
+    }
+
+    [Fact]
+    public async Task Send_RejectsChangedContent_ForExistingUuid()
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, StudentId, true, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        var existing = Message(42);
+        dependencies.Messages.Setup(x => x.GetByClientMessageIdAsync(StudentId, existing.ClientMessageId, It.IsAny<CancellationToken>())).ReturnsAsync(existing);
+        var exception = await Assert.ThrowsAsync<ChatServiceException>(() => dependencies.Service.SendAsync(StudentId, 7,
+            new ChatMessageCreate { ClientMessageId = existing.ClientMessageId, Content = "different" }, CancellationToken.None));
+        Assert.Equal(ChatError.DuplicateClientMessage, exception.Error);
+    }
+
+    [Fact]
+    public async Task GetMessages_ForwardCursor_ReturnsAscendingPages()
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, StudentId, false, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        dependencies.Messages.Setup(x => x.GetMessagesAfterAsync(7, 100, 3, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { Message(101), Message(102), Message(103) });
+        var page = await dependencies.Service.GetMessagesAsync(StudentId, 7, null, 2, CancellationToken.None, 100);
+        Assert.Equal(new long[] { 101, 102 }, page.Records.Select(x => x.Id));
+        Assert.True(page.HasMore);
+        Assert.Equal(102, page.NextCursor);
+    }
+
+    [Fact]
+    public async Task GetMessages_RejectsMixedCursors()
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, StudentId, false, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        var exception = await Assert.ThrowsAsync<ChatServiceException>(() => dependencies.Service.GetMessagesAsync(StudentId, 7, 20, 30, CancellationToken.None, 10));
+        Assert.Equal(ChatError.InvalidRequest, exception.Error);
+    }
+
+    [Theory]
+    [InlineData(StudentId)]
+    [InlineData(InstructorId)]
+    public async Task Send_CreatesRecipientNotification_AndCommitsOnce(string senderId)
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        SetupActiveCourse(dependencies);
+        dependencies.Enrollments.Setup(x => x.HasActiveAsync(StudentId, 10, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        dependencies.Conversations.Setup(x => x.GetForParticipantAsync(7, senderId, true, It.IsAny<CancellationToken>())).ReturnsAsync(Conversation());
+        await dependencies.Service.SendAsync(senderId, 7, new ChatMessageCreate { ClientMessageId = Guid.NewGuid(), Content = " hello " }, CancellationToken.None);
+        var item = Assert.Single(dependencies.Db.ChangeTracker.Entries<NotificationOutbox>());
+        Assert.Equal(senderId == StudentId ? InstructorId : StudentId, item.Entity.RecipientUserId);
+        Assert.Equal("/messages/7", item.Entity.ActionUrl);
+        dependencies.Conversations.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UnreadCount_IsScopedToCurrentUser()
+    {
+        var dependencies = CreateDependencies();
+        SetupActiveUser(dependencies);
+        dependencies.Messages.Setup(x => x.GetTotalUnreadCountAsync(StudentId, It.IsAny<CancellationToken>())).ReturnsAsync(37);
+        var count = await dependencies.Service.GetUnreadCountAsync(StudentId, CancellationToken.None);
+        Assert.Equal(37, count.UnreadCount);
+    }
+
     private static ChatDependencies CreateDependencies()
     {
         var proxy = new Mock<IClientProxy>();
@@ -147,6 +245,7 @@ public class ChatServiceTests
             new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options);
+        dependencies.Db = notificationDb;
         dependencies.Service = new ChatService(
             dependencies.Users.Object,
             dependencies.Courses.Object,
@@ -214,6 +313,7 @@ public class ChatServiceTests
         public Mock<IEnrollmentRepository> Enrollments { get; } = new();
         public Mock<IConversationRepository> Conversations { get; } = new();
         public Mock<IChatMessageRepository> Messages { get; } = new();
+        public ApplicationDbContext Db { get; set; } = null!;
         public ChatService Service { get; set; } = null!;
     }
 }
