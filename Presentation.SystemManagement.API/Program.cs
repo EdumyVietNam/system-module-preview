@@ -357,7 +357,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapHub<NotificationHub>("/system-module/hubs/notification");
-app.MapHub<ChatHub>("/system-module/hubs/chat");
+app.MapHub<ChatHub>("/system-module/hubs/chat", options => options.CloseOnAuthenticationExpiration = true);
 
 #endregion Middleware Pipeline
 
