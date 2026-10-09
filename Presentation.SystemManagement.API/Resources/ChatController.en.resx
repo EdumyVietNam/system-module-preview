@@ -12,5 +12,6 @@
   <data name="conversation_not_found" xml:space="preserve"><value>The conversation was not found.</value></data>
   <data name="invalid_participant" xml:space="preserve"><value>The chat participants are invalid.</value></data>
   <data name="message_not_found" xml:space="preserve"><value>The message was not found in this conversation.</value></data>
-  <data name="duplicate_client_message" xml:space="preserve"><value>This client message ID was already used in another conversation.</value></data>
+  <data name="duplicate_client_message" xml:space="preserve"><value>This client message ID was already used with another conversation or different content.</value></data>
+  <data name="send_disabled" xml:space="preserve"><value>This conversation is read-only. Refresh to see why sending is unavailable.</value></data>
 </root>

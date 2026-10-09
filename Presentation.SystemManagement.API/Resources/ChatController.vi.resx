@@ -12,5 +12,6 @@
   <data name="conversation_not_found" xml:space="preserve"><value>Không tìm thấy phòng chat.</value></data>
   <data name="invalid_participant" xml:space="preserve"><value>Thành viên phòng chat không hợp lệ.</value></data>
   <data name="message_not_found" xml:space="preserve"><value>Không tìm thấy tin nhắn trong phòng chat này.</value></data>
-  <data name="duplicate_client_message" xml:space="preserve"><value>Mã tin nhắn phía client đã được dùng ở phòng chat khác.</value></data>
+  <data name="duplicate_client_message" xml:space="preserve"><value>Mã tin nhắn phía client đã được dùng cho phòng chat hoặc nội dung khác.</value></data>
+  <data name="send_disabled" xml:space="preserve"><value>Hội thoại chỉ đọc. Hãy tải lại để xem lý do không thể gửi.</value></data>
 </root>

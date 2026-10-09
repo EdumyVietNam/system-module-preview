@@ -126,7 +126,7 @@ public class ChatController : ControllerBase
             ChatError.MessageNotFound => NotFound(_localizer["message_not_found"].Value),
             ChatError.UserInactive => StatusCode(403, _localizer["user_inactive"].Value),
             ChatError.EnrollmentRequired => StatusCode(403, _localizer["enrollment_required"].Value),
-            ChatError.SendDisabled => StatusCode(403, "chat_send_disabled"),
+            ChatError.SendDisabled => StatusCode(403, new { code = "chat_send_disabled", message = _localizer["send_disabled"].Value }),
             ChatError.DuplicateClientMessage => Conflict(_localizer["duplicate_client_message"].Value),
             ChatError.InvalidParticipant => BadRequest(_localizer["invalid_participant"].Value),
             _ => BadRequest(_localizer["invalid_request"].Value)
