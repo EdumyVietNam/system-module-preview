@@ -26,6 +26,7 @@ public sealed class CatalogSeedControllerTests
     [InlineData("level", 7)]
     [InlineData("occupation", 1157)]
     [InlineData("subject", 168)]
+    [InlineData("exam", 168)]
     public async Task Seed_ImportsRealFilesAndSecondRunIsUnchanged(string catalog, int expected)
     {
         await using var test = await SeedTest.Create();
@@ -36,6 +37,7 @@ public sealed class CatalogSeedControllerTests
         {
             "level" => await test.Db.CAT_Levels.Select(x => x.UpdatedAt).ToListAsync(),
             "occupation" => await test.Db.CAT_Occupations.Select(x => x.UpdatedAt).ToListAsync(),
+            "exam" => await test.Db.CAT_ExamCategories.Select(x => x.UpdatedAt).ToListAsync(),
             _ => await test.Db.CAT_SubjectCategories.Select(x => x.UpdatedAt).ToListAsync()
         };
         test.Db.ChangeTracker.Clear();
@@ -46,6 +48,7 @@ public sealed class CatalogSeedControllerTests
         {
             "level" => await test.Db.CAT_Levels.Select(x => x.UpdatedAt).ToListAsync(),
             "occupation" => await test.Db.CAT_Occupations.Select(x => x.UpdatedAt).ToListAsync(),
+            "exam" => await test.Db.CAT_ExamCategories.Select(x => x.UpdatedAt).ToListAsync(),
             _ => await test.Db.CAT_SubjectCategories.Select(x => x.UpdatedAt).ToListAsync()
         };
         Assert.Equal(before, after);
@@ -184,7 +187,7 @@ public sealed class CatalogSeedControllerTests
     }
 
     [Theory]
-    [InlineData("level")] [InlineData("occupation")] [InlineData("subject")]
+    [InlineData("level")] [InlineData("occupation")] [InlineData("subject")] [InlineData("exam")]
     public async Task MissingFile_Returns500AndDoesNotWrite(string catalog)
     {
         await using var test = await SeedTest.Create();
@@ -226,7 +229,7 @@ public sealed class CatalogSeedControllerTests
     }
 
     [Theory]
-    [InlineData("level")] [InlineData("occupation")] [InlineData("subject")]
+    [InlineData("level")] [InlineData("occupation")] [InlineData("subject")] [InlineData("exam")]
     public async Task Cancellation_Returns500WithoutWritingLikeProvince(string catalog)
     {
         await using var test = await SeedTest.Create();
@@ -239,6 +242,7 @@ public sealed class CatalogSeedControllerTests
     [InlineData(typeof(CatLevelController))]
     [InlineData(typeof(OccupationController))]
     [InlineData(typeof(SubjectCategoryController))]
+    [InlineData(typeof(CatExamCategoryController))]
     public void Seed_IsPostAndInheritsAdminOrMaintainerAuthorization(Type type)
     {
         Assert.Contains(type.GetCustomAttributes(typeof(AuthorizeAttribute), true).Cast<AuthorizeAttribute>(),
@@ -300,7 +304,7 @@ public sealed class CatalogSeedControllerTests
         }
     }
 
-    private sealed class SeedTest : IAsyncDisposable
+    internal sealed class SeedTest : IAsyncDisposable
     {
         private readonly SqliteConnection _connection;
         private readonly string _root;
@@ -312,7 +316,7 @@ public sealed class CatalogSeedControllerTests
         {
             var root = Path.Combine(Path.GetTempPath(), "edumy-seed-tests-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Path.Combine(root, "Data", "Seeds"));
-            foreach (var name in new[] { "cat_level.json", "occupation.json", "subjectCategory.json" })
+            foreach (var name in new[] { "cat_level.json", "occupation.json", "subjectCategory.json", "examCategory.json" })
                 File.Copy(Path.Combine(AppContext.BaseDirectory, "Data", "Seeds", name), Path.Combine(root, "Data", "Seeds", name));
             var connection = new SqliteConnection("Data Source=:memory:");
             await connection.OpenAsync();
@@ -320,7 +324,7 @@ public sealed class CatalogSeedControllerTests
             if (interceptor != null) options.AddInterceptors(interceptor);
             var db = new ApplicationDbContext(options.Options);
             // Only create the production catalog tables required by these endpoints.
-            foreach (var table in new[] { "CAT_Levels", "CAT_Occupations", "CAT_SubjectCategories" })
+            foreach (var table in new[] { "CAT_Levels", "CAT_Occupations", "CAT_SubjectCategories", "CAT_ExamCategories" })
             {
                 var relation = table == "CAT_Levels" ? "" : $", ParentId INTEGER NULL REFERENCES {table}(Id)";
                 // Identifiers come exclusively from the fixed table list above.
@@ -337,12 +341,13 @@ public sealed class CatalogSeedControllerTests
         }
 
         public string FilePath(string catalog) => Path.Combine(_root, "Data", "Seeds", catalog switch
-        { "level" => "cat_level.json", "occupation" => "occupation.json", _ => "subjectCategory.json" });
+        { "level" => "cat_level.json", "occupation" => "occupation.json", "exam" => "examCategory.json", _ => "subjectCategory.json" });
 
         public async Task<int> Count(string catalog) => catalog switch
         {
             "level" => await Db.CAT_Levels.CountAsync(),
             "occupation" => await Db.CAT_Occupations.CountAsync(),
+            "exam" => await Db.CAT_ExamCategories.CountAsync(),
             _ => await Db.CAT_SubjectCategories.CountAsync()
         };
 
@@ -359,6 +364,8 @@ public sealed class CatalogSeedControllerTests
                     Mock.Of<ICatLevelService>(), Mock.Of<IReferenceChecker>(), factory.Object, Db, environment.Object).Seed(cancellationToken),
                 "occupation" => new OccupationController(NullLogger<OccupationController>.Instance, Mock.Of<IMapper>(),
                     Mock.Of<ICatOccupationService>(), Mock.Of<IReferenceChecker>(), factory.Object, Db, environment.Object).Seed(cancellationToken),
+                "exam" => new CatExamCategoryController(NullLogger<CatExamCategoryController>.Instance,
+                    Mock.Of<ICatExamCategoryService>(), factory.Object, Db, environment.Object).Seed(cancellationToken),
                 _ => new SubjectCategoryController(NullLogger<SubjectCategoryController>.Instance,
                     Mock.Of<ICatSubjectCategoryService>(), factory.Object, Db, environment.Object).Seed(cancellationToken)
             };
