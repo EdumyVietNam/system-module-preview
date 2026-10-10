@@ -15,6 +15,7 @@ namespace Presentation.Context.ViewModels
         public string? PhoneNumber { get; set; }
         public bool PhoneNumberConfirmed { get; set; }
         public string FullName { get; set; } = string.Empty;
+        public string? Description { get; set; }
         public string? AvatarUrl { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public Gender? Gender { get; set; }
