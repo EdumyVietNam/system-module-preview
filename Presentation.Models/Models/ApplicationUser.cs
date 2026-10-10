@@ -21,6 +21,11 @@ namespace Presentation.Models
         public string FullName { get; set; } = "Guest";
 
         /// <summary>
+        /// Mô tả người dùng
+        /// </summary>
+        public string? Description { get; set; }
+
+        /// <summary>
         /// URL ảnh đại diện
         /// </summary>
         public string? AvatarUrl { get; set; }
