@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.0...v4.1.1) (2026-10-10)
+
+
+### Bug Fixes
+
+* đảm bảo 1 người chỉ đánh giá 1 lần ([963213a](https://github.com/EdumyVietNam/SystemManagementModule/commit/963213a9efec156f1ef32723ac61e455bb4e3c92))
+
 ## [4.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.0.0...v4.1.0) (2026-10-09)
 
 
