@@ -136,3 +136,5 @@ Học viên               System                 Admin
 - Khi thêm field entity/VM, cập nhật AutoMapper mapping liên quan.
 - Khi thêm service/repository mới, đặt đúng project và interface.
 - Giữ using ở đầu file C# theo convention hiện tại.
+
+Migration đánh giá/bình luận: [Feedback migration](docs/feedback-migration.md).

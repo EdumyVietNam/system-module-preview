@@ -755,6 +755,10 @@ namespace Presentation.Context.CoreDBModelContext
             // === CourseComment ===
             builder.Entity<CourseComment>(entity =>
             {
+                entity.HasIndex(e => new { e.UserId, e.CourseId })
+                    .IsUnique().HasDatabaseName("UX_CourseComments_UserRating")
+                    .HasFilter(""" "ParentCommentId" IS NULL AND "Rating" IS NOT NULL AND "Status" <> -1 """);
+
                 entity.HasIndex(e => e.UserId);
                 entity.HasIndex(e => e.CourseId);
 
@@ -777,6 +781,10 @@ namespace Presentation.Context.CoreDBModelContext
             // === ExamComment ===
             builder.Entity<ExamComment>(entity =>
             {
+                entity.HasIndex(e => new { e.UserId, e.ExamId })
+                    .IsUnique().HasDatabaseName("UX_ExamComments_UserRating")
+                    .HasFilter(""" "ParentCommentId" IS NULL AND "Rating" IS NOT NULL AND "Status" <> -1 """);
+
                 entity.HasIndex(e => e.UserId);
                 entity.HasIndex(e => e.ExamId);
 
