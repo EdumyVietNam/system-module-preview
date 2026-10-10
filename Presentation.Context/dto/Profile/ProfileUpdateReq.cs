@@ -11,5 +11,6 @@ namespace Presentation.Context.DTOs.Profile
         public int? ProvinceId { get; set; }
         public int? OccupationId { get; set; }
         public int? LevelId { get; set; }
+        public string? Description { get; set; }
     }
 }
