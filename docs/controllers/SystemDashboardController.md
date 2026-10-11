@@ -1,6 +1,6 @@
 # SystemDashboardController — dashboard hệ thống và giảng viên
 
-**Route:** `/system-module/api/v2/SystemDashboard` · **Nguồn:** controller cùng tên, `Presentation.Services/Services/SystemDashboardService.cs`, các VM trong `Presentation.Context/viewmodels`. Cả hai endpoint cần JWT; dashboard hệ thống dành cho `Admin`/`Maintainer`, dashboard giảng viên chỉ dành cho `Instructor`.
+**Route:** `/system-module/api/v2/SystemDashboard` · **Nguồn:** controller cùng tên, `Presentation.Services/Services/SystemDashboardService.cs`, các VM trong `Presentation.Context/viewmodels`. Hai endpoint dashboard nội bộ cần JWT; dashboard hệ thống dành cho `Admin`/`Maintainer`, dashboard giảng viên chỉ dành cho `Instructor`.
 
 ## Endpoint và thời gian
 
@@ -46,3 +46,16 @@ Response object được bọc `{success:true,error:"",data:{...}}` camelCase. 4
 ## Gợi ý tích hợp FE
 
 Hiển thị tiền và phần trăm từ JSON number, giữ `null` là “chưa có kỳ so sánh”, không ép thành 0. Đồ thị dùng các mốc `bucketStartUtc` và `comparisonBucketStartUtc` từ server để tránh lệch ngày khi browser ở múi giờ khác. Tài khoản Instructor có thể bị 403 ở `/SystemDashboard` dù đăng nhập hợp lệ; chuyển sang `/SystemDashboard/instructor`.
+
+
+## Public instructor overview
+
+`GET /system-module/api/v2/SystemDashboard/instructors/{instructorId}/overview` allows anonymous access.
+The existing response envelope contains `data` with `id`, `fullName`, `avatarUrl`,
+`job`, `level`, `description` (nullable), `courseCount`, and `examCount`.
+`job` is the occupation name and `level` is the education-level name; unset or missing catalog entries return null.
+Nonexistent users, accounts not Active, and users without the Instructor role return HTTP 404.
+Counts include all Active + Published content owned by the instructor, including free content;
+exams must have both CourseId and LessonId null. Draft, PendingReview, Archived, inactive,
+and deleted content is excluded. Counts are independent of viewer enrollments/purchases.
+Eligible instructors with no public content return HTTP 200 with zero counts.

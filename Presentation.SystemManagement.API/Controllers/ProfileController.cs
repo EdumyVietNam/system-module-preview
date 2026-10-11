@@ -119,6 +119,7 @@ namespace Presentation.SystemManagement.API.Controllers
                     PhoneNumber = user.PhoneNumber,
                     PhoneNumberConfirmed = user.PhoneNumberConfirmed,
                     FullName = user.FullName,
+                    Description = user.Description,
                     AvatarUrl = user.AvatarUrl,
                     DateOfBirth = user.DateOfBirth,
                     Gender = user.Gender,
