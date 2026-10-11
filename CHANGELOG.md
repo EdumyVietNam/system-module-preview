@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.1...v4.2.0) (2026-10-11)
+
+
+### Features
+
+* add user description ([567cd5b](https://github.com/EdumyVietNam/SystemManagementModule/commit/567cd5bca931cae9e2825e2448786ffbd765110d))
+
+
+### Bug Fixes
+
+* **profile:** include description in current profile response ([ee2144f](https://github.com/EdumyVietNam/SystemManagementModule/commit/ee2144f0fda3a914c6f232c62bd2f908297403f8))
+* update profilereq ([f79d896](https://github.com/EdumyVietNam/SystemManagementModule/commit/f79d896fc22cb9f628d100a40e561985197a2b02))
+
 ## [4.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.0...v4.1.1) (2026-10-10)
 
 
