@@ -16,6 +16,7 @@ namespace Presentation.SystemManagement.API.Controllers
         private readonly ILogger<SystemDashboardController> _logger;
         private readonly IStringLocalizer _localizer;
         private readonly ISystemDashboardService _dashboardService;
+        private readonly IInstructorOverviewService _instructorOverviewService;
 
         /// <summary>
         /// Constructor
@@ -23,15 +24,42 @@ namespace Presentation.SystemManagement.API.Controllers
         /// <param name="logger"></param>
         /// <param name="stringLocalizerFactory"></param>
         /// <param name="dashboardService"></param>
+        /// <param name="instructorOverviewService"></param>
         public SystemDashboardController(
             ILogger<SystemDashboardController> logger,
             IStringLocalizerFactory stringLocalizerFactory,
-            ISystemDashboardService dashboardService
+            ISystemDashboardService dashboardService,
+            IInstructorOverviewService instructorOverviewService
         )
         {
             _logger = logger;
             _localizer = stringLocalizerFactory.Create("SystemDashboardController", "Presentation.SystemManagement.API");
             _dashboardService = dashboardService;
+            _instructorOverviewService = instructorOverviewService;
+        }
+
+        /// <summary>Public instructor profile and available course/standalone-exam counts.</summary>
+        [HttpGet("instructors/{instructorId}/overview")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(InstructorOverviewResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetPublicInstructorOverview(
+            string instructorId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var overview = await _instructorOverviewService.GetAsync(instructorId, cancellationToken);
+                return overview == null ? NotFound() : Ok(overview);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return new StatusCodeResult(499);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Error fetching public instructor overview {InstructorId}", instructorId);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
         }
 
         /// <summary>Lấy dữ liệu tổng hợp cho dashboard quản trị hệ thống.</summary>
