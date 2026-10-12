@@ -97,12 +97,21 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
         var courseReviewCount = _courseCommentService.GetMany(comment =>
             comment.Status != GeneralStatus.Deleted && comment.ParentCommentId == null
                 && comment.Rating.HasValue && comment.Rating >= 1 && comment.Rating <= 5
-                && eligibleCourseIds.Contains(comment.CourseId)).Count();
+                && eligibleCourseIds.Contains(comment.CourseId));
         cancellationToken.ThrowIfCancellationRequested();
         var examReviewCount = _examCommentService.GetMany(comment =>
             comment.Status != GeneralStatus.Deleted && comment.ParentCommentId == null
                 && comment.Rating.HasValue && comment.Rating >= 1 && comment.Rating <= 5
-                && eligibleExamIds.Contains(comment.ExamId)).Count();
+                && eligibleExamIds.Contains(comment.ExamId));
+
+        var examCount = examReviewCount.Count();
+        var courseCount = courseReviewCount.Count();
+        var totalReviews = examCount + courseCount;
+        var averageRating = totalReviews > 0
+            ? (examReviewCount.Sum(comment => comment.Rating!.Value)
+                + courseReviewCount.Sum(comment => comment.Rating!.Value)) / (double)totalReviews
+            : 0.0;
+
         cancellationToken.ThrowIfCancellationRequested();
 
         return new InstructorOverviewResponse
@@ -116,7 +125,8 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
             CourseCount = eligibleCourseIds.Count,
             ExamCount = eligibleExamIds.Count,
             TotalStudents = totalStudents,
-            TotalReviews = courseReviewCount + examReviewCount
+            TotalReviews = totalReviews,
+            AverageRating = double.Round(averageRating, 2)
         };
     }
 }

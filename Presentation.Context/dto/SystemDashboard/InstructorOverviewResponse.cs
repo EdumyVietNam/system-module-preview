@@ -15,4 +15,5 @@ public sealed class InstructorOverviewResponse
     public int TotalStudents { get; set; }
     /// <summary>Root ratings (1-5, not deleted) on the instructor's eligible courses and standalone exams.</summary>
     public int TotalReviews { get; set; }
+    public double? AverageRating { get; set; }
 }
