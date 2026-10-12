@@ -1,5 +1,86 @@
 # Changelog
 
+## [4.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.0...v4.1.1) (2026-10-10)
+
+
+### Bug Fixes
+
+* đảm bảo 1 người chỉ đánh giá 1 lần ([963213a](https://github.com/EdumyVietNam/SystemManagementModule/commit/963213a9efec156f1ef32723ac61e455bb4e3c92))
+
+## [4.1.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.0.0...v4.1.0) (2026-10-09)
+
+
+### Features
+
+* add seed enpoint ([b56fa7f](https://github.com/EdumyVietNam/SystemManagementModule/commit/b56fa7ff72e4a778b0d1b644eab768acc34a3fd1))
+* **chat:** close hub on auth expiration ([e8a7003](https://github.com/EdumyVietNam/SystemManagementModule/commit/e8a700300da8f00aafc49476b281f58970369a6a))
+* restructor exam category ([fa3a59f](https://github.com/EdumyVietNam/SystemManagementModule/commit/fa3a59f2584994a8c10442b0e3678f36e4a2f12a))
+
+
+### Bug Fixes
+
+* **chat:** allow zero forward cursor for message paging ([510f15c](https://github.com/EdumyVietNam/SystemManagementModule/commit/510f15c609e986b5c4c00f5a4b73f0f2e6662081))
+* **chat:** return structured send-disabled error response ([eeb1de6](https://github.com/EdumyVietNam/SystemManagementModule/commit/eeb1de6cf454695e02154a8cb4bfecc99327a4d4))
+* **chat:** scope advisory lock to PostgreSQL provider ([f9c96db](https://github.com/EdumyVietNam/SystemManagementModule/commit/f9c96db3543890991111e966cb680af4b633dd51))
+* optimize chat flow ([1b20654](https://github.com/EdumyVietNam/SystemManagementModule/commit/1b20654facf2e1d5255f0cedf4b365464fba8ac9))
+
+## [4.0.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.18.0...v4.0.0) (2026-10-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* Chuyển sang giai đoạn cập nhật và bảo trì
+
+### Features
+
+* add field HasCertificate column in course entity ([16f3bf9](https://github.com/EdumyVietNam/SystemManagementModule/commit/16f3bf93f32e8ece96cd70d15609be8e1aeef86a))
+* Chuyển sang giai đoạn cập nhật và bảo trì ([3fbed02](https://github.com/EdumyVietNam/SystemManagementModule/commit/3fbed025291227d93cc395b656838488126acce8))
+
+
+### Bug Fixes
+
+* remove unique index in exam attemp ([8e0db51](https://github.com/EdumyVietNam/SystemManagementModule/commit/8e0db51553f5ca6271ac8cb201fdffbc01bc3f6a))
+
+## [3.18.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.17.0...v3.18.0) (2026-10-01)
+
+
+### Features
+
+* update db to tracking personal progress ([1f2dec4](https://github.com/EdumyVietNam/SystemManagementModule/commit/1f2dec4567daa8fd3a46997ca412c604c134e4a0))
+
+## [3.17.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.16.0...v3.17.0) (2026-09-27)
+
+
+### Features
+
+* add payment order item snapshot entity ([824b4e5](https://github.com/EdumyVietNam/SystemManagementModule/commit/824b4e510019565ada733186e2036b7201d8322d))
+* configure payment order item persistence ([22e84c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/22e84c763ea1ff2fe064cd3f78964bac21fe494e))
+
+## [3.16.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.15.0...v3.16.0) (2026-09-26)
+
+
+### Features
+
+* add exam review workflow fields ([e2f9a53](https://github.com/EdumyVietNam/SystemManagementModule/commit/e2f9a536fcaa582337b10b5ca08dc73f1a8811bb))
+
+
+### Bug Fixes
+
+* restrict exam-question delete behavior ([19e8f05](https://github.com/EdumyVietNam/SystemManagementModule/commit/19e8f05c999505fbd6b16ef96e345082f3c837c9))
+
+## [3.15.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.14.0...v3.15.0) (2026-09-25)
+
+
+### Features
+
+* add course review workflow and lesson metadata ([4b10d4a](https://github.com/EdumyVietNam/SystemManagementModule/commit/4b10d4a0ae0d95beaae9e38570ff904acb3ffa12))
+
+
+### Bug Fixes
+
+* frontend local cors origin configuration ([3afd2f1](https://github.com/EdumyVietNam/SystemManagementModule/commit/3afd2f1dee25b55252a310397ccab4bcd1502536))
+* use pending review status in dashboard counts ([27bd4c4](https://github.com/EdumyVietNam/SystemManagementModule/commit/27bd4c47b9a7112d3e8d4c737129be06a7272573))
+
 ## [3.14.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v3.13.0...v3.14.0) (2026-09-25)
 
 

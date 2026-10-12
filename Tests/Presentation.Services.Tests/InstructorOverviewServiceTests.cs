@@ -86,6 +86,57 @@ public sealed class InstructorOverviewServiceTests
     }
 
     [Fact]
+    public async Task GetAsync_CountsDistinctStudentsAndRootRatingsAcrossCoursesAndExams()
+    {
+        await using var db = CreateDb();
+        await SeedUser(db);
+        db.Courses.AddRange(
+            new Course { Id = 1, CreatorId = "owner", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published },
+            new Course { Id = 2, CreatorId = "owner", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published },
+            new Course { Id = 3, CreatorId = "other", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published },
+            new Course { Id = 4, CreatorId = "owner", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Draft });
+        db.Exams.AddRange(
+            new Exam { Id = 10, CreatorId = "owner", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published },
+            new Exam { Id = 11, CreatorId = "other", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published },
+            new Exam { Id = 12, CreatorId = "owner", Status = GeneralStatus.Active, BusinessStatus = BusinessStatus.Published, CourseId = 1 });
+        db.Enrollments.AddRange(
+            new Enrollment { CourseId = 1, UserId = "student-a", Status = GeneralStatus.Active },
+            new Enrollment { CourseId = 2, UserId = "student-a", Status = GeneralStatus.Active },
+            new Enrollment { CourseId = 2, UserId = "student-b", Status = GeneralStatus.Active },
+            new Enrollment { CourseId = 1, UserId = "student-cart", Status = GeneralStatus.InActive },
+            new Enrollment { CourseId = 3, UserId = "student-other", Status = GeneralStatus.Active },
+            new Enrollment { CourseId = 4, UserId = "student-draft", Status = GeneralStatus.Active });
+        db.ExamEnrollments.AddRange(
+            new ExamEnrollment { ExamId = 10, UserId = "student-a", Status = GeneralStatus.Active },
+            new ExamEnrollment { ExamId = 10, UserId = "student-c", Status = GeneralStatus.Active },
+            new ExamEnrollment { ExamId = 11, UserId = "student-other-exam", Status = GeneralStatus.Active },
+            new ExamEnrollment { ExamId = 12, UserId = "student-attached", Status = GeneralStatus.Active });
+        db.CourseComments.AddRange(
+            new CourseComment { Id = 1, CourseId = 1, UserId = "student-a", Content = "Hay", Rating = 5 },
+            new CourseComment { Id = 2, CourseId = 1, UserId = "student-b", Content = "Tạm", ParentCommentId = 1, Rating = 4 },
+            new CourseComment { Id = 3, CourseId = 2, UserId = "student-b", Content = "Không sao", Rating = null },
+            new CourseComment { Id = 4, CourseId = 2, UserId = "student-c", Content = "Tệ", Rating = 0 },
+            new CourseComment { Id = 5, CourseId = 2, UserId = "student-d", Content = "Xóa", Rating = 5, Status = GeneralStatus.Deleted },
+            new CourseComment { Id = 6, CourseId = 3, UserId = "student-e", Content = "Khác", Rating = 5 },
+            new CourseComment { Id = 7, CourseId = 4, UserId = "student-f", Content = "Nháp", Rating = 5 });
+        db.ExamComments.AddRange(
+            new ExamComment { Id = 1, ExamId = 10, UserId = "student-a", Content = "Khó", Rating = 4 },
+            new ExamComment { Id = 2, ExamId = 10, UserId = "student-c", Content = "Đồng ý", ParentCommentId = 1, Rating = 5 },
+            new ExamComment { Id = 3, ExamId = 11, UserId = "student-e", Content = "Khác", Rating = 5 },
+            new ExamComment { Id = 4, ExamId = 12, UserId = "student-f", Content = "Gắn khóa", Rating = 5 });
+        await db.SaveChangesAsync();
+
+        var result = await CreateService(db).GetAsync("owner");
+        Assert.NotNull(result);
+        // student-a (2 courses + 1 exam) counts once; cart/inactive, other
+        // instructor, draft course and attached exam enrollments excluded.
+        Assert.Equal(3, result.TotalStudents);
+        // Root ratings 1-5 only: replies, missing/out-of-range/deleted ratings
+        // and other instructor, draft or attached content excluded.
+        Assert.Equal(2, result.TotalReviews);
+    }
+
+    [Fact]
     public async Task GetAsync_HonorsCancellation()
     {
         await using var db = CreateDb();
@@ -124,6 +175,10 @@ public sealed class InstructorOverviewServiceTests
             ReadService<IUserService, ApplicationUser>(db.Users),
             ReadService<ICourseService, Course>(db.Courses),
             ReadService<IExamService, Exam>(db.Exams),
+            ReadService<IEnrollmentService, Enrollment>(db.Enrollments),
+            ReadService<IExamEnrollmentService, ExamEnrollment>(db.ExamEnrollments),
+            ReadService<ICourseCommentService, CourseComment>(db.CourseComments),
+            ReadService<IExamCommentService, ExamComment>(db.ExamComments),
             ReadService<ICatOccupationService, CAT_Occupation>(db.CAT_Occupations),
             ReadService<ICatLevelService, CAT_Level>(db.CAT_Levels), users);
     }
