@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.2.0...v4.3.0) (2026-10-12)
+
+
+### Features
+
+* add instructor overview DTO and service contract ([af991fb](https://github.com/EdumyVietNam/SystemManagementModule/commit/af991fb55d2dfa4ee5b63c2100a75d810f8d0f45))
+* add instructor overview service ([7e26114](https://github.com/EdumyVietNam/SystemManagementModule/commit/7e261146d659abdf58ae5fc352e5c89916a9163a))
+* expose public instructor overview endpoint ([d13f95c](https://github.com/EdumyVietNam/SystemManagementModule/commit/d13f95c6bbd413703bb689969b383ed1eaf18699))
+* **instructors:** expose total students and reviews in public overview ([d333665](https://github.com/EdumyVietNam/SystemManagementModule/commit/d3336654f557f5032a2858364f5b28dd00967d83))
+
+
+### Bug Fixes
+
+* bổ sung thêm đánh giá trung bình ([2a516c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/2a516c7597070b0ec97f78d2ee41c8e12ee1c814))
+
 ## [4.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.1...v4.2.0) (2026-10-11)
 
 
