@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Presentation.Common.Constants;
 using Presentation.Common.Extensions;
@@ -51,7 +52,7 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
     {
         cancellationToken.ThrowIfCancellationRequested();
         var instructor = _userService.GetMany(user =>
-            user.Id == instructorId && user.Status == GeneralStatus.Active).SingleOrDefault();
+            user.Id == instructorId && user.Status == GeneralStatus.Active).AsNoTracking().SingleOrDefault();
 
         if (instructor == null) return null;
         var isInstructor = await _userManager.IsInRoleAsync(instructor, SystemRole.Instructor.ToRoleName());
@@ -72,13 +73,13 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
         var eligibleCourseIds = _courseService.GetMany(course =>
             course.CreatorId == instructorId && course.Status == GeneralStatus.Active
                 && course.BusinessStatus == BusinessStatus.Published)
-            .Select(course => course.Id).ToHashSet();
+            .Select(course => course.Id);
         cancellationToken.ThrowIfCancellationRequested();
         var eligibleExamIds = _examService.GetMany(exam =>
             exam.CreatorId == instructorId && exam.Status == GeneralStatus.Active
                 && exam.BusinessStatus == BusinessStatus.Published
                 && !exam.CourseId.HasValue && !exam.LessonId.HasValue)
-            .Select(exam => exam.Id).ToHashSet();
+            .Select(exam => exam.Id);
         cancellationToken.ThrowIfCancellationRequested();
 
         // Distinct learners with an active enrollment, independent of viewer.
@@ -104,12 +105,15 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
                 && comment.Rating.HasValue && comment.Rating >= 1 && comment.Rating <= 5
                 && eligibleExamIds.Contains(comment.ExamId));
 
-        var examCount = examReviewCount.Count();
-        var courseCount = courseReviewCount.Count();
-        var totalReviews = examCount + courseCount;
+        var courseRatings = courseReviewCount.GroupBy(comment => 1)
+            .Select(group => new { Count = group.Count(), Sum = group.Sum(comment => comment.Rating!.Value) })
+            .SingleOrDefault();
+        var examRatings = examReviewCount.GroupBy(comment => 1)
+            .Select(group => new { Count = group.Count(), Sum = group.Sum(comment => comment.Rating!.Value) })
+            .SingleOrDefault();
+        var totalReviews = (courseRatings?.Count ?? 0) + (examRatings?.Count ?? 0);
         var averageRating = totalReviews > 0
-            ? (examReviewCount.Sum(comment => comment.Rating!.Value)
-                + courseReviewCount.Sum(comment => comment.Rating!.Value)) / (double)totalReviews
+            ? ((double)(courseRatings?.Sum ?? 0) + (examRatings?.Sum ?? 0)) / totalReviews
             : 0.0;
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -122,8 +126,8 @@ public sealed class InstructorOverviewService : IInstructorOverviewService
             Job = job,
             level = level,
             Description = instructor.Description,
-            CourseCount = eligibleCourseIds.Count,
-            ExamCount = eligibleExamIds.Count,
+            CourseCount = eligibleCourseIds.Count(),
+            ExamCount = eligibleExamIds.Count(),
             TotalStudents = totalStudents,
             TotalReviews = totalReviews,
             AverageRating = double.Round(averageRating, 2)

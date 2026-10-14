@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Presentation.Common.Constants;
 using Presentation.Models;
 using Presentation.Repository;
@@ -11,11 +12,7 @@ namespace Presentation.Services.Services
         {
         }
 
-        public async Task<bool> HasActiveStudentsAsync(int courseId)
-        {
-            var hasStudents = GetMany(e => e.CourseId == courseId && e.Status == GeneralStatus.Active).Any();
-
-            return await Task.FromResult(hasStudents);
-        }
+        public Task<bool> HasActiveStudentsAsync(int courseId)
+            => GetMany(e => e.CourseId == courseId && e.Status == GeneralStatus.Active).AnyAsync();
     }
 }

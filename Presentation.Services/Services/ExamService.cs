@@ -26,34 +26,36 @@ namespace Presentation.Services.Services
         {
 
             var query = _repository.AsQueryable()
-                .Where(x => x.Status != GeneralStatus.Deleted)
-                .Include(x => x.Course)
-                .Include(x => x.ExamQuestions);
-
-            var filteredItems = query.ToList();
+                .AsNoTracking()
+                .Where(x => x.Status != GeneralStatus.Deleted);
 
             if (!string.IsNullOrWhiteSpace(request.Keyword))
             {
-                filteredItems = filteredItems.Where(x =>
-                    VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword)).ToList();
+                // Only search fields are needed before the client-side normalization boundary.
+                var matchingIds = query.Select(x => new { x.Id, x.Title }).AsEnumerable()
+                    .Where(x => VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword))
+                    .Select(x => x.Id).ToArray();
+                query = query.Where(x => matchingIds.Contains(x.Id));
             }
 
-            var totalRecord = filteredItems.Count;
-            var items = filteredItems
-                .OrderByDescending(x => x.CreatedAt)
-                .ThenByDescending(x => x.Id)
-                .Skip((request.PageNumber - 1) * request.PageSize)
-                .Take(request.PageSize)
-                .ToList();
-
-            var examVms = _mapper.Map<List<ExamVM>>(items);
+            var totalRecord = query.Count();
+            var page = query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                .Skip((request.PageNumber - 1) * request.PageSize).Take(request.PageSize)
+                .Select(x => new
+                {
+                    Entity = x,
+                    TotalQuestions = x.ExamQuestions.Count(),
+                    CourseName = x.Course != null ? x.Course.Title : null
+                }).ToList();
+            var examVms = _mapper.Map<List<ExamVM>>(page.Select(x => x.Entity).ToList());
+            var details = page.ToDictionary(x => x.Entity.Id);
             foreach (var vm in examVms)
             {
-                var entity = items.First(x => x.Id == vm.Id);
-                vm.TotalQuestions = entity.ExamQuestions?.Count ?? 0;
-                vm.CourseId = entity.CourseId;
-                vm.CourseName = entity.Course?.Title;
-                vm.Course = null; 
+                var detail = details[vm.Id];
+                vm.TotalQuestions = detail.TotalQuestions;
+                vm.CourseId = detail.Entity.CourseId;
+                vm.CourseName = detail.CourseName;
+                vm.Course = null;
             }
 
             return new PagingResponse<ExamVM>()

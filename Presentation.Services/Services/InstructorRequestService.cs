@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Presentation.Common.Constants;
 using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
@@ -55,7 +56,27 @@ namespace Presentation.Services.Services
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            var entities = GetMany(x => x.Status != GeneralStatus.Deleted).ToList();
+            var query = GetMany(x => x.Status != GeneralStatus.Deleted).AsNoTracking();
+            var pageNumber = Math.Max(1, request.PageNumber);
+            if (string.IsNullOrWhiteSpace(request.Keyword))
+            {
+                var totalRecords = query.Count();
+                var page = query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                    .Skip((pageNumber - 1) * request.PageSize).Take(request.PageSize).ToList();
+                var pageUserIds = page.Select(x => x.UserId).Distinct().ToArray();
+                var pageUsers = pageUserIds.Length == 0
+                    ? new Dictionary<string, ApplicationUser>()
+                    : _userRepository.GetMany(x => pageUserIds.Contains(x.Id)).AsNoTracking().ToDictionary(x => x.Id);
+                return new PagingResponse<InstructorRequestPaginationVM>
+                {
+                    Records = MapPaginationRecords(page, pageUsers),
+                    TotalRecords = totalRecords,
+                    PageNumber = pageNumber
+                };
+            }
+
+            // Applicant details participate in normalized client-side search.
+            var entities = query.ToList();
             var userIds = entities.Select(x => x.UserId).Distinct().ToArray();
             var users = userIds.Length == 0
                 ? new Dictionary<string, ApplicationUser>()
@@ -75,7 +96,6 @@ namespace Presentation.Services.Services
                 }).ToList();
             }
 
-            var pageNumber = Math.Max(1, request.PageNumber);
             var pageEntities = entities.OrderByDescending(x => x.CreatedAt)
                 .ThenByDescending(x => x.Id)
                 .Skip((pageNumber - 1) * request.PageSize)
