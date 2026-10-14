@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.0...v4.3.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **api:** correct pagination for normalized search ([d4653fb](https://github.com/EdumyVietNam/SystemManagementModule/commit/d4653fb57d92b0a5ae8e0518ae52f099a16d9ce4))
+
+
+### Performance Improvements
+
+* **services:** optimize queries with deferred execution ([c56553a](https://github.com/EdumyVietNam/SystemManagementModule/commit/c56553acb16805d3ff68a92c6b3fb66ee2d0a20d))
+
 ## [4.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.2.0...v4.3.0) (2026-10-12)
 
 
