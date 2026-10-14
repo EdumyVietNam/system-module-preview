@@ -34,7 +34,7 @@ public class ProfileDashboardServiceTests
                 It.IsAny<Func<IQueryable<Enrollment>, IOrderedQueryable<Enrollment>>>()))
             .Returns((Expression<Func<Enrollment, bool>> where,
                 Func<IQueryable<Enrollment>, IOrderedQueryable<Enrollment>> orderBy) =>
-                courseEnrollments.Where(where.Compile()).ToList());
+                courseEnrollments.AsQueryable().Where(where));
 
         var examEnrollmentService = new Mock<IExamEnrollmentService>();
         examEnrollmentService.Setup(x => x.GetMany(
@@ -42,19 +42,19 @@ public class ProfileDashboardServiceTests
                 It.IsAny<Func<IQueryable<ExamEnrollment>, IOrderedQueryable<ExamEnrollment>>>()))
             .Returns((Expression<Func<ExamEnrollment, bool>> where,
                 Func<IQueryable<ExamEnrollment>, IOrderedQueryable<ExamEnrollment>> orderBy) =>
-                examEnrollments.Where(where.Compile()).ToList());
+                examEnrollments.AsQueryable().Where(where));
 
         var courses = new Mock<ICourseService>();
         courses.Setup(x => x.GetMany(
                 It.IsAny<Expression<Func<Course, bool>>>(),
                 It.IsAny<Func<IQueryable<Course>, IOrderedQueryable<Course>>>()))
-            .Returns(new[] { new Course { Id = 12, Title = "Course A", ThumbnailUrl = "course.png" } });
+            .Returns(new[] { new Course { Id = 12, Title = "Course A", ThumbnailUrl = "course.png" } }.AsQueryable());
 
         var exams = new Mock<IExamService>();
         exams.Setup(x => x.GetMany(
                 It.IsAny<Expression<Func<Exam, bool>>>(),
                 It.IsAny<Func<IQueryable<Exam>, IOrderedQueryable<Exam>>>()))
-            .Returns(new[] { new Exam { Id = 7, Title = "Exam A", ThumbnailUrl = "exam.png", DurationMinutes = 90 } });
+            .Returns(new[] { new Exam { Id = 7, Title = "Exam A", ThumbnailUrl = "exam.png", DurationMinutes = 90 } }.AsQueryable());
 
         var service = new ProfileDashboardService(
             enrollments.Object, examEnrollmentService.Object, courses.Object, exams.Object);

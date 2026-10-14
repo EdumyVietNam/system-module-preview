@@ -190,7 +190,7 @@ public sealed class InstructorOverviewServiceTests
         service.Setup(item => item.GetMany(It.IsAny<Expression<Func<TEntity, bool>>>(),
                 It.IsAny<Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>>()))
             .Returns((Expression<Func<TEntity, bool>> filter,
-                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) => query.Where(filter).ToList());
+                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) => orderBy is null ? query.Where(filter) : orderBy(query.Where(filter)));
         return service.Object;
     }
 
