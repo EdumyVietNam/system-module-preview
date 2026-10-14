@@ -104,17 +104,18 @@ namespace Presentation.SystemManagement.API.Controllers
                     return BadRequest(_localizer["invalid_request"].Value);
                 }
 
-                var record = _courseService.GetMany(x => x.Status != GeneralStatus.Deleted)
+                IQueryable<Course> record = _courseService.GetMany(x => x.Status != GeneralStatus.Deleted)
+                    .AsNoTracking()
                     .OrderByDescending(x => x.CreatedAt)
-                    .ThenByDescending(x => x.Id)
-                    .AsQueryable();
-                var totalRecord = record.Count();
+                    .ThenByDescending(x => x.Id);
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    record = record.Where(x =>
-                        VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword));
+                    // The helper runs in C#; materialize once before client-side search.
+                    record = record.AsEnumerable().Where(x =>
+                        VietnameseStringHelper.ContainsNormalized(x.Title, request.Keyword)).ToList().AsQueryable();
                 }
 
+                var totalRecord = record.Count();
                 var items = record
                     .Skip((request.PageNumber - 1) * request.PageSize)
                     .Take(request.PageSize)
@@ -234,7 +235,8 @@ namespace Presentation.SystemManagement.API.Controllers
             var examCounts = _examService
                 .GetMany(e => e.CourseId != null && courseIds.Contains(e.CourseId.Value) && e.Status == GeneralStatus.Active)
                 .GroupBy(e => e.CourseId!.Value)
-                .ToDictionary(g => g.Key, g => g.Count());
+                .Select(g => new { CourseId = g.Key, Count = g.Count() })
+                .ToDictionary(g => g.CourseId, g => g.Count);
 
             var sections = _sectionService
                 .GetMany(s => courseIds.Contains(s.CourseId) && s.Status == GeneralStatus.Active)
@@ -259,6 +261,7 @@ namespace Presentation.SystemManagement.API.Controllers
             {
                 resourceDict = _resourceService
                     .GetMany(r => lessonIds.Contains(r.LessonId) && r.Status == GeneralStatus.Active)
+                    .AsEnumerable()
                     .GroupBy(r => r.LessonId)
                     .ToDictionary(g => g.Key, g => g.ToList());
             }

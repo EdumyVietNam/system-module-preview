@@ -84,12 +84,13 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (request == null) return BadRequest(_localizer["invalid_request"].Value);
 
                 var pageNumber = Math.Max(request.PageNumber, 1);
-                var records = _service.GetMany(x => x.Status != GeneralStatus.Deleted);
+                var records = _service.GetMany(x => x.Status != GeneralStatus.Deleted).AsNoTracking();
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    records = records.Where(x =>
+                    // Materialize once because normalized matching cannot be translated to SQL.
+                    records = records.AsEnumerable().Where(x =>
                         VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword) ||
-                        VietnameseStringHelper.ContainsNormalized(x.Code, request.Keyword));
+                        VietnameseStringHelper.ContainsNormalized(x.Code, request.Keyword)).ToList().AsQueryable();
                 }
 
                 var totalRecords = records.Count();

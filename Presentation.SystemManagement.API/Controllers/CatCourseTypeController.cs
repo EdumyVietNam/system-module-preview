@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using AutoMapper;
 using CommonLibrary.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -71,15 +72,16 @@ namespace Presentation.SystemManagement.API.Controllers
                 if (request == null) return BadRequest(_localizer["invalid_request"].Value);
 
                 var standardPageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-                var record = _service.GetMany(x => x.Status != Common.Constants.GeneralStatus.Deleted)
+                IQueryable<CAT_CourseType> record = _service.GetMany(x => x.Status != Common.Constants.GeneralStatus.Deleted)
+                    .AsNoTracking()
                     .OrderByDescending(x => x.CreatedAt)
-                    .ThenByDescending(x => x.Id)
-                    .AsQueryable();
+                    .ThenByDescending(x => x.Id);
 
                 if (!string.IsNullOrWhiteSpace(request.Keyword))
                 {
-                    record = record.Where(x =>
-                        VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword));
+                    // The helper runs in C#; materialize once before client-side search.
+                    record = record.AsEnumerable().Where(x =>
+                        VietnameseStringHelper.ContainsNormalized(x.Name, request.Keyword)).ToList().AsQueryable();
                 }
 
                 var items = record

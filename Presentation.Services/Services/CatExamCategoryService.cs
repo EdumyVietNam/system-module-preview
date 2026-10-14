@@ -69,7 +69,7 @@ namespace Presentation.Services.Services
             var parent = RequireCategory(parentId);
             if (parent.ParentId.HasValue) throw new ArgumentException("exam_category_parent_invalid");
             return _repository.GetMany(x => x.ParentId == parentId && x.Status != GeneralStatus.Deleted)
-                .OrderBy(x => x.SortOrder ?? 0).ThenBy(x => x.Id).Select(ToView).ToList();
+                .OrderBy(x => x.SortOrder ?? 0).ThenBy(x => x.Id).AsEnumerable().Select(ToView).ToList();
         }
 
         public CatExamCategoryVM GetDetail(int id)

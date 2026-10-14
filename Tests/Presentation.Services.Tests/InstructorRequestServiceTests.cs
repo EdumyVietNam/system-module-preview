@@ -36,7 +36,7 @@ public class InstructorRequestServiceTests
                 It.IsAny<Func<IQueryable<InstructorRequest>, IOrderedQueryable<InstructorRequest>>>()))
             .Returns((Expression<Func<InstructorRequest, bool>> predicate,
                 Func<IQueryable<InstructorRequest>, IOrderedQueryable<InstructorRequest>>? orderBy) =>
-                requests.Where(predicate.Compile()).ToList());
+                requests.AsQueryable().Where(predicate));
 
         var userRepository = new Mock<IApplicationUserRepository>();
         userRepository.Setup(x => x.GetMany(
@@ -45,7 +45,7 @@ public class InstructorRequestServiceTests
             .Returns((Expression<Func<ApplicationUser, bool>> predicate,
                 Func<IQueryable<ApplicationUser>, IOrderedQueryable<ApplicationUser>>? orderBy) =>
                 new[] { new ApplicationUser { Id = "user-1", FullName = "Applicant", Email = "applicant@example.com" } }
-                    .Where(predicate.Compile()).ToList());
+                    .AsQueryable().Where(predicate));
 
         var service = new InstructorRequestService(
             requestRepository.Object,
@@ -224,7 +224,7 @@ public class InstructorRequestServiceTests
                 It.IsAny<Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>>()))
             .Returns((Expression<Func<TEntity, bool>> predicate,
                 Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) =>
-                items.Where(predicate.Compile()).ToList());
+                items.AsQueryable().Where(predicate));
         return mock;
     }
 
@@ -245,7 +245,7 @@ public class InstructorRequestServiceTests
                 It.IsAny<Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>>()))
             .Returns((Expression<Func<TEntity, bool>> predicate,
                 Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) =>
-                items.Where(predicate.Compile()).ToList());
+                items.AsQueryable().Where(predicate));
         return mock;
     }
 

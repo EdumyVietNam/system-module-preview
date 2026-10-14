@@ -19,16 +19,14 @@ namespace Presentation.Repository
             Expression<Func<T, TDestination>> selector,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
         IEnumerable<T> GetAll(Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
-        IEnumerable<T> GetMany(
+        /// <summary>Builds a deferred query. Execute it before the owning DbContext is disposed.</summary>
+        IQueryable<T> GetMany(
             Expression<Func<T, bool>> where,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
-        IEnumerable<TDestination> GetMany<TDestination>(
+        IQueryable<TDestination> GetMany<TDestination>(
             Expression<Func<T, bool>> where,
             Expression<Func<T, TDestination>> selector,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
-        IEnumerable<TDestination> GetMany<TDestination>(
-            Expression<Func<T, bool>> where,
-            Func<T, TDestination> selector);
         IQueryable<T> AsQueryable();
         void SaveChanges();
     }

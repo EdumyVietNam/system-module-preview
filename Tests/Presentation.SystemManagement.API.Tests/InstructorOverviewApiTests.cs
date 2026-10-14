@@ -53,7 +53,7 @@ public sealed class InstructorOverviewApiTests
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.True(json.RootElement.GetProperty("success").GetBoolean());
         var data = json.RootElement.GetProperty("data");
-        Assert.Equal(new[] { "avatarUrl", "courseCount", "description", "examCount", "fullName", "id", "job", "level" },
+        Assert.Equal(new[] { "avatarUrl", "averageRating", "courseCount", "description", "examCount", "fullName", "id", "job", "level", "totalReviews", "totalStudents" },
             data.EnumerateObject().Select(p => p.Name).OrderBy(name => name));
         Assert.Equal("owner", data.GetProperty("id").GetString());
         Assert.Equal("Teacher", data.GetProperty("fullName").GetString());
@@ -63,6 +63,9 @@ public sealed class InstructorOverviewApiTests
         Assert.Equal("Master", data.GetProperty("level").GetString());
         Assert.Equal(1, data.GetProperty("courseCount").GetInt32());
         Assert.Equal(1, data.GetProperty("examCount").GetInt32());
+        Assert.Equal(1, data.GetProperty("totalStudents").GetInt32());
+        Assert.Equal(0, data.GetProperty("totalReviews").GetInt32());
+        Assert.Equal(0.0, data.GetProperty("averageRating").GetDouble());
         Assert.DoesNotContain("private@example.test", json.RootElement.GetRawText());
         Assert.DoesNotContain("private-phone", json.RootElement.GetRawText());
     }
@@ -115,6 +118,10 @@ public sealed class InstructorOverviewApiTests
         var builder = new ContainerBuilder();
         builder.RegisterModule<ServicesModule>();
         builder.RegisterInstance(ReadService<IUserService, ApplicationUser>(db.Users));
+        builder.RegisterInstance(ReadService<IEnrollmentService, Enrollment>(db.Enrollments));
+        builder.RegisterInstance(ReadService<IExamEnrollmentService, ExamEnrollment>(db.ExamEnrollments));
+        builder.RegisterInstance(ReadService<ICourseCommentService, CourseComment>(db.CourseComments));
+        builder.RegisterInstance(ReadService<IExamCommentService, ExamComment>(db.ExamComments));
         builder.RegisterInstance<ICourseService>(new CourseService(new CourseRepository(db)));
         builder.RegisterInstance<IExamService>(new ExamService(new ExamRepository(db), Mock.Of<IMapper>()));
         builder.RegisterInstance<ICatOccupationService>(new CatOccupationService(new OccupationRepository(db)));
@@ -138,6 +145,10 @@ public sealed class InstructorOverviewApiTests
                 services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(database));
                 services.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>();
                 services.AddScoped(provider => ReadService<IUserService, ApplicationUser>(provider.GetRequiredService<ApplicationDbContext>().Users));
+                services.AddScoped(provider => ReadService<IEnrollmentService, Enrollment>(provider.GetRequiredService<ApplicationDbContext>().Enrollments));
+                services.AddScoped(provider => ReadService<IExamEnrollmentService, ExamEnrollment>(provider.GetRequiredService<ApplicationDbContext>().ExamEnrollments));
+                services.AddScoped(provider => ReadService<ICourseCommentService, CourseComment>(provider.GetRequiredService<ApplicationDbContext>().CourseComments));
+                services.AddScoped(provider => ReadService<IExamCommentService, ExamComment>(provider.GetRequiredService<ApplicationDbContext>().ExamComments));
                 services.AddScoped<ICourseService>(provider => new CourseService(new CourseRepository(provider.GetRequiredService<ApplicationDbContext>())));
                 services.AddScoped<IExamService>(provider => new ExamService(new ExamRepository(provider.GetRequiredService<ApplicationDbContext>()), Mock.Of<IMapper>()));
                 services.AddScoped<ICatOccupationService>(provider => new CatOccupationService(new OccupationRepository(provider.GetRequiredService<ApplicationDbContext>())));
@@ -205,7 +216,7 @@ public sealed class InstructorOverviewApiTests
         service.Setup(item => item.GetMany(It.IsAny<Expression<Func<TEntity, bool>>>(),
                 It.IsAny<Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>>()))
             .Returns((Expression<Func<TEntity, bool>> filter,
-                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) => query.Where(filter).ToList());
+                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy) => orderBy is null ? query.Where(filter) : orderBy(query.Where(filter)));
         return service.Object;
     }
 
