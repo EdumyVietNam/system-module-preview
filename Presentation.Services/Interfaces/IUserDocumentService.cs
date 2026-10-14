@@ -5,7 +5,7 @@ namespace Presentation.Services.Interfaces
 {
     public interface IUserDocumentService : IEntityServices<UserDocument>
     {
-        IEnumerable<TDestination> GetMany<TDestination>(
+        IQueryable<TDestination> GetMany<TDestination>(
             Expression<Func<UserDocument, bool>> where,
             Expression<Func<UserDocument, TDestination>> selector);
     }

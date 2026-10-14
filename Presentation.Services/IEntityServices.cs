@@ -12,7 +12,8 @@ namespace Presentation.Services
         void Delete(T entity);
         T GetById(int id);
         T Get(Expression<Func<T, bool>> where);
-        IEnumerable<T> GetMany(
+        /// <summary>Builds a deferred query. Execute it before the owning DbContext is disposed.</summary>
+        IQueryable<T> GetMany(
             Expression<Func<T, bool>> where,
             Func<IQueryable<T>, IOrderedQueryable<T>> orderBy = null);
         IEnumerable<T> GetAll();

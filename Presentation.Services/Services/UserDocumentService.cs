@@ -14,7 +14,7 @@ namespace Presentation.Services.Services
             _docRepository = repository;
         }
 
-        public IEnumerable<TDestination> GetMany<TDestination>(
+        public IQueryable<TDestination> GetMany<TDestination>(
             Expression<Func<UserDocument, bool>> where,
             Expression<Func<UserDocument, TDestination>> selector)
         {

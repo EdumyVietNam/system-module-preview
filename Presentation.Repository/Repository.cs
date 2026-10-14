@@ -87,16 +87,16 @@ namespace Presentation.Repository
             return query.ToList();
         }
 
-        public IEnumerable<T> GetMany(
+        public IQueryable<T> GetMany(
             Expression<Func<T, bool>> where,
             Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null)
         {
             ArgumentNullException.ThrowIfNull(where);
             var query = ApplyOrder(_dbSet.Where(where), orderBy);
-            return query.ToList();
+            return query;
         }
 
-        public IEnumerable<TDestination> GetMany<TDestination>(
+        public IQueryable<TDestination> GetMany<TDestination>(
             Expression<Func<T, bool>> where,
             Expression<Func<T, TDestination>> selector,
             Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null)
@@ -104,16 +104,7 @@ namespace Presentation.Repository
             ArgumentNullException.ThrowIfNull(where);
             ArgumentNullException.ThrowIfNull(selector);
             var query = ApplyOrder(_dbSet.Where(where), orderBy);
-            return query.Select(selector).ToList();
-        }
-
-        public IEnumerable<TDestination> GetMany<TDestination>(
-            Expression<Func<T, bool>> where,
-            Func<T, TDestination> selector)
-        {
-            ArgumentNullException.ThrowIfNull(where);
-            ArgumentNullException.ThrowIfNull(selector);
-            return _dbSet.Where(where).AsEnumerable().Select(selector).ToList();
+            return query.Select(selector);
         }
 
         public IQueryable<T> AsQueryable() => _dbSet.AsQueryable();

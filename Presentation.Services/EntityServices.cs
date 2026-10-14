@@ -67,7 +67,7 @@ namespace Presentation.Services
             return _repository.Get(where);
         }
 
-        public virtual IEnumerable<T> GetMany(
+        public virtual IQueryable<T> GetMany(
             Expression<Func<T, bool>> where,
             Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null)
         {
