@@ -9,6 +9,7 @@ using Presentation.Common.Helpers;
 using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.ViewModels;
+using Presentation.SystemManagement.API.Helpers;
 using Presentation.Models;
 using Presentation.Services.interfaces;
 using System.Text.Json;
@@ -62,27 +63,27 @@ namespace Presentation.SystemManagement.API.Controllers
                     .GetMany(x => x.Status != GeneralStatus.Deleted)
                     .ToList();
 
-                var vmMap = items.ToDictionary(
-                    x => x.Id,
-                    x => _mapper.Map<CatProvinceVM>(x)
-                );
-
-                foreach (var entity in items)
-                {
-                    var vm = vmMap[entity.Id];
-
-                    if (entity.ParentId.HasValue && vmMap.TryGetValue(entity.ParentId.Value, out var parentVm))
+                var nodes = items.Select(x => _mapper.Map<CatProvinceVM>(x)).ToList();
+                var vmMap = CategoryTreeBuilder.Build(
+                    nodes, x => x.Id, x => x.ParentId,
+                    x => new CatProvinceVM
                     {
-                        vm.Parent = parentVm;
-                    }
-
-                    var childVms = items
-                        .Where(c => c.ParentId == entity.Id)
-                        .Select(c => vmMap[c.Id])
-                        .ToList();
-
-                    vm.Children = childVms.Count > 0 ? childVms : null;
-                }
+                        Id = x.Id,
+                        Name = x.Name,
+                        Description = x.Description,
+                        Code = x.Code,
+                        CreatedAt = x.CreatedAt,
+                        CreatedBy = x.CreatedBy,
+                        Status = x.Status,
+                        ParentId = x.ParentId,
+                        Parent = null,
+                        Children = null
+                    },
+                    (node, parent) => node.Parent = parent,
+                    (node, children) => node.Children = children,
+                    (childId, parentId) => _logger.LogWarning(
+                        "Province cycle: omitted Children edge from parent {ParentId} to child {ChildId}; source ParentId is unchanged",
+                        parentId, childId));
 
                 var result = vmMap.Values
                     .OrderBy(x => x.ParentId == null ? 0 : 1)
@@ -120,7 +121,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 }
 
                 var parents = allItems.Where(x => x.ParentId == null).ToList();
-                var children = allItems.Where(x => x.ParentId != null).ToList();
+                var childrenByParent = allItems.Where(x => x.ParentId != null).ToLookup(x => x.ParentId!.Value);
 
                 var totalRecords = parents.Count;
 
@@ -136,8 +137,7 @@ namespace Presentation.SystemManagement.API.Controllers
                 var vmItems = pagedParents.Select(parent =>
                 {
                     var vm = _mapper.Map<CatProvinceVM>(parent);
-                    vm.Children = children
-                        .Where(c => c.ParentId == parent.Id)
+                    vm.Children = childrenByParent[parent.Id]
                         .Select(c => _mapper.Map<CatProvinceVM>(c))
                         .ToList();
                     return vm;

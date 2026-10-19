@@ -27,6 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="Presentation.SystemManagement.API.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Presentation.Extensions\Presentation.Extensions.csproj" />
