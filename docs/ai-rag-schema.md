@@ -34,9 +34,22 @@ dotnet ef migrations script AddApplicationUserDescription AddAiRagSchema --idemp
 dotnet ef migrations script AddAiRagSchema AddApplicationUserDescription --project Presentation.Context --startup-project Presentation.SystemManagement.API --context ApplicationDbContext --output docs/ai-rag-down.sql
 ```
 
-The design-time factory does not start API seeders/jobs. For applying migrations, explicitly set
-`EDUMY_MIGRATIONS_CONNECTION_STRING` through the environment; absent configuration targets an
-unreachable scaffold-only loopback address. APIs/Python do not apply migration at startup.
+The design-time factory reads `ConnectionStrings:DbConnection` directly from
+`Presentation.SystemManagement.API/appsettings.json`, without starting API seeders/jobs.
+Run EF commands from SystemManagementModule or Presentation.SystemManagement.API; no environment
+variable export is required. Design-time commands read only the base appsettings.json, without
+environment-specific files or environment-variable overrides. Missing files or an empty connection
+string produce an explicit error. APIs/Python do not apply migrations at startup.
+
+After reviewing pending migrations and taking a backup, apply the RAG migration from
+SystemManagementModule:
+
+```bash
+dotnet ef database update 20261019113526_AddAiRagSchema --project Presentation.Context --startup-project Presentation.SystemManagement.API --context ApplicationDbContext
+```
+
+This command applies all pending migrations through the specified target. Check the current history
+first; targeting an older migration on a newer database would roll back later migrations.
 
 ## Deployment boundary
 
