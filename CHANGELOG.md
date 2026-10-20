@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.1...v4.4.0) (2026-10-20)
+
+
+### Features
+
+* **ai:** add pgvector RAG schema and migration ([a6da6e3](https://github.com/EdumyVietNam/SystemManagementModule/commit/a6da6e3afa434e92dd36f58dd45a0ac9e452686e))
+
+
+### Performance Improvements
+
+* **system:** optimize category trees and eliminate cyclic references ([758d415](https://github.com/EdumyVietNam/SystemManagementModule/commit/758d415f2274c1f63d8691ca61edaf7c2a6132ee))
+
 ## [4.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.0...v4.3.1) (2026-10-14)
 
 
