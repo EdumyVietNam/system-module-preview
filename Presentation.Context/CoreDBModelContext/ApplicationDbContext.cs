@@ -56,6 +56,10 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Khóa học</summary>
         public DbSet<Course> Courses { get; set; }
 
+        public DbSet<AiCourseIndex> AiCourseIndexes { get; set; }
+        public DbSet<AiChunk> AiChunks { get; set; }
+        public DbSet<AiReindexJob> AiReindexJobs { get; set; }
+
         /// <summary>Đề thi</summary>
         public DbSet<Exam> Exams { get; set; }
 
@@ -152,6 +156,7 @@ namespace Presentation.Context.CoreDBModelContext
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            Presentation.Context.Configurations.AiModelConfiguration.Configure(builder, Database.IsNpgsql());
 
             builder.Entity<NotificationOutbox>(entity =>
             {

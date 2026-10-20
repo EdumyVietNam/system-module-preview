@@ -1,6 +1,6 @@
 # CatOccupationContnroller — Ngành nghề
 
-**Nguồn:** `Presentation.SystemManagement.API/Controllers/CatOccupationContnroller.cs` · **Route gốc:** `/system-module/api/v2/Occupation` · **Cập nhật tài liệu:** 2026-09-27.
+**Nguồn:** `Presentation.SystemManagement.API/Controllers/CatOccupationContnroller.cs` · **Route gốc:** `/system-module/api/v2/Occupation` · **Cập nhật tài liệu:** 2026-10-19.
 
 ## Nghiệp vụ và quyền truy cập
 
@@ -22,7 +22,7 @@ Base URL trên là đường dẫn đầy đủ từ `Program.cs` và `RoutingCo
 | `createdBy` | `string` | Người tạo |
 | `status` | `number` | -1 Deleted, 0 InActive, 1 Active |
 | `parentId` | `integer?` | ID cha, null là node gốc |
-| `parent` | `CatOccupationVM?` | Đối tượng cha khi GET tập hợp; có thể null |
+| `parent` | `CatOccupationVM?` | Summary cha khi GET tập hợp, navigation null; có thể null |
 | `children` | `array<CatOccupationVM>?` | Danh sách con khi GET tập hợp; có thể null |
 
 POST nhận chính view model này. `id` thường để 0; `createdAt` và `createdBy` có thể được AutoMapper ghi vào entity, trong khi nhánh lưu đồng bộ không tự gán lại thời gian tạo. Gửi `createdAt` ISO UTC hợp lệ hoặc phối hợp backend để server tự gán; không gửi `DateTime.MinValue`. View model không đặt mặc định Active cho `status`: bỏ field này trong POST thường dẫn đến giá trị enum 0 (InActive). FE cần gửi `status:1` khi muốn mục xuất hiện như Active. Không có validation annotation rõ ràng trên view model; ràng buộc DB khác có thể gây 500 nếu payload không hợp lệ.
@@ -91,7 +91,13 @@ Tra ID, `404` nếu không có (`id <= 0` có thể trả 500 như GET theo ID);
 
 ### Cấu trúc cây
 
-GET tập hợp trả **cả node cha lẫn node con** trong mảng ngoài; `parent` và `children` liên kết đối tượng. Serializer bỏ qua chu trình nên một nhánh lồng có thể bị cắt. FE nên dùng `id`/`parentId` để dựng cây ổn định và tránh hiển thị trùng node. GET theo ID chỉ map đối tượng đơn, không dựng đầy đủ cây.
+GET tập hợp trả **cả node cha lẫn node con** trong mảng ngoài, root (`parentId=null`) trước rồi `createdAt` tăng dần trong từng nhóm. `children` giữ thứ tự đầu vào, chứa cây nhiều cấp và là `null` ở leaf. `parent` là summary độc lập, giữ đủ scalar fields (`id`, `name`, `description`, `code`, `createdAt`, `createdBy`, `status`, `parentId`), với `parent=null` và `children=null`. Graph không có back-reference tuần hoàn và không dựa vào IgnoreCycles để cắt vòng.
+
+Orphan (kể cả cha đã Deleted) vẫn ở mảng ngoài, giữ `parentId`, có `parent=null` và không được nâng thành root. Với self-cycle hoặc cycle nhiều node, response bỏ đúng một cạnh Children trong mỗi cycle: cạnh nối node có ID nhỏ nhất trong cycle với cha của nó. Ghi warning chứa child/parent ID, không sửa database và không mất node. Giữ ParentId nguồn và parent summary nếu cha có trong tập trả. Vì vậy **ParentId nguồn có thể không khớp cạnh Children đã cắt khi dữ liệu có cycle**.
+
+Mapping, phát hiện cycle iterative và dựng quan hệ có complexity kỳ vọng O(n), bộ nhớ O(n); sort vẫn O(n log n). Mảng ngoài kèm subtree có thể tạo O(n²) payload trên chain; serializer vẫn có giới hạn độ sâu. GET theo ID chỉ map đối tượng đơn, không dựng đầy đủ cây.
+
+Pagination tiếp tục trả hai cấp, count/page theo root, keyword lọc trước khi nhóm; con khớp không tự giữ cha không khớp. Children lấy từ lookup tạo một lần sau lọc, không có back-reference; root không con có `children=[]`, VM con có navigation null. Giữ thứ tự root `createdAt DESC, id DESC`.
 
 Controller nằm trong file `CatOccupationContnroller.cs` nhưng route là `/Occupation`. POST nhận `parentId` từ `CatOccupationVM` nhưng `OccupationCreate` dùng cho PUT không có field này, nên không đổi được cha qua PUT. Action POST không kiểm tra cha tồn tại, độ sâu hay chu trình; lỗi FK hoặc dữ liệu cây không hợp lệ có thể xuất hiện như 500.
 

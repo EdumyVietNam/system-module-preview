@@ -138,3 +138,7 @@ Học viên               System                 Admin
 - Giữ using ở đầu file C# theo convention hiện tại.
 
 Migration đánh giá/bình luận: [Feedback migration](docs/feedback-migration.md).
+
+## AI RAG schema
+
+Model, migration, runtime-role script and isolated test evidence: [AI RAG schema](docs/ai-rag-schema.md). The shared EDUMY database has not been migrated.

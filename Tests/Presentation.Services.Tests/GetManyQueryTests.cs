@@ -1,3 +1,4 @@
+using Pgvector.EntityFrameworkCore;
 using System.Data.Common;
 using System.Linq.Expressions;
 using AutoMapper;
@@ -167,7 +168,7 @@ public sealed class GetManyQueryTests
     public void Npgsql_TranslatesPagingProjectionAndCombinedAggregates()
     {
         using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseNpgsql("Host=localhost;Database=query_translation;Username=unused;Password=unused").Options);
+            .UseNpgsql("Host=localhost;Database=query_translation;Username=unused;Password=unused", postgres => postgres.UseVector()).Options);
         var repository = new Repository<Exam>(db);
         var pageSql = repository.GetMany(x => x.Status == GeneralStatus.Active)
             .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Skip(20).Take(20)

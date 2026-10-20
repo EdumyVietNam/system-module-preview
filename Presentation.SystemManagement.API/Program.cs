@@ -1,3 +1,4 @@
+using Pgvector.EntityFrameworkCore;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
@@ -254,7 +255,8 @@ var connectionString = builder.Configuration.GetConnectionString("DbConnection")
 
 builder.Services.AddDbContext<Presentation.Context.CoreDBModelContext.ApplicationDbContext>(options =>
 {
-    options.UseNpgsql(connectionString);
+    // cấu hình sử dụng PostgreSQL với Entity Framework Core và hỗ trợ vector extension
+    options.UseNpgsql(connectionString, postgres => postgres.UseVector());
 });
 
 builder.Services.AddDataProtection();
