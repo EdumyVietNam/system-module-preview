@@ -111,11 +111,40 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Yêu cầu trở thành giảng viên</summary>
         public DbSet<InstructorRequest> InstructorRequests { get; set; }
 
-        /// <summary>Voucher</summary>
+        /// <summary>
+        /// Chương trình voucher.
+        /// </summary>
         public DbSet<Voucher> Vouchers { get; set; }
 
-        /// <summary>Voucher người dùng</summary>
+        /// <summary>
+        /// Quyền voucher của người dùng.
+        /// </summary>
         public DbSet<UserVoucher> UserVouchers { get; set; }
+
+        /// <summary>
+        /// Cấu hình campaign cấp voucher.
+        /// </summary>
+        public DbSet<VoucherGrantCampaign> VoucherGrantCampaigns { get; set; }
+
+        /// <summary>
+        /// Các đợt chạy cấp voucher.
+        /// </summary>
+        public DbSet<VoucherGrantRun> VoucherGrantRuns { get; set; }
+
+        /// <summary>
+        /// Snapshot và kết quả từng recipient.
+        /// </summary>
+        public DbSet<VoucherGrantRecipient> VoucherGrantRecipients { get; set; }
+
+        /// <summary>
+        /// Ledger reservation, consume và release voucher.
+        /// </summary>
+        public DbSet<VoucherUsage> VoucherUsages { get; set; }
+
+        /// <summary>
+        /// Nhật ký thao tác quản trị voucher.
+        /// </summary>
+        public DbSet<VoucherAdminAudit> VoucherAdminAudits { get; set; }
 
         /// <summary>Đơn thanh toán</summary>
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
@@ -649,6 +678,10 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasIndex(e => e.Code).IsUnique();
                 entity.HasIndex(e => e.VoucherTypeId);
                 entity.HasIndex(e => e.Status);
+                entity.HasCheckConstraint("CK_Vouchers_MinOrderAmount_NonNegative", "\"MinOrderAmount\" >= 0");
+                entity.HasCheckConstraint("CK_Vouchers_MaxDiscountAmount_NonNegative", "\"MaxDiscountAmount\" IS NULL OR \"MaxDiscountAmount\" > 0");
+                entity.HasCheckConstraint("CK_Vouchers_UsageCounters_NonNegative", "\"CurrentUsage\" >= 0 AND \"ReservedUsage\" >= 0");
+                entity.HasCheckConstraint("CK_Vouchers_MaxUsage_Quota", "\"MaxUsage\" = 0 OR \"CurrentUsage\" + \"ReservedUsage\" <= \"MaxUsage\"");
 
                 entity.HasOne(e => e.VoucherType)
                     .WithMany(e => e.Vouchers)
@@ -672,12 +705,17 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasOne(e => e.Voucher)
                     .WithMany(e => e.UserVouchers)
                     .HasForeignKey(e => e.VoucherId)
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.PaymentOrder)
                     .WithMany()
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.GrantRun)
+                    .WithMany()
+                    .HasForeignKey(e => e.GrantRunId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // === PaymentOrder ===
@@ -687,6 +725,9 @@ namespace Presentation.Context.CoreDBModelContext
                 entity.HasIndex(e => e.UserId);
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.OrderStatus);
+                entity.HasIndex(e => new { e.UserId, e.RequestId })
+                    .IsUnique()
+                    .HasFilter("\"RequestId\" IS NOT NULL");
 
                 entity.HasOne(e => e.User)
                     .WithMany()
@@ -706,6 +747,83 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.Items)
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // === VoucherGrantCampaign ===
+            builder.Entity<VoucherGrantCampaign>(entity =>
+            {
+                entity.HasIndex(e => e.VoucherId);
+                entity.HasIndex(e => e.Status);
+                entity.Property(e => e.Rules).HasColumnType("jsonb");
+
+                entity.HasOne(e => e.Voucher)
+                    .WithMany(e => e.GrantCampaigns)
+                    .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherGrantRun ===
+            builder.Entity<VoucherGrantRun>(entity =>
+            {
+                entity.HasIndex(e => new { e.CampaignId, e.RequestId }).IsUnique();
+                entity.HasIndex(e => new { e.Status, e.LeaseUntil, e.Id });
+                entity.Property(e => e.RulesSnapshot).HasColumnType("jsonb");
+
+                entity.HasOne(e => e.Campaign)
+                    .WithMany(e => e.Runs)
+                    .HasForeignKey(e => e.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherGrantRecipient ===
+            builder.Entity<VoucherGrantRecipient>(entity =>
+            {
+                entity.HasKey(e => new { e.RunId, e.UserId });
+                entity.HasIndex(e => new { e.Status, e.NextAttemptAt, e.RunId });
+
+                entity.HasOne(e => e.Run)
+                    .WithMany(e => e.Recipients)
+                    .HasForeignKey(e => e.RunId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherUsage ===
+            builder.Entity<VoucherUsage>(entity =>
+            {
+                entity.HasIndex(e => e.PaymentOrderId).IsUnique();
+                entity.HasIndex(e => new { e.VoucherId, e.Status, e.ReservedUntil });
+                entity.HasIndex(e => new { e.UserId, e.VoucherId, e.Status })
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN (0, 1)");
+                entity.HasCheckConstraint("CK_VoucherUsages_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+
+                entity.HasOne(e => e.UserVoucher)
+                    .WithMany(e => e.Usages)
+                    .HasForeignKey(e => new { e.UserId, e.VoucherId })
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Voucher)
+                    .WithMany(e => e.Usages)
+                    .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.PaymentOrder)
+                    .WithMany(e => e.VoucherUsages)
+                    .HasForeignKey(e => e.PaymentOrderId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherAdminAudit ===
+            builder.Entity<VoucherAdminAudit>(entity =>
+            {
+                entity.HasIndex(e => new { e.EntityType, e.EntityId, e.CreatedAt });
+                entity.HasIndex(e => new { e.ActorUserId, e.CreatedAt });
+                entity.Property(e => e.ChangesJson).HasColumnType("jsonb");
             });
 
             // === PaymentTransaction ===

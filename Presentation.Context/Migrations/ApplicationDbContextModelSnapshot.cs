@@ -2473,6 +2473,12 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("QrUrl")
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<string>("RequestFingerprint")
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
@@ -2509,6 +2515,10 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("VoucherId");
 
+                    b.HasIndex("UserId", "RequestId")
+                        .IsUnique()
+                        .HasFilter("\"RequestId\" IS NOT NULL");
+
                     b.ToTable("PaymentOrders");
                 });
 
@@ -2522,6 +2532,15 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int>("ItemId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("CreatorIdSnapshot")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<decimal?>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("NetAmount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -2958,16 +2977,36 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("ExpireAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("GrantRunId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GrantSource")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("GrantedBy")
+                        .HasColumnType("varchar(36)");
+
                     b.Property<bool>("IsUsed")
                         .HasColumnType("boolean");
 
                     b.Property<int?>("PaymentOrderId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("RevokeReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RevokedBy")
+                        .HasColumnType("varchar(36)");
+
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId", "VoucherId");
+
+                    b.HasIndex("GrantRunId");
 
                     b.HasIndex("PaymentOrderId");
 
@@ -3137,11 +3176,20 @@ namespace Presentation.Context.Migrations
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal?>("MaxDiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("MaxUsage")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("MinOrderAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("ReservedUsage")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
@@ -3167,7 +3215,307 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("VoucherTypeId");
 
-                    b.ToTable("Vouchers");
+                    b.ToTable("Vouchers", t =>
+                        {
+                            t.HasCheckConstraint("CK_Vouchers_MaxDiscountAmount_NonNegative", "\"MaxDiscountAmount\" IS NULL OR \"MaxDiscountAmount\" > 0");
+
+                            t.HasCheckConstraint("CK_Vouchers_MaxUsage_Quota", "\"MaxUsage\" = 0 OR \"CurrentUsage\" + \"ReservedUsage\" <= \"MaxUsage\"");
+
+                            t.HasCheckConstraint("CK_Vouchers_MinOrderAmount_NonNegative", "\"MinOrderAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_Vouchers_UsageCounters_NonNegative", "\"CurrentUsage\" >= 0 AND \"ReservedUsage\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherAdminAudit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ActorUserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("ChangesJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId", "CreatedAt");
+
+                    b.HasIndex("EntityType", "EntityId", "CreatedAt");
+
+                    b.ToTable("VoucherAdminAudits");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Rules")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("VoucherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("VoucherId");
+
+                    b.ToTable("VoucherGrantCampaigns");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRecipient", b =>
+                {
+                    b.Property<int>("RunId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CertificateCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EnrolledCourses")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EnrolledExams")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EnrolledProductsTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("GrantedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PublishedCourses")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PublishedExams")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PublishedProductsTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReasonCode")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RunId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "NextAttemptAt", "RunId");
+
+                    b.ToTable("VoucherGrantRecipients");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AlreadyGrantedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CancellationRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GrantedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("RulesSnapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SkippedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SnapshotAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalRecipients")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampaignId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "LeaseUntil", "Id");
+
+                    b.ToTable("VoucherGrantRuns");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PaymentOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReleaseReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ReleasedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ReservedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ReservedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("VoucherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentOrderId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "VoucherId", "Status")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN (0, 1)");
+
+                    b.HasIndex("VoucherId", "Status", "ReservedUntil");
+
+                    b.ToTable("VoucherUsages", t =>
+                        {
+                            t.HasCheckConstraint("CK_VoucherUsages_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -3830,6 +4178,10 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
+                    b.HasOne("Presentation.Models.VoucherGrantRun", "GrantRun")
+                        .WithMany()
+                        .HasForeignKey("GrantRunId");
+
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
                         .WithMany()
                         .HasForeignKey("PaymentOrderId")
@@ -3844,8 +4196,10 @@ namespace Presentation.Context.Migrations
                     b.HasOne("Presentation.Models.Voucher", "Voucher")
                         .WithMany("UserVouchers")
                         .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("GrantRun");
 
                     b.Navigation("PaymentOrder");
 
@@ -3874,6 +4228,74 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("VoucherType");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
+                {
+                    b.HasOne("Presentation.Models.Voucher", "Voucher")
+                        .WithMany("GrantCampaigns")
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRecipient", b =>
+                {
+                    b.HasOne("Presentation.Models.VoucherGrantRun", "Run")
+                        .WithMany("Recipients")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
+                {
+                    b.HasOne("Presentation.Models.VoucherGrantCampaign", "Campaign")
+                        .WithMany("Runs")
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
+                {
+                    b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
+                        .WithMany("VoucherUsages")
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.Voucher", "Voucher")
+                        .WithMany("Usages")
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.UserVoucher", "UserVoucher")
+                        .WithMany("Usages")
+                        .HasForeignKey("UserId", "VoucherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PaymentOrder");
+
+                    b.Navigation("UserVoucher");
+
+                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("Presentation.Models.AiCourseIndex", b =>
@@ -4043,6 +4465,8 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Transactions");
+
+                    b.Navigation("VoucherUsages");
                 });
 
             modelBuilder.Entity("Presentation.Models.Question", b =>
@@ -4052,9 +4476,28 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Options");
                 });
 
+            modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
+                {
+                    b.Navigation("Usages");
+                });
+
             modelBuilder.Entity("Presentation.Models.Voucher", b =>
                 {
+                    b.Navigation("GrantCampaigns");
+
+                    b.Navigation("Usages");
+
                     b.Navigation("UserVouchers");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
+                {
+                    b.Navigation("Runs");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
+                {
+                    b.Navigation("Recipients");
                 });
 #pragma warning restore 612, 618
         }
