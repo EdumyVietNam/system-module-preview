@@ -48,7 +48,10 @@ namespace Presentation.Models
         /// </summary>
         public int? VoucherId { get; set; }
 
-        /// <summary>Mã voucher tại thời điểm tạo đơn; null với đơn cũ hoặc không dùng voucher.</summary>
+        /// <summary>
+        /// Mã voucher tại thời điểm tạo đơn.
+        /// Giá trị null với đơn cũ hoặc đơn không dùng voucher.
+        /// </summary>
         [Column(TypeName = "varchar(100)")]
         public string? VoucherCodeSnapshot { get; set; }
 
@@ -63,8 +66,21 @@ namespace Presentation.Models
         /// </summary>
         public OrderStatus OrderStatus { get; set; } = OrderStatus.Pending;
 
-        /// <summary>True when every purchased product was snapshotted at order creation.</summary>
+        /// <summary>
+        /// Cho biết mọi sản phẩm trong đơn đã được snapshot khi tạo đơn.
+        /// </summary>
         public bool ItemsComplete { get; set; }
+
+        /// <summary>
+        /// Khóa idempotency do client dùng để retry tạo đơn.
+        /// </summary>
+        public Guid? RequestId { get; set; }
+
+        /// <summary>
+        /// Dấu vân tay selection và voucher của request tạo đơn.
+        /// </summary>
+        [Column(TypeName = "varchar(128)")]
+        public string? RequestFingerprint { get; set; }
 
         /// <summary>
         /// Số tài khoản nhận tiền (tham số acc trong QR VietQR)
@@ -108,7 +124,15 @@ namespace Presentation.Models
         [InverseProperty(nameof(PaymentTransaction.PaymentOrder))]
         public virtual ICollection<PaymentTransaction> Transactions { get; set; } = new List<PaymentTransaction>();
 
+        /// <summary>
+        /// Các sản phẩm được snapshot trong đơn thanh toán.
+        /// </summary>
         public virtual ICollection<PaymentOrderItem> Items { get; set; } = new List<PaymentOrderItem>();
+
+        /// <summary>
+        /// Các usage voucher gắn với đơn thanh toán này.
+        /// </summary>
+        public virtual ICollection<VoucherUsage> VoucherUsages { get; set; } = new List<VoucherUsage>();
 
         /// <summary>
         /// Danh sách ghi danh khóa học thuộc đơn thanh toán
