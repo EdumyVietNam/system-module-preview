@@ -433,17 +433,36 @@ public sealed class SystemDashboardService : ISystemDashboardService
         var draftCourses = courses.Count(item => item.BusinessStatus == BusinessStatus.Draft);
         var draftExams = exams.Count(item => item.BusinessStatus == BusinessStatus.Draft);
 
+        var enrollmentCounts = new Dictionary<(string ContentType, int ContentId), int>();
+        foreach (var row in currentEnrollments)
+        {
+            var key = (row.ContentType, row.ContentId);
+            enrollmentCounts.TryGetValue(key, out var count);
+            enrollmentCounts[key] = count + 1;
+        }
+
+        var revenueTotals = new Dictionary<(string ContentType, int ContentId), decimal>();
+        foreach (var row in currentRevenueRows)
+        {
+            var key = (row.ContentType, row.ContentId);
+            revenueTotals.TryGetValue(key, out var amount);
+            revenueTotals[key] = amount + row.Amount;
+        }
+
+        var ratingAggregates = new Dictionary<(string ContentType, int ContentId), (long Sum, int Count)>();
+        foreach (var row in ratings)
+        {
+            var key = (row.ContentType, row.ContentId);
+            ratingAggregates.TryGetValue(key, out var aggregate);
+            ratingAggregates[key] = (aggregate.Sum + row.Rating, aggregate.Count + 1);
+        }
+
         var topContent = content.Select(item =>
         {
-            var itemEnrollments = currentEnrollments.Count(row =>
-                row.ContentType == item.ContentType && row.ContentId == item.ContentId);
-            var itemRevenue = currentRevenueRows.Where(row =>
-                    row.ContentType == item.ContentType && row.ContentId == item.ContentId)
-                .Sum(row => row.Amount);
-            var itemRatings = ratings.Where(row =>
-                    row.ContentType == item.ContentType && row.ContentId == item.ContentId)
-                .Select(row => row.Rating)
-                .ToList();
+            var key = (item.ContentType, item.ContentId);
+            enrollmentCounts.TryGetValue(key, out var itemEnrollments);
+            revenueTotals.TryGetValue(key, out var itemRevenue);
+            ratingAggregates.TryGetValue(key, out var itemRating);
 
             return new InstructorDashboardContentVM
             {
@@ -454,9 +473,10 @@ public sealed class SystemDashboardService : ISystemDashboardService
                 BusinessStatus = item.BusinessStatus,
                 Enrollments = itemEnrollments,
                 Revenue = itemRevenue,
-                AverageRating = itemRatings.Count == 0
+                // Preserve int Average's double division before the decimal conversion and rounding.
+                AverageRating = itemRating.Count == 0
                     ? null
-                    : Math.Round((decimal)itemRatings.Average(), 1)
+                    : Math.Round((decimal)((double)itemRating.Sum / itemRating.Count), 1)
             };
         })
         .OrderByDescending(item => item.Revenue)
