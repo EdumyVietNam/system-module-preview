@@ -1,0 +1,1654 @@
+{
+  "version": "2.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "AspNetRoles",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 12
+      },
+      {
+        "name": "AspNetRoleClaims",
+        "schemaName": "public",
+        "x": 3108.0595703125,
+        "y": 53
+      },
+      {
+        "name": "AspNetUserClaims",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 95
+      },
+      {
+        "name": "AspNetUserLogins",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 344
+      },
+      {
+        "name": "AspNetUserRoles",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 551
+      },
+      {
+        "name": "AspNetUserTokens",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 693
+      },
+      {
+        "name": "chunks",
+        "schemaName": "ai",
+        "x": 1889.64599609375,
+        "y": 12
+      },
+      {
+        "name": "course_indexes",
+        "schemaName": "ai",
+        "x": 1264.35595703125,
+        "y": 12
+      },
+      {
+        "name": "reindex_jobs",
+        "schemaName": "ai",
+        "x": 1889.64599609375,
+        "y": 634
+      },
+      {
+        "name": "Articles",
+        "schemaName": "public",
+        "x": 6209.2939453125,
+        "y": 116
+      },
+      {
+        "name": "AspNetUsers",
+        "schemaName": "public",
+        "x": 3108.0595703125,
+        "y": 281
+      },
+      {
+        "name": "AttemptAnswers",
+        "schemaName": "public",
+        "x": 7451.748046875,
+        "y": 12
+      },
+      {
+        "name": "AttemptQuestions",
+        "schemaName": "public",
+        "x": 7451.748046875,
+        "y": 506
+      },
+      {
+        "name": "CAT_CourseTypes",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 218
+      },
+      {
+        "name": "CAT_DocumentTypes",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 616
+      },
+      {
+        "name": "CAT_ExamCategories",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 1034
+      },
+      {
+        "name": "CAT_GradingRules",
+        "schemaName": "public",
+        "x": 417.88232421875,
+        "y": 12
+      },
+      {
+        "name": "CAT_InstructorApplicationRequirements",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 1464
+      },
+      {
+        "name": "CAT_Levels",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 1862
+      },
+      {
+        "name": "CAT_NotificationTypes",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 2260
+      },
+      {
+        "name": "CAT_Occupations",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 2742
+      },
+      {
+        "name": "CAT_Provinces",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 3192
+      },
+      {
+        "name": "CAT_SubjectCategories",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 3642
+      },
+      {
+        "name": "CAT_Tags",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 4072
+      },
+      {
+        "name": "CAT_VoucherTypes",
+        "schemaName": "public",
+        "x": 2312.65625,
+        "y": 4470
+      },
+      {
+        "name": "Certificates",
+        "schemaName": "public",
+        "x": 6843.51708984375,
+        "y": 12
+      },
+      {
+        "name": "ChatMessages",
+        "schemaName": "public",
+        "x": 5444.1591796875,
+        "y": 158
+      },
+      {
+        "name": "Conversations",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 137
+      },
+      {
+        "name": "CourseComments",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 715
+      },
+      {
+        "name": "CourseSections",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 1316
+      },
+      {
+        "name": "Courses",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 899
+      },
+      {
+        "name": "EnrollmentSectionCompletions",
+        "schemaName": "public",
+        "x": 5444.1591796875,
+        "y": 546
+      },
+      {
+        "name": "Enrollments",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 1938
+      },
+      {
+        "name": "ExamAttempts",
+        "schemaName": "public",
+        "x": 6843.51708984375,
+        "y": 603
+      },
+      {
+        "name": "ExamComments",
+        "schemaName": "public",
+        "x": 6843.51708984375,
+        "y": 1277
+      },
+      {
+        "name": "ExamEnrollments",
+        "schemaName": "public",
+        "x": 6843.51708984375,
+        "y": 1835
+      },
+      {
+        "name": "ExamQuestions",
+        "schemaName": "public",
+        "x": 6843.51708984375,
+        "y": 2073
+      },
+      {
+        "name": "Exams",
+        "schemaName": "public",
+        "x": 6209.2939453125,
+        "y": 578
+      },
+      {
+        "name": "InstructorRequests",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 1745
+      },
+      {
+        "name": "Lessons",
+        "schemaName": "public",
+        "x": 5444.1591796875,
+        "y": 1104
+      },
+      {
+        "name": "NotificationOutbox",
+        "schemaName": "public",
+        "x": 823.7646484375,
+        "y": 12
+      },
+      {
+        "name": "Notifications",
+        "schemaName": "public",
+        "x": 3108.0595703125,
+        "y": 1351
+      },
+      {
+        "name": "PaymentOrderItems",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 2304
+      },
+      {
+        "name": "PaymentOrders",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 2239
+      },
+      {
+        "name": "PaymentTransactions",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 2660
+      },
+      {
+        "name": "QuestionOptions",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 3506
+      },
+      {
+        "name": "Questions",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 3150
+      },
+      {
+        "name": "Resources",
+        "schemaName": "public",
+        "x": 6209.2939453125,
+        "y": 1488
+      },
+      {
+        "name": "UserActionTokens",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 3613
+      },
+      {
+        "name": "UserDocuments",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 4203
+      },
+      {
+        "name": "UserNotifications",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 4761
+      },
+      {
+        "name": "UserVouchers",
+        "schemaName": "public",
+        "x": 5444.1591796875,
+        "y": 1779
+      },
+      {
+        "name": "Videos",
+        "schemaName": "public",
+        "x": 6209.2939453125,
+        "y": 2014
+      },
+      {
+        "name": "VoucherAdminAudits",
+        "schemaName": "public",
+        "x": 12,
+        "y": 12
+      },
+      {
+        "name": "VoucherGrantCampaigns",
+        "schemaName": "public",
+        "x": 3771.11962890625,
+        "y": 5000
+      },
+      {
+        "name": "VoucherGrantRecipients",
+        "schemaName": "public",
+        "x": 5444.1591796875,
+        "y": 2305
+      },
+      {
+        "name": "VoucherGrantRuns",
+        "schemaName": "public",
+        "x": 4447.78662109375,
+        "y": 4106
+      },
+      {
+        "name": "VoucherUsages",
+        "schemaName": "public",
+        "x": 6209.2939453125,
+        "y": 3276
+      },
+      {
+        "name": "Vouchers",
+        "schemaName": "public",
+        "x": 3108.0595703125,
+        "y": 2037
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "RoleId"
+        ],
+        "firstTableName": "AspNetRoleClaims",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetRoles",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "AspNetUserClaims",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "AspNetUserLogins",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "AspNetUserRoles",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "RoleId"
+        ],
+        "firstTableName": "AspNetUserRoles",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetRoles",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "AspNetUserTokens",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "course_id",
+          "generation_id"
+        ],
+        "firstTableName": "chunks",
+        "firstSchemaName": "ai",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "course_id",
+          "generation_id"
+        ],
+        "secondTableName": "course_indexes",
+        "secondSchemaName": "ai",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "course_id",
+          "generation_id"
+        ],
+        "firstTableName": "reindex_jobs",
+        "firstSchemaName": "ai",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "course_id",
+          "generation_id"
+        ],
+        "secondTableName": "course_indexes",
+        "secondSchemaName": "ai",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "LevelId"
+        ],
+        "firstTableName": "AspNetUsers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Levels",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "OccupationId"
+        ],
+        "firstTableName": "AspNetUsers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Occupations",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ProvinceId"
+        ],
+        "firstTableName": "AspNetUsers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Provinces",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "LessonId"
+        ],
+        "firstTableName": "Articles",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Lessons",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "AttemptId"
+        ],
+        "firstTableName": "AttemptAnswers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "ExamAttempts",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "QuestionId"
+        ],
+        "firstTableName": "AttemptAnswers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Questions",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "SelectedOptionId"
+        ],
+        "firstTableName": "AttemptAnswers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "QuestionOptions",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "AttemptId"
+        ],
+        "firstTableName": "AttemptQuestions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "ExamAttempts",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "QuestionId"
+        ],
+        "firstTableName": "AttemptQuestions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Questions",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentId"
+        ],
+        "firstTableName": "CAT_ExamCategories",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_ExamCategories",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentId"
+        ],
+        "firstTableName": "CAT_Occupations",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Occupations",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentId"
+        ],
+        "firstTableName": "CAT_Provinces",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Provinces",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentId"
+        ],
+        "firstTableName": "CAT_SubjectCategories",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_SubjectCategories",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "Certificates",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamId"
+        ],
+        "firstTableName": "Certificates",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Exams",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "Certificates",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ConversationId"
+        ],
+        "firstTableName": "ChatMessages",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Conversations",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "SenderId"
+        ],
+        "firstTableName": "ChatMessages",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "Conversations",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "InstructorId"
+        ],
+        "firstTableName": "Conversations",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "StudentId"
+        ],
+        "firstTableName": "Conversations",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseTypeId"
+        ],
+        "firstTableName": "Courses",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_CourseTypes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CreatorId"
+        ],
+        "firstTableName": "Courses",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "SubjectCategoryId"
+        ],
+        "firstTableName": "Courses",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_SubjectCategories",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "TagId"
+        ],
+        "firstTableName": "Courses",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_Tags",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "CourseComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentCommentId"
+        ],
+        "firstTableName": "CourseComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CourseComments",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "CourseComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "CourseSections",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "Enrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "Enrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "Enrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "SectionId"
+        ],
+        "firstTableName": "EnrollmentSectionCompletions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CourseSections",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId",
+          "CourseId"
+        ],
+        "firstTableName": "EnrollmentSectionCompletions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "UserId",
+          "CourseId"
+        ],
+        "secondTableName": "Enrollments",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CourseId"
+        ],
+        "firstTableName": "Exams",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Courses",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CreatorId"
+        ],
+        "firstTableName": "Exams",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamCategoryId"
+        ],
+        "firstTableName": "Exams",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_ExamCategories",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "LessonId"
+        ],
+        "firstTableName": "Exams",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Lessons",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamId"
+        ],
+        "firstTableName": "ExamAttempts",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Exams",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "ExamAttempts",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamId"
+        ],
+        "firstTableName": "ExamComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Exams",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ParentCommentId"
+        ],
+        "firstTableName": "ExamComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "ExamComments",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "ExamComments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamId"
+        ],
+        "firstTableName": "ExamEnrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Exams",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "ExamEnrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "ExamEnrollments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ExamId"
+        ],
+        "firstTableName": "ExamQuestions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Exams",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "QuestionId"
+        ],
+        "firstTableName": "ExamQuestions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Questions",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "InstructorRequests",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "SectionId"
+        ],
+        "firstTableName": "Lessons",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CourseSections",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "NotificationTypeId"
+        ],
+        "firstTableName": "Notifications",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_NotificationTypes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "PaymentOrders",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "VoucherId"
+        ],
+        "firstTableName": "PaymentOrders",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Vouchers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "PaymentOrderItems",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "PaymentTransactions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CreatorId"
+        ],
+        "firstTableName": "Questions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "QuestionId"
+        ],
+        "firstTableName": "QuestionOptions",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Questions",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "DocumentTypeId"
+        ],
+        "firstTableName": "Resources",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_DocumentTypes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "LessonId"
+        ],
+        "firstTableName": "Resources",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Lessons",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "UserActionTokens",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "ApplicationTypeId"
+        ],
+        "firstTableName": "UserDocuments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_InstructorApplicationRequirements",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "UserDocuments",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "NotificationId"
+        ],
+        "firstTableName": "UserNotifications",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Notifications",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "UserNotifications",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "GrantRunId"
+        ],
+        "firstTableName": "UserVouchers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "VoucherGrantRuns",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "UserVouchers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "UserVouchers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "VoucherId"
+        ],
+        "firstTableName": "UserVouchers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Vouchers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "LessonId"
+        ],
+        "firstTableName": "Videos",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Lessons",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "VoucherTypeId"
+        ],
+        "firstTableName": "Vouchers",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "CAT_VoucherTypes",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "VoucherId"
+        ],
+        "firstTableName": "VoucherGrantCampaigns",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Vouchers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "RunId"
+        ],
+        "firstTableName": "VoucherGrantRecipients",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "VoucherGrantRuns",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId"
+        ],
+        "firstTableName": "VoucherGrantRecipients",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "AspNetUsers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "CampaignId"
+        ],
+        "firstTableName": "VoucherGrantRuns",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "VoucherGrantCampaigns",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "PaymentOrderId"
+        ],
+        "firstTableName": "VoucherUsages",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "PaymentOrders",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "VoucherId"
+        ],
+        "firstTableName": "VoucherUsages",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "Id"
+        ],
+        "secondTableName": "Vouchers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "UserId",
+          "VoucherId"
+        ],
+        "firstTableName": "VoucherUsages",
+        "firstSchemaName": "public",
+        "firstRelation": "*",
+        "secondFieldNames": [
+          "UserId",
+          "VoucherId"
+        ],
+        "secondTableName": "UserVouchers",
+        "secondSchemaName": "public",
+        "secondRelation": "1",
+        "checkPoints": []
+      }
+    ]
+  },
+  "views": {}
+}
