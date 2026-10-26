@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Presentation.Services.Tests;
 
-public sealed class SystemDashboardServiceTests
+public sealed partial class SystemDashboardServiceTests
 {
     private static readonly DateTimeOffset Now =
         new(2026, 9, 24, 3, 0, 0, TimeSpan.Zero);

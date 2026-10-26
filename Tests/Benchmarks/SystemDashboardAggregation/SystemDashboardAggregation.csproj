@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="obj/Projections.g.cs" />
+    <Compile Include="../../../Presentation.Common/Constants/GeneralConstant.cs" Link="GeneralConstant.cs" />
+    <Compile Include="../../../Presentation.Context/viewmodels/SystemDashboardVM.cs" Link="SystemDashboardVM.cs" />
+    <Compile Include="../../../Presentation.Context/viewmodels/InstructorDashboardVM.cs" Link="InstructorDashboardVM.cs" />
+  </ItemGroup>
+</Project>
