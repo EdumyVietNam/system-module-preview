@@ -59,6 +59,7 @@ namespace Presentation.Context.CoreDBModelContext
         public DbSet<AiCourseIndex> AiCourseIndexes { get; set; }
         public DbSet<AiChunk> AiChunks { get; set; }
         public DbSet<AiReindexJob> AiReindexJobs { get; set; }
+        public DbSet<AiReindexOutbox> AiReindexOutboxes { get; set; }
         public DbSet<AiChatSession> AiChatSessions { get; set; }
         public DbSet<AiChatHistory> AiChatHistory { get; set; }
 

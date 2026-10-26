@@ -540,6 +540,90 @@ namespace Presentation.Context.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Presentation.Models.AiReindexOutbox", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("RemoteGenerationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("remote_generation_id");
+
+                    b.Property<Guid?>("RemoteJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("remote_job_id");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Status")
+                        .HasDatabaseName("ix_course_reindex_outbox_course_status");
+
+                    b.HasIndex("Status", "NextAttemptAt", "Id")
+                        .HasDatabaseName("ix_course_reindex_outbox_claim");
+
+                    b.ToTable("course_reindex_outbox", "ai", t =>
+                        {
+                            t.HasCheckConstraint("ck_course_reindex_outbox_attempts", "attempt_count >= 0");
+
+                            t.HasCheckConstraint("ck_course_reindex_outbox_course", "course_id > 0");
+
+                            t.HasCheckConstraint("ck_course_reindex_outbox_status", "status IN ('pending','processing','succeeded','failed')");
+                        });
+                });
+
             modelBuilder.Entity("Presentation.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
