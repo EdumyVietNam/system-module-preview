@@ -51,6 +51,9 @@ builder.Services.Configure<SupabaseConfiguration>(
 builder.Services.Configure<InternalApiConfiguration>(
     builder.Configuration.GetSection("InternalApi"));
 
+builder.Services.Configure<AiModuleConfiguration>(
+    builder.Configuration.GetSection(AiModuleConfiguration.SectionName));
+
 builder.Services.Configure<BootstrapAdminOptions>(
     builder.Configuration.GetSection(BootstrapAdminOptions.SectionName));
 builder.Services.AddScoped<IdentityBootstrapSeeder>();
@@ -231,6 +234,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<Presentation.Services.Clients.IAiModuleClient, Presentation.Services.Clients.AiModuleClient>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 #endregion Caching & Context Configuration

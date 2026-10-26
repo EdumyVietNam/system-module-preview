@@ -111,6 +111,76 @@ public sealed class InstructorOverviewApiTests
     }
 
     [Fact]
+    public async Task InstructorDashboard_PreservesEnvelopeContentFieldsNumbersAndExplicitNull()
+    {
+        // This host constructs its own GUID-named InMemory context and never runs production Program.
+        using var server = await CreateServer();
+        var now = new DateTime(2026, 9, 24, 3, 0, 0, DateTimeKind.Utc);
+        using (var scope = server.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            db.Users.Add(new ApplicationUser { Id = "buyer", FullName = "Buyer" });
+            var order = await db.PaymentOrders.SingleAsync();
+            order.PaidAt = now.AddDays(-1);
+            var course = await db.Courses.SingleAsync();
+            course.Price = 12.25m;
+            var exam = await db.Exams.SingleAsync();
+            exam.Price = 0m;
+            (await db.Enrollments.SingleAsync()).EnrolledAt = now.AddDays(-1);
+            (await db.ExamEnrollments.SingleAsync()).EnrolledAt = now.AddDays(-1);
+            db.CourseComments.Add(new CourseComment
+            {
+                Id = 1, CourseId = 1, UserId = "buyer", Rating = 5,
+                CreatedAt = now.AddDays(-1), Status = GeneralStatus.Active
+            });
+            db.SaveChanges();
+        }
+        using var client = server.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Test-User", "owner");
+        var response = await client.GetAsync("/system-module/api/v2/SystemDashboard/instructor?period=CurrentYear");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = json.RootElement;
+        AssertFields(root, "success", "error", "data");
+        Assert.True(root.GetProperty("success").GetBoolean());
+        Assert.Equal("", root.GetProperty("error").GetString());
+        var data = root.GetProperty("data");
+        AssertFields(data, "generatedAtUtc", "range", "kpis", "performanceTrend", "topContent",
+            "recentEnrollments", "recentReviews", "workQueue");
+        AssertFields(data.GetProperty("range"), "startUtc", "endUtc", "comparisonStartUtc", "comparisonEndUtc", "granularity");
+        AssertFields(data.GetProperty("kpis"), "publishedContent", "draftContent", "totalStudents", "newEnrollments",
+            "revenue", "revenueChangePercent", "averageRating", "unreadMessages");
+        AssertFields(data.GetProperty("performanceTrend"), "totalRevenue", "comparisonRevenue", "changePercent", "points");
+        AssertFields(data.GetProperty("performanceTrend").GetProperty("points")[0], "bucketStartUtc",
+            "comparisonBucketStartUtc", "revenue", "comparisonRevenue", "enrollments", "comparisonEnrollments");
+        AssertFields(data.GetProperty("workQueue"), "draftCourses", "draftExams", "unreadMessages");
+        var items = data.GetProperty("topContent").EnumerateArray().ToArray();
+        Assert.Equal(2, items.Length);
+        foreach (var item in items)
+        {
+            AssertFields(item, "contentType", "contentId", "title", "thumbnailUrl", "businessStatus",
+                "enrollments", "revenue", "averageRating");
+            Assert.Equal(1, item.GetProperty("contentId").GetInt32());
+            Assert.Equal(1, item.GetProperty("enrollments").GetInt32());
+            Assert.Equal(JsonValueKind.Number, item.GetProperty("businessStatus").ValueKind);
+            Assert.Equal(JsonValueKind.Number, item.GetProperty("revenue").ValueKind);
+        }
+        Assert.Equal("course", items[0].GetProperty("contentType").GetString());
+        Assert.Equal(12.25m, items[0].GetProperty("revenue").GetDecimal());
+        Assert.Equal(5m, items[0].GetProperty("averageRating").GetDecimal());
+        Assert.Equal("exam", items[1].GetProperty("contentType").GetString());
+        Assert.Equal(0m, items[1].GetProperty("revenue").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, items[1].GetProperty("averageRating").ValueKind);
+        AssertFields(data.GetProperty("recentEnrollments")[0], "paymentOrderId", "contentType", "contentId",
+            "contentTitle", "studentId", "studentName", "studentAvatarUrl", "enrolledAtUtc");
+        AssertFields(data.GetProperty("recentReviews")[0], "id", "contentType", "contentId", "contentTitle",
+            "studentName", "studentAvatarUrl", "rating", "content", "createdAtUtc");
+    }
+
+    private static void AssertFields(JsonElement value, params string[] fields)
+        => Assert.Equal(fields.OrderBy(x => x), value.EnumerateObject().Select(x => x.Name).OrderBy(x => x));
+
+    [Fact]
     public void OverviewService_IsResolvedByProductionAutofacConvention()
     {
         using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -153,7 +223,7 @@ public sealed class InstructorOverviewApiTests
                 services.AddScoped<IExamService>(provider => new ExamService(new ExamRepository(provider.GetRequiredService<ApplicationDbContext>()), Mock.Of<IMapper>()));
                 services.AddScoped<ICatOccupationService>(provider => new CatOccupationService(new OccupationRepository(provider.GetRequiredService<ApplicationDbContext>())));
                 services.AddScoped<ICatLevelService>(provider => new CatLevelService(new LevelRepository(provider.GetRequiredService<ApplicationDbContext>())));
-                services.AddSingleton(TimeProvider.System);
+                services.AddSingleton<TimeProvider>(new DashboardTimeProvider());
                 services.AddScoped<IInstructorOverviewService, InstructorOverviewService>();
                 services.AddScoped<ISystemDashboardService, SystemDashboardService>();
                 services.AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, ViewerAuthentication>("test", _ => { });
@@ -227,8 +297,15 @@ public sealed class InstructorOverviewApiTests
         {
             if (!Request.Headers.TryGetValue("X-Test-User", out var viewer))
                 return Task.FromResult(AuthenticateResult.NoResult());
-            var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, viewer.ToString()) }, Scheme.Name);
+            var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, viewer.ToString()) };
+            if (viewer == "owner") claims.Add(new Claim(ClaimTypes.Role, "Instructor"));
+            var identity = new ClaimsIdentity(claims, Scheme.Name);
             return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name)));
         }
+    }
+
+    private sealed class DashboardTimeProvider : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 9, 24, 3, 0, 0, TimeSpan.Zero);
     }
 }

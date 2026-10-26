@@ -105,6 +105,120 @@ namespace Presentation.Common.Constants
         Exam = 1
     }
 
+    /// <summary>
+    /// Nguồn phát sinh quyền voucher.
+    /// </summary>
+    public enum VoucherGrantSource
+    {
+        /// <summary>
+        /// Quyền voucher tồn tại từ dữ liệu legacy trước khi có campaign.
+        /// </summary>
+        Legacy = 0,
+
+        /// <summary>
+        /// Quyền được gán trực tiếp bởi quản trị viên.
+        /// </summary>
+        Manual = 1,
+
+        /// <summary>
+        /// Quyền được tạo bởi một campaign cấp hàng loạt.
+        /// </summary>
+        Campaign = 2
+    }
+
+    /// <summary>
+    /// Trạng thái một lượt sử dụng voucher trong ledger.
+    /// </summary>
+    public enum VoucherUsageStatus
+    {
+        /// <summary>
+        /// Lượt sử dụng đang giữ quota cho đơn chờ thanh toán.
+        /// </summary>
+        Reserved = 0,
+
+        /// <summary>
+        /// Lượt sử dụng đã được xác nhận thanh toán thành công.
+        /// </summary>
+        Consumed = 1,
+
+        /// <summary>
+        /// Lượt giữ quota đã được giải phóng và có thể thử lại.
+        /// </summary>
+        Released = 2
+    }
+
+    /// <summary>
+    /// Vòng đời của một đợt cấp voucher.
+    /// </summary>
+    public enum VoucherGrantRunStatus
+    {
+        /// <summary>
+        /// Đợt đã tạo nhưng worker chưa nhận xử lý.
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Worker đang tạo snapshot người nhận.
+        /// </summary>
+        Preparing = 1,
+
+        /// <summary>
+        /// Worker đang cấp quyền theo snapshot.
+        /// </summary>
+        Running = 2,
+
+        /// <summary>
+        /// Đợt hoàn tất không có lỗi nghiệp vụ cuối cùng.
+        /// </summary>
+        Completed = 3,
+
+        /// <summary>
+        /// Đợt hoàn tất nhưng có recipient lỗi hoặc bị bỏ qua.
+        /// </summary>
+        CompletedWithErrors = 4,
+
+        /// <summary>
+        /// Đợt thất bại trước khi hoàn tất.
+        /// </summary>
+        Failed = 5,
+
+        /// <summary>
+        /// Đợt đã được yêu cầu dừng và không cấp tiếp recipient chưa xử lý.
+        /// </summary>
+        Cancelled = 6
+    }
+
+    /// <summary>
+    /// Kết quả xử lý một người nhận trong đợt cấp voucher.
+    /// </summary>
+    public enum VoucherGrantRecipientStatus
+    {
+        /// <summary>
+        /// Recipient đang chờ worker xử lý.
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Đã tạo quyền voucher thành công.
+        /// </summary>
+        Granted = 1,
+
+        /// <summary>
+        /// Người dùng đã có quyền voucher từ trước.
+        /// </summary>
+        AlreadyGranted = 2,
+
+        /// <summary>
+        /// Recipient bị bỏ qua vì không còn đủ điều kiện cấp tại thời điểm xử lý.
+        /// </summary>
+        Skipped = 3,
+
+        /// <summary>
+        /// Recipient gặp lỗi sau khi đã thử theo chính sách retry.
+        /// </summary>
+        Failed = 4
+    }
+
     public enum TransactionProcessStatus
     {
         Pending = 0,
