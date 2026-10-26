@@ -63,6 +63,35 @@ public class AiAssistantController : ControllerBase
         }
     }
 
+    [HttpGet("courses/{courseId:int}/assistant/readiness")]
+    [ProducesResponseType(typeof(AiAssistantReadinessResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Readiness(
+        int courseId,
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized(new { code = "AI_UNAUTHORIZED", message = "Authenticated user is required." });
+
+        try
+        {
+            return Ok(await _service.GetReadinessAsync(userId, courseId, cancellationToken));
+        }
+        catch (AiAssistantException exception)
+        {
+            return StatusCode(exception.StatusCode, new { code = exception.Code, message = exception.Message });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "AI assistant readiness request failed for course {CourseId}", courseId);
+            return StatusCode(503, new { code = "AI_UNAVAILABLE", message = "AI service is unavailable." });
+        }
+    }
+
     [HttpPost("courses/{courseId:int}/assistant/messages")]
     public async Task<IActionResult> Answer(
         int courseId,
