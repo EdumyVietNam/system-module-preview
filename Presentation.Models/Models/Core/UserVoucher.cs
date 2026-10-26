@@ -80,17 +80,6 @@ namespace Presentation.Models
         public VoucherGrantSource GrantSource { get; set; } = VoucherGrantSource.Legacy;
 
         /// <summary>
-        /// FK đến đợt cấp hàng loạt đã tạo quyền này.
-        /// </summary>
-        public int? GrantRunId { get; set; }
-
-        /// <summary>
-        /// Đợt cấp hàng loạt liên quan, nếu quyền được cấp bởi campaign.
-        /// </summary>
-        [ForeignKey(nameof(GrantRunId))]
-        public virtual VoucherGrantRun? GrantRun { get; set; }
-
-        /// <summary>
         /// Thời điểm quyền bị thu hồi.
         /// </summary>
         [Column(TypeName = "timestamp with time zone")]

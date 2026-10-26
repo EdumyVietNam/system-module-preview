@@ -77,7 +77,7 @@ public sealed class AiModuleClient : IAiModuleClient
             {
                 var failure = TryParseError(body);
                 throw new AiModuleClientException(
-                    failure?.Code ?? MapStatus(response.StatusCode),
+                    MapFailureCode(failure?.Code, response.StatusCode),
                     MapPublicStatus(response.StatusCode),
                     failure?.Message ?? "AI module is unavailable.");
             }
@@ -135,7 +135,7 @@ public sealed class AiModuleClient : IAiModuleClient
             {
                 var failure = TryParseError(body);
                 throw new AiModuleClientException(
-                    failure?.Code ?? MapStatus(response.StatusCode),
+                    MapFailureCode(failure?.Code, response.StatusCode),
                     MapPublicStatus(response.StatusCode),
                     failure?.Message ?? "AI module is unavailable.");
             }
@@ -190,6 +190,11 @@ public sealed class AiModuleClient : IAiModuleClient
             HttpStatusCode.BadGateway => "AI_INVALID_RESPONSE",
             _ => "AI_UNAVAILABLE"
         };
+
+    private static string MapFailureCode(string? code, HttpStatusCode statusCode)
+        => string.Equals(code, "index_unavailable", StringComparison.OrdinalIgnoreCase)
+            ? "AI_INDEX_NOT_READY"
+            : code ?? MapStatus(statusCode);
 
     private static int MapPublicStatus(HttpStatusCode statusCode)
         => statusCode switch

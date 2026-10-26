@@ -540,6 +540,90 @@ namespace Presentation.Context.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Presentation.Models.AiReindexOutbox", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_until");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("RemoteGenerationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("remote_generation_id");
+
+                    b.Property<Guid?>("RemoteJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("remote_job_id");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Status")
+                        .HasDatabaseName("ix_course_reindex_outbox_course_status");
+
+                    b.HasIndex("Status", "NextAttemptAt", "Id")
+                        .HasDatabaseName("ix_course_reindex_outbox_claim");
+
+                    b.ToTable("course_reindex_outbox", "ai", t =>
+                        {
+                            t.HasCheckConstraint("ck_course_reindex_outbox_attempts", "attempt_count >= 0");
+
+                            t.HasCheckConstraint("ck_course_reindex_outbox_course", "course_id > 0");
+
+                            t.HasCheckConstraint("ck_course_reindex_outbox_status", "status IN ('pending','processing','succeeded','failed')");
+                        });
+                });
+
             modelBuilder.Entity("Presentation.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -3071,9 +3155,6 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("ExpireAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("GrantRunId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("GrantSource")
                         .HasColumnType("integer");
 
@@ -3099,8 +3180,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId", "VoucherId");
-
-                    b.HasIndex("GrantRunId");
 
                     b.HasIndex("PaymentOrderId");
 
@@ -3321,47 +3400,6 @@ namespace Presentation.Context.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Presentation.Models.VoucherAdminAudit", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<string>("ActorUserId")
-                        .IsRequired()
-                        .HasColumnType("varchar(36)");
-
-                    b.Property<string>("ChangesJson")
-                        .HasColumnType("jsonb");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("EntityId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("EntityType")
-                        .IsRequired()
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<string>("Reason")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ActorUserId", "CreatedAt");
-
-                    b.HasIndex("EntityType", "EntityId", "CreatedAt");
-
-                    b.ToTable("VoucherAdminAudits");
-                });
-
             modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
                 {
                     b.Property<int>("Id")
@@ -3417,143 +3455,6 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("VoucherId");
 
                     b.ToTable("VoucherGrantCampaigns");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantRecipient", b =>
-                {
-                    b.Property<int>("RunId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserId")
-                        .HasColumnType("varchar(36)");
-
-                    b.Property<int>("AttemptCount")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CertificateCount")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("EnrolledCourses")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("EnrolledExams")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("EnrolledProductsTotal")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("GrantedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("NextAttemptAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("PaidAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("PublishedCourses")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("PublishedExams")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("PublishedProductsTotal")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ReasonCode")
-                        .HasColumnType("varchar(100)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.HasKey("RunId", "UserId");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("Status", "NextAttemptAt", "RunId");
-
-                    b.ToTable("VoucherGrantRecipients");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AlreadyGrantedCount")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CampaignId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("CancellationRequestedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("FailedCount")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("FinishedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("GrantedCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("LastError")
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("LeaseToken")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("LeaseUntil")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("RequestFingerprint")
-                        .IsRequired()
-                        .HasColumnType("varchar(128)");
-
-                    b.Property<Guid>("RequestId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("RequestedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("RequestedBy")
-                        .IsRequired()
-                        .HasColumnType("varchar(36)");
-
-                    b.Property<string>("RulesSnapshot")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("RulesVersion")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("SkippedCount")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("SnapshotAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("StartedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("TotalRecipients")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CampaignId", "RequestId")
-                        .IsUnique();
-
-                    b.HasIndex("Status", "LeaseUntil", "Id");
-
-                    b.ToTable("VoucherGrantRuns");
                 });
 
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
@@ -4283,11 +4184,6 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
-                    b.HasOne("Presentation.Models.VoucherGrantRun", "GrantRun")
-                        .WithMany()
-                        .HasForeignKey("GrantRunId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
                         .WithMany()
                         .HasForeignKey("PaymentOrderId")
@@ -4304,8 +4200,6 @@ namespace Presentation.Context.Migrations
                         .HasForeignKey("VoucherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("GrantRun");
 
                     b.Navigation("PaymentOrder");
 
@@ -4345,36 +4239,6 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Voucher");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantRecipient", b =>
-                {
-                    b.HasOne("Presentation.Models.VoucherGrantRun", "Run")
-                        .WithMany("Recipients")
-                        .HasForeignKey("RunId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Presentation.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Run");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
-                {
-                    b.HasOne("Presentation.Models.VoucherGrantCampaign", "Campaign")
-                        .WithMany("Runs")
-                        .HasForeignKey("CampaignId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
@@ -4599,16 +4463,6 @@ namespace Presentation.Context.Migrations
                     b.Navigation("Usages");
 
                     b.Navigation("UserVouchers");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
-                {
-                    b.Navigation("Runs");
-                });
-
-            modelBuilder.Entity("Presentation.Models.VoucherGrantRun", b =>
-                {
-                    b.Navigation("Recipients");
                 });
 #pragma warning restore 612, 618
         }

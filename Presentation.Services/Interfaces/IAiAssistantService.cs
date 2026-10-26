@@ -4,6 +4,11 @@ namespace Presentation.Services.Interfaces;
 
 public interface IAiAssistantService
 {
+    Task<AiAssistantReadinessResponse> GetReadinessAsync(
+        string userId,
+        int courseId,
+        CancellationToken cancellationToken = default);
+
     Task<AiAssistantResponse> AnswerAsync(
         string userId,
         int courseId,

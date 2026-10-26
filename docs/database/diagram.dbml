@@ -1065,12 +1065,11 @@ Table public.UserNotifications {
   }
 }
 
-Table public.UserVouchers [note: 'Runtime GrantRun FK is Restrict; migration snapshot drift is documented in overview.'] {
+Table public.UserVouchers {
   UserId varchar(36) [not null]
   VoucherId integer [not null]
   CreatedAt "timestamp with time zone" [not null]
   ExpireAt "timestamp with time zone"
-  GrantRunId integer
   GrantSource integer [not null]
   GrantedBy varchar(36)
   IsUsed boolean [not null]
@@ -1081,7 +1080,6 @@ Table public.UserVouchers [note: 'Runtime GrantRun FK is Restrict; migration sna
   UsedAt "timestamp with time zone"
   indexes {
     (UserId, VoucherId) [pk]
-    (GrantRunId) [name: 'IX_UserVouchers_GrantRunId']
     (PaymentOrderId) [name: 'IX_UserVouchers_PaymentOrderId']
     (VoucherId) [name: 'IX_UserVouchers_VoucherId']
   }
@@ -1130,21 +1128,6 @@ Table public.Videos {
   }
 }
 
-Table public.VoucherAdminAudits {
-  Id bigint [pk, increment]
-  Action varchar(100) [not null]
-  ActorUserId varchar(36) [not null]
-  ChangesJson jsonb
-  CreatedAt "timestamp with time zone" [not null]
-  EntityId integer
-  EntityType varchar(100) [not null]
-  Reason text
-  indexes {
-    (ActorUserId, CreatedAt) [name: 'IX_VoucherAdminAudits_ActorUserId_CreatedAt']
-    (EntityType, EntityId, CreatedAt) [name: 'IX_VoucherAdminAudits_EntityType_EntityId_CreatedAt']
-  }
-}
-
 Table public.VoucherGrantCampaigns {
   Id integer [pk, increment]
   Code varchar(50)
@@ -1163,57 +1146,6 @@ Table public.VoucherGrantCampaigns {
   indexes {
     (Status) [name: 'IX_VoucherGrantCampaigns_Status']
     (VoucherId) [name: 'IX_VoucherGrantCampaigns_VoucherId']
-  }
-}
-
-Table public.VoucherGrantRecipients {
-  RunId integer [not null]
-  UserId varchar(36) [not null]
-  AttemptCount integer [not null]
-  CertificateCount integer [not null]
-  EnrolledCourses integer [not null]
-  EnrolledExams integer [not null]
-  EnrolledProductsTotal integer [not null]
-  GrantedAt "timestamp with time zone"
-  NextAttemptAt "timestamp with time zone"
-  PaidAmount numeric(18,2) [not null]
-  PublishedCourses integer [not null]
-  PublishedExams integer [not null]
-  PublishedProductsTotal integer [not null]
-  ReasonCode varchar(100)
-  Status integer [not null]
-  indexes {
-    (RunId, UserId) [pk]
-    (UserId) [name: 'IX_VoucherGrantRecipients_UserId']
-    (Status, NextAttemptAt, RunId) [name: 'IX_VoucherGrantRecipients_Status_NextAttemptAt_RunId']
-  }
-}
-
-Table public.VoucherGrantRuns {
-  Id integer [pk, increment]
-  AlreadyGrantedCount integer [not null]
-  CampaignId integer [not null]
-  CancellationRequestedAt "timestamp with time zone"
-  FailedCount integer [not null]
-  FinishedAt "timestamp with time zone"
-  GrantedCount integer [not null]
-  LastError text
-  LeaseToken uuid
-  LeaseUntil "timestamp with time zone"
-  RequestFingerprint varchar(128) [not null]
-  RequestId uuid [not null]
-  RequestedAt "timestamp with time zone" [not null]
-  RequestedBy varchar(36) [not null]
-  RulesSnapshot jsonb [not null]
-  RulesVersion integer [not null]
-  SkippedCount integer [not null]
-  SnapshotAt "timestamp with time zone"
-  StartedAt "timestamp with time zone"
-  Status integer [not null]
-  TotalRecipients integer [not null]
-  indexes {
-    (CampaignId, RequestId) [unique, name: 'IX_VoucherGrantRuns_CampaignId_RequestId']
-    (Status, LeaseUntil, Id) [name: 'IX_VoucherGrantRuns_Status_LeaseUntil_Id']
   }
 }
 
@@ -1346,16 +1278,12 @@ Ref: public.UserDocuments.ApplicationTypeId > public.CAT_InstructorApplicationRe
 Ref: public.UserDocuments.UserId > public.AspNetUsers.Id [delete: cascade]
 Ref: public.UserNotifications.NotificationId > public.Notifications.Id [delete: cascade]
 Ref: public.UserNotifications.UserId > public.AspNetUsers.Id [delete: cascade]
-Ref: public.UserVouchers.GrantRunId > public.VoucherGrantRuns.Id [delete: restrict]
 Ref: public.UserVouchers.PaymentOrderId > public.PaymentOrders.Id [delete: set null]
 Ref: public.UserVouchers.UserId > public.AspNetUsers.Id [delete: restrict]
 Ref: public.UserVouchers.VoucherId > public.Vouchers.Id [delete: restrict]
 Ref: public.Videos.LessonId > public.Lessons.Id [delete: cascade]
 Ref: public.Vouchers.VoucherTypeId > public.CAT_VoucherTypes.Id [delete: restrict]
 Ref: public.VoucherGrantCampaigns.VoucherId > public.Vouchers.Id [delete: restrict]
-Ref: public.VoucherGrantRecipients.RunId > public.VoucherGrantRuns.Id [delete: restrict]
-Ref: public.VoucherGrantRecipients.UserId > public.AspNetUsers.Id [delete: restrict]
-Ref: public.VoucherGrantRuns.CampaignId > public.VoucherGrantCampaigns.Id [delete: restrict]
 Ref: public.VoucherUsages.PaymentOrderId > public.PaymentOrders.Id [delete: restrict]
 Ref: public.VoucherUsages.VoucherId > public.Vouchers.Id [delete: restrict]
 Ref: public.VoucherUsages.(UserId, VoucherId) > public.UserVouchers.(UserId, VoucherId) [delete: restrict]
@@ -1416,10 +1344,7 @@ TableGroup payment_voucher {
   public.Vouchers
   public.UserVouchers
   public.VoucherGrantCampaigns
-  public.VoucherGrantRuns
-  public.VoucherGrantRecipients
   public.VoucherUsages
-  public.VoucherAdminAudits
 }
 
 TableGroup notification_chat {
