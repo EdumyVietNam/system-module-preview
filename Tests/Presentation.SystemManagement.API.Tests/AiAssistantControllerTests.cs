@@ -13,6 +13,32 @@ namespace Presentation.SystemManagement.API.Tests;
 public sealed class AiAssistantControllerTests
 {
     [Fact]
+    public async Task Readiness_ReturnsServiceResponse()
+    {
+        var assistant = new Mock<IAiAssistantService>();
+        assistant.Setup(x => x.GetReadinessAsync("user-1", 7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AiAssistantReadinessResponse
+            {
+                CourseId = 7,
+                CanChat = true,
+                Status = "ready"
+            });
+
+        var controller = CreateController(assistant.Object, Mock.Of<IAiReindexBackfillService>());
+        controller.ControllerContext.HttpContext.User = new System.Security.Claims.ClaimsPrincipal(
+            new System.Security.Claims.ClaimsIdentity(
+                new[] { new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, "user-1") },
+                "test"));
+
+        var result = await controller.Readiness(7, CancellationToken.None);
+
+        var response = Assert.IsType<OkObjectResult>(result);
+        var readiness = Assert.IsType<AiAssistantReadinessResponse>(response.Value);
+        Assert.True(readiness.CanChat);
+        assistant.Verify(x => x.GetReadinessAsync("user-1", 7, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task ReindexCourses_ReturnsAcceptedResponseFromBackfillService()
     {
         var assistant = new Mock<IAiAssistantService>();
