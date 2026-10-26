@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Presentation.Common.Constants;
 using Presentation.Context.CoreDBModelContext;
 using Presentation.Context.DTOs.AI;
+using Presentation.Models;
 using Presentation.Services.Clients;
 using Presentation.Services.Interfaces;
 
@@ -16,6 +17,42 @@ public sealed class AiAssistantService : IAiAssistantService
     {
         _db = db;
         _client = client;
+    }
+
+    public async Task<AiAssistantReadinessResponse> GetReadinessAsync(
+        string userId,
+        int courseId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureAccessAsync(userId, courseId, cancellationToken);
+
+        var index = await _db.AiCourseIndexes.AsNoTracking()
+            .Where(item => item.CourseId == courseId && item.IsActive)
+            .OrderByDescending(item => item.UpdatedAt)
+            .Select(item => new { item.Status, item.IsActive, item.UpdatedAt })
+            .FirstOrDefaultAsync(cancellationToken);
+        var outbox = await _db.AiReindexOutboxes.AsNoTracking()
+            .Where(item => item.CourseId == courseId)
+            .OrderByDescending(item => item.Id)
+            .Select(item => new { item.Status, item.CreatedAt })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var status = outbox?.Status?.ToLowerInvariant() switch
+        {
+            "pending" => "pending",
+            "processing" => "processing",
+            _ when index is not null => index.Status.ToString().ToLowerInvariant(),
+            "failed" => "failed",
+            _ => "never_indexed"
+        };
+
+        return new AiAssistantReadinessResponse
+        {
+            CourseId = courseId,
+            CanChat = index?.IsActive == true && index.Status == AiIndexStatus.Ready,
+            Status = status,
+            UpdatedAt = index?.UpdatedAt ?? outbox?.CreatedAt
+        };
     }
 
     public async Task<AiAssistantResponse> AnswerAsync(

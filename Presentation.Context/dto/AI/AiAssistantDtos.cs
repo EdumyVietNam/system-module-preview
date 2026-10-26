@@ -128,6 +128,17 @@ public sealed class AiAssistantSource
 }
 
 /// <summary>
+/// Readiness công khai của trợ lý AI theo khóa học dành cho người học đã ghi danh.
+/// </summary>
+public sealed class AiAssistantReadinessResponse
+{
+    public int CourseId { get; set; }
+    public bool CanChat { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime? UpdatedAt { get; set; }
+}
+
+/// <summary>
 /// Yêu cầu nội bộ SystemManagement gửi sang AIModule để lấy câu trả lời.
 /// </summary>
 public sealed class AiModuleAnswerRequest
