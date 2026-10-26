@@ -17,8 +17,8 @@ public sealed class AiAssistantRequest
     public string Question { get; set; } = string.Empty;
 
     /// <summary>
-    /// Mã phiên hội thoại do lần trả lời trước cấp.
-    /// Để null ở lượt hỏi đầu tiên.
+    /// Mã phiên canonical của user trong khóa học do lần trả lời trước cấp.
+    /// Để null ở lượt hỏi đầu tiên; AIModule tự lấy hoặc tạo phiên theo user/course.
     /// </summary>
     public Guid? SessionId { get; set; }
 }
@@ -36,12 +36,12 @@ public sealed class AiAssistantResponse
     public int CourseId { get; set; }
 
     /// <summary>
-    /// Mã phiên hội thoại dùng để duy trì ngữ cảnh ở các lượt hỏi tiếp theo.
+    /// Mã phiên canonical duy nhất của user trong khóa học.
     /// </summary>
     public Guid SessionId { get; set; }
 
     /// <summary>
-    /// Cho biết phiên cũ không thể tái sử dụng và AIModule đã tạo phiên mới.
+    /// Cho biết mã phiên client gửi không khớp phiên canonical và đã được thay thế.
     /// </summary>
     public bool SessionReset { get; set; }
 
@@ -60,6 +60,29 @@ public sealed class AiAssistantResponse
     /// Các nguồn giáo trình thực sự được câu trả lời trích dẫn.
     /// </summary>
     public List<AiAssistantSource> Sources { get; set; } = new();
+}
+
+/// <summary>
+/// Lịch sử tối đa năm cặp hỏi–đáp của user trong một khóa học.
+/// </summary>
+public sealed class AiAssistantHistoryResponse
+{
+    public int CourseId { get; set; }
+    public Guid SessionId { get; set; }
+    public List<AiAssistantHistoryItem> Items { get; set; } = new();
+}
+
+/// <summary>
+/// Một bản ghi hỏi–đáp trong lịch sử trợ lý AI.
+/// </summary>
+public sealed class AiAssistantHistoryItem
+{
+    public Guid Id { get; set; }
+    public string Question { get; set; } = string.Empty;
+    public string Answer { get; set; } = string.Empty;
+    public string AnswerBasis { get; set; } = string.Empty;
+    public List<AiAssistantSource> Sources { get; set; } = new();
+    public DateTime CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -111,7 +134,7 @@ public sealed class AiModuleAnswerRequest
 {
     /// <summary>
     /// Mã người dùng đã xác thực.
-    /// Dùng để khóa bộ nhớ phiên theo người dùng và khóa học.
+    /// Dùng để xác định phiên bền vững theo người dùng và khóa học.
     /// </summary>
     public string UserId { get; set; } = string.Empty;
 
@@ -121,7 +144,7 @@ public sealed class AiModuleAnswerRequest
     public string Question { get; set; } = string.Empty;
 
     /// <summary>
-    /// Mã phiên hội thoại.
+    /// Mã phiên canonical của user trong khóa học.
     /// Để null ở lượt hỏi đầu tiên.
     /// </summary>
     public Guid? SessionId { get; set; }
@@ -144,7 +167,7 @@ public sealed class AiModuleAnswerResponse
     public Guid SessionId { get; set; }
 
     /// <summary>
-    /// Cho biết AIModule đã phải tạo phiên hội thoại mới.
+    /// Cho biết mã phiên client gửi không khớp phiên canonical và đã được thay thế.
     /// </summary>
     public bool SessionReset { get; set; }
 
@@ -163,6 +186,29 @@ public sealed class AiModuleAnswerResponse
     /// Các nguồn giáo trình thực sự được câu trả lời trích dẫn.
     /// </summary>
     public List<AiAssistantSource> Sources { get; set; } = new();
+}
+
+/// <summary>
+/// Phản hồi lịch sử nội bộ từ AIModule.
+/// </summary>
+public sealed class AiModuleHistoryResponse
+{
+    public int CourseId { get; set; }
+    public Guid SessionId { get; set; }
+    public List<AiModuleHistoryItem> Items { get; set; } = new();
+}
+
+/// <summary>
+/// Bản ghi lịch sử nội bộ từ AIModule.
+/// </summary>
+public sealed class AiModuleHistoryItem
+{
+    public Guid Id { get; set; }
+    public string Question { get; set; } = string.Empty;
+    public string Answer { get; set; } = string.Empty;
+    public string AnswerBasis { get; set; } = string.Empty;
+    public List<AiAssistantSource> Sources { get; set; } = new();
+    public DateTime CreatedAt { get; set; }
 }
 
 /// <summary>

@@ -18,6 +18,12 @@ public interface IAiModuleClient
         AiModuleAnswerRequest request,
         string requestId,
         CancellationToken cancellationToken = default);
+
+    Task<AiModuleHistoryResponse> GetHistoryAsync(
+        int courseId,
+        string userId,
+        string requestId,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class AiModuleClient : IAiModuleClient
@@ -96,6 +102,64 @@ public sealed class AiModuleClient : IAiModuleClient
         catch (JsonException exception)
         {
             _logger.LogWarning(exception, "AIModule returned invalid JSON for course {CourseId}", courseId);
+            throw new AiModuleClientException("AI_INVALID_RESPONSE", 502, "AI module returned an invalid response.");
+        }
+    }
+
+    public async Task<AiModuleHistoryResponse> GetHistoryAsync(
+        int courseId,
+        string userId,
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        if (_httpClient.BaseAddress is null || string.IsNullOrWhiteSpace(_configuration.ServiceKey))
+            throw new AiModuleClientException("AI_UNAVAILABLE", 503, "AI module is not configured.");
+
+        using var message = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"ai-module/internal/v1/courses/{courseId}/assistant/history");
+        message.Headers.TryAddWithoutValidation("X-Edumy-Service-Key", _configuration.ServiceKey);
+        message.Headers.TryAddWithoutValidation("X-Edumy-User-Id", userId);
+        message.Headers.TryAddWithoutValidation("X-Request-ID", requestId);
+        AddOptionalHeader(message, "CF-Access-Client-Id", _configuration.AccessClientId);
+        AddOptionalHeader(message, "CF-Access-Client-Secret", _configuration.AccessClientSecret);
+
+        try
+        {
+            using var response = await _httpClient.SendAsync(
+                message,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var failure = TryParseError(body);
+                throw new AiModuleClientException(
+                    failure?.Code ?? MapStatus(response.StatusCode),
+                    MapPublicStatus(response.StatusCode),
+                    failure?.Message ?? "AI module is unavailable.");
+            }
+
+            var result = JsonSerializer.Deserialize<AiModuleHistoryResponse>(body, JsonOptions);
+            return result ?? throw new AiModuleClientException(
+                "AI_INVALID_RESPONSE", 502, "AI module returned an empty response.");
+        }
+        catch (AiModuleClientException)
+        {
+            throw;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new AiModuleClientException("AI_UNAVAILABLE", 503, "AI module timed out.");
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogWarning(exception, "AIModule history request failed for course {CourseId}", courseId);
+            throw new AiModuleClientException("AI_UNAVAILABLE", 503, "AI module is unavailable.");
+        }
+        catch (JsonException exception)
+        {
+            _logger.LogWarning(exception, "AIModule returned invalid history JSON for course {CourseId}", courseId);
             throw new AiModuleClientException("AI_INVALID_RESPONSE", 502, "AI module returned an invalid response.");
         }
     }

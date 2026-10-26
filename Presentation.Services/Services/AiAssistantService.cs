@@ -77,6 +77,63 @@ public sealed class AiAssistantService : IAiAssistantService
             throw new AiAssistantException(exception.Code, exception.StatusCode, exception.Message);
         }
     }
+
+    public async Task<AiAssistantHistoryResponse> GetHistoryAsync(
+        string userId,
+        int courseId,
+        string requestId,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureAccessAsync(userId, courseId, cancellationToken);
+        try
+        {
+            var response = await _client.GetHistoryAsync(courseId, userId, requestId, cancellationToken);
+            return new AiAssistantHistoryResponse
+            {
+                CourseId = response.CourseId,
+                SessionId = response.SessionId,
+                Items = response.Items.Select(item => new AiAssistantHistoryItem
+                {
+                    Id = item.Id,
+                    Question = item.Question,
+                    Answer = item.Answer,
+                    AnswerBasis = item.AnswerBasis,
+                    Sources = item.Sources,
+                    CreatedAt = item.CreatedAt
+                }).ToList()
+            };
+        }
+        catch (AiModuleClientException exception)
+        {
+            throw new AiAssistantException(exception.Code, exception.StatusCode, exception.Message);
+        }
+    }
+
+    private async Task EnsureAccessAsync(string userId, int courseId, CancellationToken cancellationToken)
+    {
+        if (courseId <= 0)
+            throw new AiAssistantException("AI_INVALID_REQUEST", 400, "Course id must be positive.");
+
+        var userActive = await _db.Users.AsNoTracking().AnyAsync(
+            user => user.Id == userId && user.Status == GeneralStatus.Active,
+            cancellationToken);
+        if (!userActive)
+            throw new AiAssistantException("AI_USER_INACTIVE", 403, "User is not active.");
+
+        var courseExists = await _db.Courses.AsNoTracking().AnyAsync(
+            course => course.Id == courseId && course.Status != GeneralStatus.Deleted,
+            cancellationToken);
+        if (!courseExists)
+            throw new AiAssistantException("AI_COURSE_NOT_FOUND", 404, "Course was not found.");
+
+        var enrolled = await _db.Enrollments.AsNoTracking().AnyAsync(
+            enrollment => enrollment.UserId == userId
+                && enrollment.CourseId == courseId
+                && enrollment.Status == GeneralStatus.Active,
+            cancellationToken);
+        if (!enrolled)
+            throw new AiAssistantException("AI_ENROLLMENT_REQUIRED", 403, "Active enrollment is required.");
+    }
 }
 
 public sealed class AiAssistantException : Exception

@@ -10,4 +10,10 @@ public interface IAiAssistantService
         AiAssistantRequest request,
         string requestId,
         CancellationToken cancellationToken = default);
+
+    Task<AiAssistantHistoryResponse> GetHistoryAsync(
+        string userId,
+        int courseId,
+        string requestId,
+        CancellationToken cancellationToken = default);
 }
