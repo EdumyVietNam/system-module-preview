@@ -160,6 +160,11 @@ dotnet ef migrations has-pending-model-changes \
   --project Presentation.Context \
   --startup-project Presentation.SystemManagement.API \
   --context ApplicationDbContext
+
+dotnet ef database update \
+  --project Presentation.Context \
+  --startup-project Presentation.SystemManagement.API \
+  --context ApplicationDbContext
 ```
 
 Migration không được áp dụng tự động khi API khởi động. Trước khi cập nhật database thật, cần kiểm tra migration history, review SQL, backup và xử lý drift `UserVoucher.GrantRun` riêng.
