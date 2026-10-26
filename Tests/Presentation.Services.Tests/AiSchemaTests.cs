@@ -28,7 +28,7 @@ public sealed class AiSchemaTests
         Assert.Equal(typeof(AiCourseIndex), fk.PrincipalEntityType.ClrType);
         Assert.Contains(index.GetIndexes(), x => x.IsUnique && x.GetFilter() == "is_active");
         Assert.DoesNotContain(db.Model.GetEntityTypes().Where(x => x.GetSchema() == "ai"),
-            x => x.GetProperties().Any(p => p.Name is "UserId" or "SessionId" or "CreatedBy"));
+            x => x.GetProperties().Any(p => p.Name is "CreatedBy"));
     }
 
     [Fact]
@@ -39,7 +39,26 @@ public sealed class AiSchemaTests
         Assert.Null(db.Model.FindEntityType(typeof(AiChunk)));
         Assert.Null(db.Model.FindEntityType(typeof(AiCourseIndex)));
         Assert.Null(db.Model.FindEntityType(typeof(AiReindexJob)));
+        Assert.Null(db.Model.FindEntityType(typeof(AiChatSession)));
+        Assert.Null(db.Model.FindEntityType(typeof(AiChatHistory)));
         Assert.NotNull(db.Model.FindEntityType(typeof(Course)));
+    }
+
+    [Fact]
+    public void AiChatSchemaUsesOneSessionPerUserCourseAndStoresJsonSources()
+    {
+        using var db = Postgres();
+        var session = db.Model.FindEntityType(typeof(AiChatSession))!;
+        Assert.Equal("ai", session.GetSchema());
+        Assert.Equal("chat_sessions", session.GetTableName());
+        Assert.Contains(session.GetIndexes(), x => x.IsUnique && x.GetDatabaseName() == "ux_chat_sessions_user_course");
+
+        var history = db.Model.FindEntityType(typeof(AiChatHistory))!;
+        Assert.Equal("chat_history", history.GetTableName());
+        Assert.Equal("jsonb", history.FindProperty(nameof(AiChatHistory.Sources))!.GetColumnType());
+        var foreignKey = Assert.Single(history.GetForeignKeys());
+        Assert.Equal(typeof(AiChatSession), foreignKey.PrincipalEntityType.ClrType);
+        Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
     }
 
     [Fact]
@@ -54,5 +73,10 @@ public sealed class AiSchemaTests
         var down = scripts.GenerateScript("AddAiRagSchema", "20261010092709_AddApplicationUserDescription");
         Assert.DoesNotContain("DROP EXTENSION", down, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("DROP SCHEMA", down, StringComparison.OrdinalIgnoreCase);
+
+        var chatSql = scripts.GenerateScript("AddVoucherGrantSchema", "AddAiChatHistory");
+        Assert.Contains("ai.chat_sessions", chatSql);
+        Assert.Contains("ai.chat_history", chatSql);
+        Assert.DoesNotContain("UserVouchers", chatSql);
     }
 }
