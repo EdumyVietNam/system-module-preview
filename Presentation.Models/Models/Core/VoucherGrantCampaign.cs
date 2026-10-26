@@ -37,10 +37,5 @@ namespace Presentation.Models
         [Column(TypeName = "varchar(36)")]
         public string? UpdatedBy { get; set; }
 
-        /// <summary>
-        /// Các đợt cấp được tạo từ campaign này.
-        /// </summary>
-        [InverseProperty(nameof(VoucherGrantRun.Campaign))]
-        public virtual ICollection<VoucherGrantRun> Runs { get; set; } = new List<VoucherGrantRun>();
     }
 }

@@ -130,24 +130,9 @@ namespace Presentation.Context.CoreDBModelContext
         public DbSet<VoucherGrantCampaign> VoucherGrantCampaigns { get; set; }
 
         /// <summary>
-        /// Các đợt chạy cấp voucher.
-        /// </summary>
-        public DbSet<VoucherGrantRun> VoucherGrantRuns { get; set; }
-
-        /// <summary>
-        /// Snapshot và kết quả từng recipient.
-        /// </summary>
-        public DbSet<VoucherGrantRecipient> VoucherGrantRecipients { get; set; }
-
-        /// <summary>
         /// Ledger reservation, consume và release voucher.
         /// </summary>
         public DbSet<VoucherUsage> VoucherUsages { get; set; }
-
-        /// <summary>
-        /// Nhật ký thao tác quản trị voucher.
-        /// </summary>
-        public DbSet<VoucherAdminAudit> VoucherAdminAudits { get; set; }
 
         /// <summary>Đơn thanh toán</summary>
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
@@ -715,10 +700,6 @@ namespace Presentation.Context.CoreDBModelContext
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
 
-                entity.HasOne(e => e.GrantRun)
-                    .WithMany()
-                    .HasForeignKey(e => e.GrantRunId)
-                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             // === PaymentOrder ===
@@ -765,36 +746,6 @@ namespace Presentation.Context.CoreDBModelContext
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // === VoucherGrantRun ===
-            builder.Entity<VoucherGrantRun>(entity =>
-            {
-                entity.HasIndex(e => new { e.CampaignId, e.RequestId }).IsUnique();
-                entity.HasIndex(e => new { e.Status, e.LeaseUntil, e.Id });
-                entity.Property(e => e.RulesSnapshot).HasColumnType("jsonb");
-
-                entity.HasOne(e => e.Campaign)
-                    .WithMany(e => e.Runs)
-                    .HasForeignKey(e => e.CampaignId)
-                    .OnDelete(DeleteBehavior.Restrict);
-            });
-
-            // === VoucherGrantRecipient ===
-            builder.Entity<VoucherGrantRecipient>(entity =>
-            {
-                entity.HasKey(e => new { e.RunId, e.UserId });
-                entity.HasIndex(e => new { e.Status, e.NextAttemptAt, e.RunId });
-
-                entity.HasOne(e => e.Run)
-                    .WithMany(e => e.Recipients)
-                    .HasForeignKey(e => e.RunId)
-                    .OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.User)
-                    .WithMany()
-                    .HasForeignKey(e => e.UserId)
-                    .OnDelete(DeleteBehavior.Restrict);
-            });
-
             // === VoucherUsage ===
             builder.Entity<VoucherUsage>(entity =>
             {
@@ -819,14 +770,6 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany(e => e.VoucherUsages)
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.Restrict);
-            });
-
-            // === VoucherAdminAudit ===
-            builder.Entity<VoucherAdminAudit>(entity =>
-            {
-                entity.HasIndex(e => new { e.EntityType, e.EntityId, e.CreatedAt });
-                entity.HasIndex(e => new { e.ActorUserId, e.CreatedAt });
-                entity.Property(e => e.ChangesJson).HasColumnType("jsonb");
             });
 
             // === PaymentTransaction ===

@@ -16,7 +16,6 @@ Quyền voucher được cấp cho người dùng.
 | `VoucherId` | `VoucherId` | `int` | `integer` | Không | — | Voucher liên quan. |
 | `CreatedAt` | `CreatedAt` | `DateTime` | `timestamp with time zone` | Không | — | Thời điểm tạo. |
 | `ExpireAt` | `ExpireAt` | `DateTime?` | `timestamp with time zone` | Có | — | Thời điểm voucher hết hạn. |
-| `GrantRunId` | `GrantRunId` | `int?` | `integer` | Có | — | Đợt cấp voucher liên quan. |
 | `GrantSource` | `GrantSource` | `VoucherGrantSource` | `integer` | Không | — | Nguồn cấp voucher. |
 | `GrantedBy` | `GrantedBy` | `string` | `varchar(36)` | Có | — | Người cấp. |
 | `IsUsed` | `IsUsed` | `bool` | `boolean` | Không | — | Đã sử dụng. |
@@ -32,7 +31,6 @@ Quyền voucher được cấp cho người dùng.
 
 | FK local | Bảng đích | PK đích | Navigation | Cardinality | Delete |
 |---|---|---|---|---|---|
-| `GrantRunId` | `VoucherGrantRuns` | `Id` | `GrantRun` | N:1 | `Restrict` |
 | `PaymentOrderId` | `PaymentOrders` | `Id` | `PaymentOrder` | N:1 | `SetNull` |
 | `UserId` | `AspNetUsers` | `Id` | `User` | N:1 | `Restrict` |
 | `VoucherId` | `Vouchers` | `Id` | `Voucher` | N:1 | `Restrict` |
@@ -41,13 +39,8 @@ Quyền voucher được cấp cho người dùng.
 
 | Tên | Cột | Unique | Filter |
 |---|---|---:|---|
-| `IX_UserVouchers_GrantRunId` | `GrantRunId` | Không | — |
 | `IX_UserVouchers_PaymentOrderId` | `PaymentOrderId` | Không | — |
 | `IX_UserVouchers_VoucherId` | `VoucherId` | Không | — |
-
-## Ghi chú audit
-
-- Audit drift: runtime mapping đặt `GrantRun -> UserVoucher` là `Restrict`, nhưng migration cuối chưa ghi rõ delete behavior; EF báo pending model changes.
 
 ## Nguồn đối chiếu
 

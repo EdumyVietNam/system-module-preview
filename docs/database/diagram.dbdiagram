@@ -326,28 +326,10 @@
         "y": 2014
       },
       {
-        "name": "VoucherAdminAudits",
-        "schemaName": "public",
-        "x": 12,
-        "y": 12
-      },
-      {
         "name": "VoucherGrantCampaigns",
         "schemaName": "public",
         "x": 3771.11962890625,
         "y": 5000
-      },
-      {
-        "name": "VoucherGrantRecipients",
-        "schemaName": "public",
-        "x": 5444.1591796875,
-        "y": 2305
-      },
-      {
-        "name": "VoucherGrantRuns",
-        "schemaName": "public",
-        "x": 4447.78662109375,
-        "y": 4106
       },
       {
         "name": "VoucherUsages",
@@ -1453,21 +1435,6 @@
       },
       {
         "firstFieldNames": [
-          "GrantRunId"
-        ],
-        "firstTableName": "UserVouchers",
-        "firstSchemaName": "public",
-        "firstRelation": "*",
-        "secondFieldNames": [
-          "Id"
-        ],
-        "secondTableName": "VoucherGrantRuns",
-        "secondSchemaName": "public",
-        "secondRelation": "1",
-        "checkPoints": []
-      },
-      {
-        "firstFieldNames": [
           "PaymentOrderId"
         ],
         "firstTableName": "UserVouchers",
@@ -1552,51 +1519,6 @@
           "Id"
         ],
         "secondTableName": "Vouchers",
-        "secondSchemaName": "public",
-        "secondRelation": "1",
-        "checkPoints": []
-      },
-      {
-        "firstFieldNames": [
-          "RunId"
-        ],
-        "firstTableName": "VoucherGrantRecipients",
-        "firstSchemaName": "public",
-        "firstRelation": "*",
-        "secondFieldNames": [
-          "Id"
-        ],
-        "secondTableName": "VoucherGrantRuns",
-        "secondSchemaName": "public",
-        "secondRelation": "1",
-        "checkPoints": []
-      },
-      {
-        "firstFieldNames": [
-          "UserId"
-        ],
-        "firstTableName": "VoucherGrantRecipients",
-        "firstSchemaName": "public",
-        "firstRelation": "*",
-        "secondFieldNames": [
-          "Id"
-        ],
-        "secondTableName": "AspNetUsers",
-        "secondSchemaName": "public",
-        "secondRelation": "1",
-        "checkPoints": []
-      },
-      {
-        "firstFieldNames": [
-          "CampaignId"
-        ],
-        "firstTableName": "VoucherGrantRuns",
-        "firstSchemaName": "public",
-        "firstRelation": "*",
-        "secondFieldNames": [
-          "Id"
-        ],
-        "secondTableName": "VoucherGrantCampaigns",
         "secondSchemaName": "public",
         "secondRelation": "1",
         "checkPoints": []

@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và nguồn sự thật
 
-Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261023025120_AddVoucherGrantSchema`**.
+Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261026145134_RemoveVoucherGrantExecutionTables`**.
 
 Nguồn đối chiếu theo thứ tự:
 
@@ -19,9 +19,9 @@ Phạm vi đặc tả entity là 53 lớp được EF map: `ApplicationUser` và
 | ---------------------------- | -------------: | -------- | -------------------------------------------------------- |
 | ASP.NET Identity             |         7 bảng | `public` | `AspNetUsers` dùng `ApplicationUser` và 6 bảng framework |
 | Catalog `CAT_*`              |             12 | `public` | Danh mục phẳng hoặc cây                                  |
-| Core business/operational    |             36 | `public` | Course, exam, payment, voucher, notification, chat       |
+| Core business/operational    |             33 | `public` | Course, exam, payment, voucher, notification, chat       |
 | Auth custom                  |              1 | `public` | `UserActionTokens`                                       |
-| AI RAG                       |              3 | `ai`     | PostgreSQL-only, pgvector                                |
+| AI RAG                       |              6 | `ai`     | PostgreSQL-only, pgvector                                |
 | **Tổng bảng trong snapshot** |         **59** | —        | Chưa tính `__EFMigrationsHistory`                        |
 | EF migration history         |              1 | `public` | Tổng hệ thống: 60 bảng                                   |
 
@@ -89,10 +89,7 @@ Phạm vi đặc tả entity là 53 lớp được EF map: `ApplicationUser` và
 - [`UserVoucher`](UserVoucher/description.md)
 - [`Video`](Video/description.md)
 - [`Voucher`](Voucher/description.md)
-- [`VoucherAdminAudit`](VoucherAdminAudit/description.md)
 - [`VoucherGrantCampaign`](VoucherGrantCampaign/description.md)
-- [`VoucherGrantRecipient`](VoucherGrantRecipient/description.md)
-- [`VoucherGrantRun`](VoucherGrantRun/description.md)
 - [`VoucherUsage`](VoucherUsage/description.md)
 
 ## 3. Quy ước model dùng chung
@@ -140,13 +137,13 @@ Các đặc tả entity liệt kê index thực tế từ runtime model. Những
 
 | Mức        | Phát hiện                                                                                                                                   | Bằng chứng                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Cao        | Model runtime và migration snapshot chưa đồng bộ ở FK `UserVoucher.GrantRun`: runtime `Restrict`, migration cuối không ghi delete behavior. | `dotnet ef migrations has-pending-model-changes` báo pending model changes; migration tạm chỉ thay đổi FK này. |
+| Cao        | Migration loại bỏ các bảng thực thi campaign đã được tạo nhưng chưa áp dụng vào database thật. | `20261026145134_RemoveVoucherGrantExecutionTables`; cần review SQL và chạy theo quy trình release. |
 | Trung bình | Overview cũ ghi 48 bảng/41 DbSet và thiếu AI, voucher grant, payment item, completion, outbox.                                              | Đối chiếu 52 `DbSet`, 53 entity EF và 59 bảng snapshot.                                                        |
 | Trung bình | Một số tài liệu cũ ghi sai delete behavior/index, gồm `ExamQuestion`, `UserVoucher`, `Conversation.Course`, `ChatMessage`.                  | Đối chiếu Fluent API và snapshot hiện tại.                                                                     |
 | Trung bình | Tài liệu cũ mô tả global query filter nhưng code hiện tại không có `HasQueryFilter`.                                                        | `ApplicationDbContext.cs` không chứa cấu hình query filter.                                                    |
 | Thấp       | Một số index/trigger được tạo bằng SQL migration nên không thể suy ra chỉ từ EF snapshot.                                                   | `AddUniqueFeedbackRatings`, `AddNotificationOutboxWakeup`, `AddVoucherGrantSchema`.                            |
 
-Phạm vi lượt này chỉ cập nhật tài liệu và ghi nhận phát hiện; không tự tạo migration hoặc sửa model. Trạng thái database triển khai thực tế chưa được xác nhận từ live database.
+Migration mới chỉ được tạo trong repository; chưa áp dụng vào database thật. Trạng thái database triển khai thực tế chưa được xác nhận từ live database.
 
 ## 7. Migration và vận hành
 
@@ -167,7 +164,7 @@ dotnet ef database update \
   --context ApplicationDbContext
 ```
 
-Migration không được áp dụng tự động khi API khởi động. Trước khi cập nhật database thật, cần kiểm tra migration history, review SQL, backup và xử lý drift `UserVoucher.GrantRun` riêng.
+Migration không được áp dụng tự động khi API khởi động. Trước khi cập nhật database thật, cần kiểm tra migration history, review SQL và backup.
 
 ## 8. Kiểm tra tài liệu
 
