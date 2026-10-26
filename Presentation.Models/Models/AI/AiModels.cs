@@ -198,3 +198,31 @@ public sealed class AiReindexJob
     /// </summary>
     public AiCourseIndex CourseIndex { get; set; } = null!;
 }
+
+/// <summary>
+/// Phiên trợ lý AI duy nhất của một user trong một khóa học.
+/// </summary>
+public sealed class AiChatSession
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string UserId { get; set; } = string.Empty;
+    public int CourseId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public ICollection<AiChatHistory> History { get; set; } = new List<AiChatHistory>();
+}
+
+/// <summary>
+/// Một cặp hỏi–đáp được lưu trong lịch sử trợ lý AI.
+/// </summary>
+public sealed class AiChatHistory
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid SessionId { get; set; }
+    public string Question { get; set; } = string.Empty;
+    public string Answer { get; set; } = string.Empty;
+    public string AnswerBasis { get; set; } = string.Empty;
+    public string Sources { get; set; } = "[]";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public AiChatSession Session { get; set; } = null!;
+}

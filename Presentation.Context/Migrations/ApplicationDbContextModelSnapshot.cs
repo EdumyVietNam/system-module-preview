@@ -189,6 +189,100 @@ namespace Presentation.Context.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Presentation.Models.AiChatHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
+                    b.Property<string>("AnswerBasis")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("answer_basis");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("question");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("Sources")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("sources");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId", "CreatedAt", "Id")
+                        .HasDatabaseName("ix_chat_history_session_created");
+
+                    b.ToTable("chat_history", "ai", t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_history_answer", "length(btrim(answer)) > 0");
+
+                            t.HasCheckConstraint("ck_chat_history_basis", "answer_basis IN ('course','model_knowledge','course_and_model_knowledge')");
+
+                            t.HasCheckConstraint("ck_chat_history_question", "length(btrim(question)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Presentation.Models.AiChatSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CourseId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_chat_sessions_user_course");
+
+                    b.ToTable("chat_sessions", "ai", t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_sessions_course", "course_id > 0");
+
+                            t.HasCheckConstraint("ck_chat_sessions_user", "length(btrim(user_id)) > 0");
+                        });
+                });
+
             modelBuilder.Entity("Presentation.Models.AiChunk", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3569,6 +3663,17 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Presentation.Models.AiChatHistory", b =>
+                {
+                    b.HasOne("Presentation.Models.AiChatSession", "Session")
+                        .WithMany("History")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
             modelBuilder.Entity("Presentation.Models.AiChunk", b =>
                 {
                     b.HasOne("Presentation.Models.AiCourseIndex", "CourseIndex")
@@ -4180,7 +4285,8 @@ namespace Presentation.Context.Migrations
                 {
                     b.HasOne("Presentation.Models.VoucherGrantRun", "GrantRun")
                         .WithMany()
-                        .HasForeignKey("GrantRunId");
+                        .HasForeignKey("GrantRunId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
                         .WithMany()
@@ -4296,6 +4402,11 @@ namespace Presentation.Context.Migrations
                     b.Navigation("UserVoucher");
 
                     b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("Presentation.Models.AiChatSession", b =>
+                {
+                    b.Navigation("History");
                 });
 
             modelBuilder.Entity("Presentation.Models.AiCourseIndex", b =>
