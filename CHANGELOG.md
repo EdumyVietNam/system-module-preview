@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.4.0...v4.5.0) (2026-10-26)
+
+
+### Features
+
+* **ai:** add AIModule HTTP client with error mapping ([f9688dd](https://github.com/EdumyVietNam/SystemManagementModule/commit/f9688dd482dda4dcb8902e54f2ac597b86173d70))
+* **ai:** add assistant DTOs and module configuration ([0b924f9](https://github.com/EdumyVietNam/SystemManagementModule/commit/0b924f9b23f6914aed711f83c9efcef5cc35a9fd))
+* **ai:** add course assistant access checks and orchestration ([97de4a1](https://github.com/EdumyVietNam/SystemManagementModule/commit/97de4a1c5782aff825b60fe0168a116494772957))
+* **ai:** expose course assistant endpoint and configuration ([4915a2e](https://github.com/EdumyVietNam/SystemManagementModule/commit/4915a2e6630e43cb22236ed1caec21f2b8efbc05))
+* **voucher:** add grant, usage and audit domain models ([83c05aa](https://github.com/EdumyVietNam/SystemManagementModule/commit/83c05aa0eb3edbf0eec3122881f7d698416747af))
+* **voucher:** map grant schema and add migration ([a473eb5](https://github.com/EdumyVietNam/SystemManagementModule/commit/a473eb5e5da556ba83a639a12fe79197d6ceaaa8))
+
+
+### Performance Improvements
+
+* **dashboard:** aggregate instructor content metrics with dictionaries ([ed2f89c](https://github.com/EdumyVietNam/SystemManagementModule/commit/ed2f89c625dbcdc6d8bee780eb2bf45f69593e89))
+
 ## [4.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.1...v4.4.0) (2026-10-20)
 
 
