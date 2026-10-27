@@ -61,6 +61,8 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CAT_VoucherType, VoucherTypeCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
+            CreateMap<Voucher, VoucherVM>();
+            CreateMap<VoucherGrantRules, VoucherGrantRulesVM>();
 
             CreateMap<CAT_NotificationType, CatNotificationTypeVM>().ReverseMap();
             CreateMap<CAT_NotificationType, NotificationTypeCreate>()
@@ -123,6 +125,11 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.User, opt => opt.Ignore())
                 .ForMember(dest => dest.ApplicationType, opt => opt.Ignore());
             CreateMap<Course, CourseVM>().ReverseMap();
+            CreateMap<Course, EnrollmentCourseVM>()
+                .ForMember(dest => dest.CourseId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.TotalExams, opt => opt.Ignore())
+                .ForMember(dest => dest.EnrolledAt, opt => opt.Ignore())
+                .ForMember(dest => dest.Status, opt => opt.Ignore());
             CreateMap<CourseSection, CourseSectionVM>().ReverseMap();
             CreateMap<Lesson, LessonVM>().ReverseMap();
             CreateMap<Resource, ResourceVM>().ReverseMap();
@@ -131,6 +138,11 @@ namespace Presentation.Extensions.AutoMapper
             .ForMember(dest => dest.CourseName, opt => opt.Ignore())
             .ForMember(dest => dest.Course, opt => opt.Ignore())
             .ReverseMap();
+            CreateMap<Exam, EnrollmentExamVM>()
+                .ForMember(dest => dest.ExamId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.TotalQuestions, opt => opt.Ignore())
+                .ForMember(dest => dest.EnrolledAt, opt => opt.Ignore())
+                .ForMember(dest => dest.Status, opt => opt.Ignore());
 
             // CourseType
             CreateMap<CAT_CourseType, CatCourseTypeVM>().ReverseMap()

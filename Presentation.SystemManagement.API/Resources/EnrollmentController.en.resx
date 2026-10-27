@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="internal_server_error" xml:space="preserve">
+    <value>An internal server error occurred.</value>
+  </data>
+  <data name="invalid_request" xml:space="preserve">
+    <value>Invalid request.</value>
+  </data>
+  <data name="cart_item_not_found" xml:space="preserve">
+    <value>Cart item not found.</value>
+  </data>
+  <data name="selected_cart_items_not_found" xml:space="preserve">
+    <value>One or more selected items are not in the cart.</value>
+  </data>
+  <data name="voucher_not_found" xml:space="preserve"><value>Voucher was not found or was not assigned to this user.</value></data>
+  <data name="voucher_not_started" xml:space="preserve"><value>Voucher is not active yet.</value></data>
+  <data name="voucher_expired" xml:space="preserve"><value>Voucher has expired.</value></data>
+  <data name="voucher_used" xml:space="preserve"><value>Voucher has already been used or its quota is exhausted.</value></data>
+  <data name="voucher_not_assigned" xml:space="preserve"><value>Voucher is not assigned to this user.</value></data>
+  <data name="voucher_revoked" xml:space="preserve"><value>Voucher has been revoked.</value></data>
+  <data name="voucher_reserved" xml:space="preserve"><value>Voucher is currently reserved or already consumed.</value></data>
+  <data name="voucher_min_order_not_met" xml:space="preserve"><value>Order subtotal does not meet the voucher minimum.</value></data>
+  <data name="voucher_unavailable" xml:space="preserve"><value>Voucher is not available.</value></data>
+</root>

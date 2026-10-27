@@ -130,6 +130,16 @@ namespace Presentation.Context.CoreDBModelContext
         public DbSet<VoucherGrantCampaign> VoucherGrantCampaigns { get; set; }
 
         /// <summary>
+        /// Bộ điều kiện của từng campaign cấp voucher.
+        /// </summary>
+        public DbSet<VoucherGrantRules> VoucherGrantRules { get; set; }
+
+        /// <summary>
+        /// Kết quả cấp voucher theo từng user trong campaign.
+        /// </summary>
+        public DbSet<VoucherGrantCampaignResult> VoucherGrantCampaignResults { get; set; }
+
+        /// <summary>
         /// Ledger reservation, consume và release voucher.
         /// </summary>
         public DbSet<VoucherUsage> VoucherUsages { get; set; }
@@ -684,6 +694,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.PaymentOrderId);
+                entity.HasIndex(e => e.GrantCampaignId);
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.UserVouchers)
@@ -699,6 +710,11 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany()
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.GrantCampaign)
+                    .WithMany(e => e.UserVouchers)
+                    .HasForeignKey(e => e.GrantCampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
             });
 
@@ -738,11 +754,82 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.Status);
-                entity.Property(e => e.Rules).HasColumnType("jsonb");
-
+                entity.HasIndex(e => e.BusinessStatus);
                 entity.HasOne(e => e.Voucher)
                     .WithMany(e => e.GrantCampaigns)
                     .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherGrantRules ===
+            builder.Entity<VoucherGrantRules>(entity =>
+            {
+                entity.HasIndex(e => e.CampaignId).IsUnique();
+                entity.HasIndex(e => e.Status);
+                entity.OwnsOne(e => e.EnrolledCourses, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("EnrolledCourses_Min");
+                    range.Property(x => x.Max).HasColumnName("EnrolledCourses_Max");
+                });
+                entity.OwnsOne(e => e.EnrolledExams, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("EnrolledExams_Min");
+                    range.Property(x => x.Max).HasColumnName("EnrolledExams_Max");
+                });
+                entity.OwnsOne(e => e.EnrolledProductsTotal, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("EnrolledProductsTotal_Min");
+                    range.Property(x => x.Max).HasColumnName("EnrolledProductsTotal_Max");
+                });
+                entity.OwnsOne(e => e.CertificateCount, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("CertificateCount_Min");
+                    range.Property(x => x.Max).HasColumnName("CertificateCount_Max");
+                });
+                entity.OwnsOne(e => e.PublishedCourses, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("PublishedCourses_Min");
+                    range.Property(x => x.Max).HasColumnName("PublishedCourses_Max");
+                });
+                entity.OwnsOne(e => e.PublishedExams, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("PublishedExams_Min");
+                    range.Property(x => x.Max).HasColumnName("PublishedExams_Max");
+                });
+                entity.OwnsOne(e => e.PublishedProductsTotal, range =>
+                {
+                    range.Property(x => x.Min).HasColumnName("PublishedProductsTotal_Min");
+                    range.Property(x => x.Max).HasColumnName("PublishedProductsTotal_Max");
+                });
+                entity.OwnsOne(e => e.PaidAmount, amount =>
+                {
+                    amount.Property(x => x.Min).HasColumnName("PaidAmount_Min").HasColumnType("numeric(18,2)");
+                    amount.Property(x => x.Max).HasColumnName("PaidAmount_Max").HasColumnType("numeric(18,2)");
+                    amount.Property(x => x.PaidFromUtc).HasColumnName("PaidAmount_PaidFromUtc");
+                    amount.Property(x => x.PaidToUtc).HasColumnName("PaidAmount_PaidToUtc");
+                });
+
+                entity.HasOne(e => e.Campaign)
+                    .WithOne(e => e.Rules)
+                    .HasForeignKey<VoucherGrantRules>(e => e.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherGrantCampaignResult ===
+            builder.Entity<VoucherGrantCampaignResult>(entity =>
+            {
+                entity.HasKey(e => new { e.CampaignId, e.UserId });
+                entity.HasIndex(e => new { e.Status, e.CampaignId });
+                entity.HasIndex(e => e.UserId);
+
+                entity.HasOne(e => e.Campaign)
+                    .WithMany(e => e.Results)
+                    .HasForeignKey(e => e.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 

@@ -6,7 +6,7 @@
 
 ## Chức năng
 
-Cấu hình campaign cấp voucher và rule JSON.
+Một đợt cấp voucher cụ thể do admin/maintainer khởi tạo. Điều kiện cấp voucher được lưu ở bảng `VoucherGrantRules` với quan hệ 1-1.
 
 Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `Description`, `IsDefault`, `SortOrder`, `CreatedAt`, `CreatedBy`, `UpdatedAt`, `Status`) được liệt kê cùng các field riêng.
 
@@ -16,13 +16,12 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 |---|---|---|---|---:|---|---|
 | `Id` | `Id` | `int` | `integer` | Không | — | Khóa chính tự tăng hoặc khóa định danh do ứng dụng cấp. |
 | `Code` | `Code` | `string` | `varchar(50)` | Có | — | Mã nghiệp vụ/định danh hiển thị. |
+| `BusinessStatus` | `BusinessStatus` | `BusinessStatus` | `integer` | Không | `Draft (0)` | `Draft` là khởi tạo, `Published` là đã hoàn thành. |
 | `CreatedAt` | `CreatedAt` | `DateTime` | `timestamp with time zone` | Không | — | Thời điểm tạo. |
 | `CreatedBy` | `CreatedBy` | `string` | `varchar(255)` | Có | — | Người tạo (UserId hoặc email). |
 | `Description` | `Description` | `string` | `text` | Có | — | Mô tả chi tiết. |
 | `IsDefault` | `IsDefault` | `bool?` | `boolean` | Có | — | Đánh dấu giá trị mặc định. |
 | `Name` | `Name` | `string` | `varchar(255)` | Có | — | Tên hiển thị. |
-| `Rules` | `Rules` | `string` | `jsonb` | Không | — | Rule JSON. |
-| `RulesVersion` | `RulesVersion` | `int` | `integer` | Không | — | Phiên bản rule. |
 | `SortOrder` | `SortOrder` | `int?` | `integer` | Có | — | Thứ tự sắp xếp. |
 | `Status` | `Status` | `GeneralStatus` | `integer` | Không | — | Trạng thái bản ghi/soft-delete. |
 | `UpdatedAt` | `UpdatedAt` | `DateTime?` | `timestamp with time zone` | Có | — | Thời điểm cập nhật. |
@@ -36,16 +35,20 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 | FK local | Bảng đích | PK đích | Navigation | Cardinality | Delete |
 |---|---|---|---|---|---|
 | `VoucherId` | `Vouchers` | `Id` | `Voucher` | N:1 | `Restrict` |
+| `Id` | `VoucherGrantCampaignResults` | `CampaignId` | `Results` | 1:N | `Restrict` |
+| `Id` | `UserVouchers` | `GrantCampaignId` | `UserVouchers` | 1:N | `Restrict` |
+| `Id` | `VoucherGrantRules` | `CampaignId` | `Rules` | 1:1 | `Restrict` |
 
 ## Index và ràng buộc
 
 | Tên | Cột | Unique | Filter |
 |---|---|---:|---|
 | `IX_VoucherGrantCampaigns_Status` | `Status` | Không | — |
+| `IX_VoucherGrantCampaigns_BusinessStatus` | `BusinessStatus` | Không | — |
 | `IX_VoucherGrantCampaigns_VoucherId` | `VoucherId` | Không | — |
 
 ## Nguồn đối chiếu
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261023025120_AddVoucherGrantSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`

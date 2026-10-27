@@ -16,6 +16,7 @@ Quyền voucher được cấp cho người dùng.
 | `VoucherId` | `VoucherId` | `int` | `integer` | Không | — | Voucher liên quan. |
 | `CreatedAt` | `CreatedAt` | `DateTime` | `timestamp with time zone` | Không | — | Thời điểm tạo. |
 | `ExpireAt` | `ExpireAt` | `DateTime?` | `timestamp with time zone` | Có | — | Thời điểm voucher hết hạn. |
+| `GrantCampaignId` | `GrantCampaignId` | `int?` | `integer` | Có | — | Đợt cấp voucher đã tạo quyền này. |
 | `GrantSource` | `GrantSource` | `VoucherGrantSource` | `integer` | Không | — | Nguồn cấp voucher. |
 | `GrantedBy` | `GrantedBy` | `string` | `varchar(36)` | Có | — | Người cấp. |
 | `IsUsed` | `IsUsed` | `bool` | `boolean` | Không | — | Đã sử dụng. |
@@ -32,6 +33,7 @@ Quyền voucher được cấp cho người dùng.
 | FK local | Bảng đích | PK đích | Navigation | Cardinality | Delete |
 |---|---|---|---|---|---|
 | `PaymentOrderId` | `PaymentOrders` | `Id` | `PaymentOrder` | N:1 | `SetNull` |
+| `GrantCampaignId` | `VoucherGrantCampaigns` | `Id` | `GrantCampaign` | N:1 | `Restrict` |
 | `UserId` | `AspNetUsers` | `Id` | `User` | N:1 | `Restrict` |
 | `VoucherId` | `Vouchers` | `Id` | `Voucher` | N:1 | `Restrict` |
 
@@ -39,6 +41,7 @@ Quyền voucher được cấp cho người dùng.
 
 | Tên | Cột | Unique | Filter |
 |---|---|---:|---|
+| `IX_UserVouchers_GrantCampaignId` | `GrantCampaignId` | Không | — |
 | `IX_UserVouchers_PaymentOrderId` | `PaymentOrderId` | Không | — |
 | `IX_UserVouchers_VoucherId` | `VoucherId` | Không | — |
 
@@ -46,4 +49,4 @@ Quyền voucher được cấp cho người dùng.
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261023025120_AddVoucherGrantSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`

@@ -22,6 +22,17 @@ namespace Presentation.Common.Constants
         PendingReview = 3
     }
 
+    /// <summary>
+    /// Loại vật phẩm có thể nằm trong giỏ hàng.
+    /// </summary>
+    public enum CartItemType
+    {
+        /// <summary>Khóa học.</summary>
+        Course = 0,
+        /// <summary>Đề thi standalone.</summary>
+        Exam = 1
+    }
+
     public enum TokenType : byte
     {
         RefreshToken = 0,
@@ -124,6 +135,18 @@ namespace Presentation.Common.Constants
         /// Quyền được tạo bởi một campaign cấp hàng loạt.
         /// </summary>
         Campaign = 2
+    }
+
+    /// <summary>
+    /// Kết quả xử lý một người dùng trong một đợt cấp voucher.
+    /// </summary>
+    public enum VoucherGrantCampaignResultStatus
+    {
+        Pending = 0,
+        Granted = 1,
+        AlreadyGranted = 2,
+        Skipped = 3,
+        Failed = 4
     }
 
     /// <summary>
