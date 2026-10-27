@@ -1,5 +1,122 @@
 # Changelog
 
+## [4.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.6.0...v4.7.0) (2026-10-27)
+
+
+### Features
+
+* **ai:** add AI repositories and services ([e3cf641](https://github.com/EdumyVietNam/SystemManagementModule/commit/e3cf641d29ce9fb5b4fb502d7ed964112ce6538c))
+* **chat:** add conversation service ([6888478](https://github.com/EdumyVietNam/SystemManagementModule/commit/68884789baf45e3283d88154e0cc9d26f4c2aa8a))
+* **enrollment:** add cart endpoints ([1574e03](https://github.com/EdumyVietNam/SystemManagementModule/commit/1574e03cb95ea8a0bfb5fa613069db8aaa3c0964))
+* **enrollment:** add section completion repository and service ([2ba058e](https://github.com/EdumyVietNam/SystemManagementModule/commit/2ba058e35f1afe8a826982816c8006ebb7ec512d))
+* **notification:** add outbox repository and service ([8143715](https://github.com/EdumyVietNam/SystemManagementModule/commit/81437159dc75c11adb635de50d0301a830f6fa2a))
+* **payment:** add order item repository and service ([10eeba3](https://github.com/EdumyVietNam/SystemManagementModule/commit/10eeba3579beeb041c4322049562d62b4d438271))
+* **voucher:** add bulk grant engine ([9f1fb93](https://github.com/EdumyVietNam/SystemManagementModule/commit/9f1fb930d954380bc27b96066dd4cab25eb71d57))
+* **voucher:** add bulk revoke for voucher grants ([fda1563](https://github.com/EdumyVietNam/SystemManagementModule/commit/fda1563de2ab7a8231f39e9b661b977fe78582fc))
+* **voucher:** add voucher grant rules repository and service ([a79cda8](https://github.com/EdumyVietNam/SystemManagementModule/commit/a79cda8eff965c81f34e75270d9b1b078a9ab53b))
+* **voucher:** add voucher repositories and services ([93546d5](https://github.com/EdumyVietNam/SystemManagementModule/commit/93546d5175365a8467949fda855afd147a937272))
+* **voucher:** add voucher request DTOs and view models ([468cc2d](https://github.com/EdumyVietNam/SystemManagementModule/commit/468cc2d557d07e7610c267bb74f5969f3bce8113))
+* **voucher:** expose bulk grant endpoint ([64d2dd4](https://github.com/EdumyVietNam/SystemManagementModule/commit/64d2dd48914a34fb8d722fbb58ff274250ba6e49))
+* **voucher:** expose voucher grant rules endpoints ([e2186d9](https://github.com/EdumyVietNam/SystemManagementModule/commit/e2186d9a65f0cbfd5a994e2ecd65e8ab6695e396))
+* **voucher:** implement voucher management endpoints ([e88d1e6](https://github.com/EdumyVietNam/SystemManagementModule/commit/e88d1e63977f36e6091cec3e1416f7d032b560d0))
+* **voucher:** validate voucher for checkout ([7cc06c8](https://github.com/EdumyVietNam/SystemManagementModule/commit/7cc06c8a6ebb702dbe1af7c002dbebd5936ec884))
+
+
+### Bug Fixes
+
+* **voucher:** make voucher grant migration idempotent ([0e4d213](https://github.com/EdumyVietNam/SystemManagementModule/commit/0e4d2130e2360e3e19ad960bba0f86a766ce2759))
+
+## [4.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.5.0...v4.6.0) (2026-10-27)
+
+
+### Features
+
+* **ai:** add AI index status service ([a024ea9](https://github.com/EdumyVietNam/SystemManagementModule/commit/a024ea9f536538c302a05134aea1d3905a174ef9))
+* **ai:** add assistant readiness service ([fa1a9f3](https://github.com/EdumyVietNam/SystemManagementModule/commit/fa1a9f3394fedcdba5124313a000b92570c25ea9))
+* **ai:** add chat session and history schema ([6917066](https://github.com/EdumyVietNam/SystemManagementModule/commit/6917066852b69edd1fdc66e16ea2936a0e778bd2))
+* **ai:** add course assistant history endpoint ([1314eeb](https://github.com/EdumyVietNam/SystemManagementModule/commit/1314eeb5bfd33c4b32a009e967ff9f67c6319698))
+* **ai:** add course reindex backfill service ([c9aaa25](https://github.com/EdumyVietNam/SystemManagementModule/commit/c9aaa2515b15b04da30038da347dcd2c7e29af17))
+* **ai:** add course reindex outbox entity ([7a77c1a](https://github.com/EdumyVietNam/SystemManagementModule/commit/7a77c1af00f8281bb4ca34efc0e84eeb9846d96d))
+* **ai:** expose admin AI index status endpoints ([75ab512](https://github.com/EdumyVietNam/SystemManagementModule/commit/75ab51282e7a593d8aae2c004f9083c7d576764a))
+* **ai:** expose admin reindex backfill endpoint ([10165e0](https://github.com/EdumyVietNam/SystemManagementModule/commit/10165e078c6e86d73786eec8035091f49d591185))
+* **ai:** expose assistant readiness endpoint ([ffd2c59](https://github.com/EdumyVietNam/SystemManagementModule/commit/ffd2c59862049e9e116edf200f32de1475485682))
+* **ai:** map reindex outbox and add migration ([e814b9a](https://github.com/EdumyVietNam/SystemManagementModule/commit/e814b9a2432fa2ee9ddb43dd904cf37ba5c1b8a0))
+
+
+### Bug Fixes
+
+* **ai:** normalize index unavailable error code ([18ab57e](https://github.com/EdumyVietNam/SystemManagementModule/commit/18ab57ec01a9252d9919c1d9705a92f1000a5fe2))
+* đơn giản hóa luồn voucher ([c10f288](https://github.com/EdumyVietNam/SystemManagementModule/commit/c10f28888181d649225dfa1af6415814b9794486))
+
+## [4.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.4.0...v4.5.0) (2026-10-26)
+
+
+### Features
+
+* **ai:** add AIModule HTTP client with error mapping ([f9688dd](https://github.com/EdumyVietNam/SystemManagementModule/commit/f9688dd482dda4dcb8902e54f2ac597b86173d70))
+* **ai:** add assistant DTOs and module configuration ([0b924f9](https://github.com/EdumyVietNam/SystemManagementModule/commit/0b924f9b23f6914aed711f83c9efcef5cc35a9fd))
+* **ai:** add course assistant access checks and orchestration ([97de4a1](https://github.com/EdumyVietNam/SystemManagementModule/commit/97de4a1c5782aff825b60fe0168a116494772957))
+* **ai:** expose course assistant endpoint and configuration ([4915a2e](https://github.com/EdumyVietNam/SystemManagementModule/commit/4915a2e6630e43cb22236ed1caec21f2b8efbc05))
+* **voucher:** add grant, usage and audit domain models ([83c05aa](https://github.com/EdumyVietNam/SystemManagementModule/commit/83c05aa0eb3edbf0eec3122881f7d698416747af))
+* **voucher:** map grant schema and add migration ([a473eb5](https://github.com/EdumyVietNam/SystemManagementModule/commit/a473eb5e5da556ba83a639a12fe79197d6ceaaa8))
+
+
+### Performance Improvements
+
+* **dashboard:** aggregate instructor content metrics with dictionaries ([ed2f89c](https://github.com/EdumyVietNam/SystemManagementModule/commit/ed2f89c625dbcdc6d8bee780eb2bf45f69593e89))
+
+## [4.4.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.1...v4.4.0) (2026-10-20)
+
+
+### Features
+
+* **ai:** add pgvector RAG schema and migration ([a6da6e3](https://github.com/EdumyVietNam/SystemManagementModule/commit/a6da6e3afa434e92dd36f58dd45a0ac9e452686e))
+
+
+### Performance Improvements
+
+* **system:** optimize category trees and eliminate cyclic references ([758d415](https://github.com/EdumyVietNam/SystemManagementModule/commit/758d415f2274c1f63d8691ca61edaf7c2a6132ee))
+
+## [4.3.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.3.0...v4.3.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **api:** correct pagination for normalized search ([d4653fb](https://github.com/EdumyVietNam/SystemManagementModule/commit/d4653fb57d92b0a5ae8e0518ae52f099a16d9ce4))
+
+
+### Performance Improvements
+
+* **services:** optimize queries with deferred execution ([c56553a](https://github.com/EdumyVietNam/SystemManagementModule/commit/c56553acb16805d3ff68a92c6b3fb66ee2d0a20d))
+
+## [4.3.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.2.0...v4.3.0) (2026-10-12)
+
+
+### Features
+
+* add instructor overview DTO and service contract ([af991fb](https://github.com/EdumyVietNam/SystemManagementModule/commit/af991fb55d2dfa4ee5b63c2100a75d810f8d0f45))
+* add instructor overview service ([7e26114](https://github.com/EdumyVietNam/SystemManagementModule/commit/7e261146d659abdf58ae5fc352e5c89916a9163a))
+* expose public instructor overview endpoint ([d13f95c](https://github.com/EdumyVietNam/SystemManagementModule/commit/d13f95c6bbd413703bb689969b383ed1eaf18699))
+* **instructors:** expose total students and reviews in public overview ([d333665](https://github.com/EdumyVietNam/SystemManagementModule/commit/d3336654f557f5032a2858364f5b28dd00967d83))
+
+
+### Bug Fixes
+
+* bổ sung thêm đánh giá trung bình ([2a516c7](https://github.com/EdumyVietNam/SystemManagementModule/commit/2a516c7597070b0ec97f78d2ee41c8e12ee1c814))
+
+## [4.2.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.1...v4.2.0) (2026-10-11)
+
+
+### Features
+
+* add user description ([567cd5b](https://github.com/EdumyVietNam/SystemManagementModule/commit/567cd5bca931cae9e2825e2448786ffbd765110d))
+
+
+### Bug Fixes
+
+* **profile:** include description in current profile response ([ee2144f](https://github.com/EdumyVietNam/SystemManagementModule/commit/ee2144f0fda3a914c6f232c62bd2f908297403f8))
+* update profilereq ([f79d896](https://github.com/EdumyVietNam/SystemManagementModule/commit/f79d896fc22cb9f628d100a40e561985197a2b02))
+
 ## [4.1.1](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.1.0...v4.1.1) (2026-10-10)
 
 
