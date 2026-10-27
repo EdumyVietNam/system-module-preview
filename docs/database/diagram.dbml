@@ -1070,6 +1070,7 @@ Table public.UserVouchers {
   VoucherId integer [not null]
   CreatedAt "timestamp with time zone" [not null]
   ExpireAt "timestamp with time zone"
+  GrantCampaignId integer
   GrantSource integer [not null]
   GrantedBy varchar(36)
   IsUsed boolean [not null]
@@ -1080,6 +1081,7 @@ Table public.UserVouchers {
   UsedAt "timestamp with time zone"
   indexes {
     (UserId, VoucherId) [pk]
+    (GrantCampaignId) [name: 'IX_UserVouchers_GrantCampaignId']
     (PaymentOrderId) [name: 'IX_UserVouchers_PaymentOrderId']
     (VoucherId) [name: 'IX_UserVouchers_VoucherId']
   }
@@ -1130,6 +1132,7 @@ Table public.Videos {
 
 Table public.VoucherGrantCampaigns {
   Id integer [pk, increment]
+  BusinessStatus integer [not null]
   Code varchar(50)
   CreatedAt "timestamp with time zone" [not null]
   CreatedBy varchar(255)
@@ -1145,7 +1148,22 @@ Table public.VoucherGrantCampaigns {
   VoucherId integer [not null]
   indexes {
     (Status) [name: 'IX_VoucherGrantCampaigns_Status']
+    (BusinessStatus) [name: 'IX_VoucherGrantCampaigns_BusinessStatus']
     (VoucherId) [name: 'IX_VoucherGrantCampaigns_VoucherId']
+  }
+}
+
+Table public.VoucherGrantCampaignResults {
+  CampaignId integer [not null]
+  UserId varchar(36) [not null]
+  Status integer [not null]
+  ReasonCode varchar(100)
+  ProcessedAt "timestamp with time zone"
+  GrantedAt "timestamp with time zone"
+  indexes {
+    (CampaignId, UserId) [pk]
+    (Status, CampaignId) [name: 'IX_VoucherGrantCampaignResults_Status_CampaignId']
+    (UserId) [name: 'IX_VoucherGrantCampaignResults_UserId']
   }
 }
 
@@ -1278,12 +1296,15 @@ Ref: public.UserDocuments.ApplicationTypeId > public.CAT_InstructorApplicationRe
 Ref: public.UserDocuments.UserId > public.AspNetUsers.Id [delete: cascade]
 Ref: public.UserNotifications.NotificationId > public.Notifications.Id [delete: cascade]
 Ref: public.UserNotifications.UserId > public.AspNetUsers.Id [delete: cascade]
+Ref: public.UserVouchers.GrantCampaignId > public.VoucherGrantCampaigns.Id [delete: restrict]
 Ref: public.UserVouchers.PaymentOrderId > public.PaymentOrders.Id [delete: set null]
 Ref: public.UserVouchers.UserId > public.AspNetUsers.Id [delete: restrict]
 Ref: public.UserVouchers.VoucherId > public.Vouchers.Id [delete: restrict]
 Ref: public.Videos.LessonId > public.Lessons.Id [delete: cascade]
 Ref: public.Vouchers.VoucherTypeId > public.CAT_VoucherTypes.Id [delete: restrict]
 Ref: public.VoucherGrantCampaigns.VoucherId > public.Vouchers.Id [delete: restrict]
+Ref: public.VoucherGrantCampaignResults.CampaignId > public.VoucherGrantCampaigns.Id [delete: restrict]
+Ref: public.VoucherGrantCampaignResults.UserId > public.AspNetUsers.Id [delete: restrict]
 Ref: public.VoucherUsages.PaymentOrderId > public.PaymentOrders.Id [delete: restrict]
 Ref: public.VoucherUsages.VoucherId > public.Vouchers.Id [delete: restrict]
 Ref: public.VoucherUsages.(UserId, VoucherId) > public.UserVouchers.(UserId, VoucherId) [delete: restrict]
@@ -1344,6 +1365,7 @@ TableGroup payment_voucher {
   public.Vouchers
   public.UserVouchers
   public.VoucherGrantCampaigns
+  public.VoucherGrantCampaignResults
   public.VoucherUsages
 }
 
