@@ -1,187 +1,516 @@
 using System.Security.Claims;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
+using Presentation.Context.DTOs.Voucher;
+using Presentation.Context.ViewModels;
+using Presentation.Models;
 using Presentation.Services.Interfaces;
 
-namespace Presentation.SystemManagement.API.Controllers
+namespace Presentation.SystemManagement.API.Controllers;
+
+/// <summary>
+/// API quản trị voucher và tra cứu quyền voucher của user hiện tại.
+/// </summary>
+[ApiController]
+[Route("[controller]")]
+public class VoucherController : ControllerBase
 {
-    [ApiController]
-    [Route("[controller]")]
-    // Controller quản lý voucher
-    public class VoucherController : ControllerBase
+    private readonly ILogger<VoucherController> _logger;
+    private readonly IMapper _mapper;
+    private readonly IStringLocalizer _localizer;
+    private readonly IVoucherService _voucherService;
+    private readonly IUserVoucherService _userVoucherService;
+    private readonly IVoucherUsageService _voucherUsageService;
+    private readonly ICatVoucherTypeService _voucherTypeService;
+
+    /// <summary>
+    /// Khởi tạo controller cùng các service phục vụ voucher.
+    /// </summary>
+    /// <param name="logger">Bộ ghi log.</param>
+    /// <param name="mapper">Mapper entity và VM.</param>
+    /// <param name="stringLocalizerFactory">Factory tạo localizer theo controller.</param>
+    /// <param name="voucherService">Service voucher.</param>
+    /// <param name="userVoucherService">Service quyền voucher.</param>
+    /// <param name="voucherUsageService">Service usage voucher.</param>
+    /// <param name="voucherTypeService">Service loại voucher.</param>
+    public VoucherController(
+        ILogger<VoucherController> logger,
+        IMapper mapper,
+        IStringLocalizerFactory stringLocalizerFactory,
+        IVoucherService voucherService,
+        IUserVoucherService userVoucherService,
+        IVoucherUsageService voucherUsageService,
+        ICatVoucherTypeService voucherTypeService)
     {
-        private readonly ILogger<UserNotificationController> _logger;
-        private readonly IStringLocalizer _localizer;
-        private readonly Presentation.Services.Interfaces.IUserNotificationService _userNotificationService;
+        _logger = logger;
+        _mapper = mapper;
+        _voucherService = voucherService;
+        _userVoucherService = userVoucherService;
+        _voucherUsageService = voucherUsageService;
+        _voucherTypeService = voucherTypeService;
+        _localizer = stringLocalizerFactory.Create("VoucherController", "Presentation.SystemManagement.API");
+    }
 
-        public VoucherController(
-            ILogger<UserNotificationController> logger,
-            IUserNotificationService userNotificationService,
-            IStringLocalizerFactory stringLocalizerFactory)
+    /// <summary>
+    /// Lấy toàn bộ voucher đang ở trạng thái Active cho admin hoặc maintainer.
+    /// </summary>
+    /// <returns>Danh sách voucher đang hoạt động.</returns>
+    [HttpGet]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public IActionResult GetActive()
+    {
+        try
         {
-            _logger = logger;
-            _userNotificationService = userNotificationService;
-            _localizer = stringLocalizerFactory.Create("VoucherController", "Presentation.SystemManagement.API");
+            var records = _voucherService
+                .GetMany(x => x.Status == GeneralStatus.Active)
+                .AsNoTracking()
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
+                .ToList();
+
+            return Ok(_mapper.Map<List<VoucherVM>>(records));
         }
-
-        /// <summary>
-        /// Lấy danh sác tất cả voucher đang hoạt động.
-        /// dành cho admin/maintainer
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
-        public IActionResult GetActive()
+        catch (Exception e)
         {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi lấy danh sách voucher đang hoạt động");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// lấy voucher khả dụng của user hiện tại.
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("voucher-available")]
-        public IActionResult GetAvailable()
-        {
-            try
-            {
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Ok();
-                }
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi lấy danh sách voucher có sẵn");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Lấy thông tin chi tiết của 1 voucher
-        /// </summary>
-        /// <param name="voucherId"></param>
-        /// <returns></returns>
-        [HttpGet("voucherId")]
-        public IActionResult GetById(int voucherId)
-        {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi lấy voucher {VoucherId}", voucherId);
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// trả về voucher khả dụng phân trang
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPost("[action]")]
-        public IActionResult Pagination([FromBody] PagingRequest request)
-        {
-            try
-            {
-                if (request == null)
-                    return BadRequest(_localizer["invalid_request"].Value);
-
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi lấy danh sách thông báo của người dùng");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Tạo voucher
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        public IActionResult Create()
-        {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi tạo voucher");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Sửa voucher
-        /// </summary>
-        /// <returns></returns>
-        [HttpPut]
-        public IActionResult Update()
-        {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi sửa voucher");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Xóa mềm voucher
-        /// </summary>
-        /// <returns></returns>
-        [HttpDelete]
-        public IActionResult Delete()
-        {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi xóa voucher");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
-        }
-
-        /// <summary>
-        /// Thu hồi 1 voucher
-        /// xử lý disable user voucher tương ứng
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost("revoke/{voucherId}")]
-        public async Task<IActionResult> Revoke(int voucherId)
-        {
-            try
-            {
-                return Ok();
-            }
-            catch (Exception e)
-            {
-                _logger.LogError(e, "Lỗi khi xóa voucher");
-                return StatusCode(500, _localizer["interal_server_error"].Value);
-            }
+            _logger.LogError(e, "Error occurred while fetching active vouchers");
+            return StatusCode(500, _localizer["internal_server_error"].Value);
         }
     }
+
+    /// <summary>
+    /// Lấy các quyền voucher còn khả dụng của user đăng nhập, loại trừ voucher hết hạn,
+    /// đã dùng, đã thu hồi hoặc đang được reservation.
+    /// </summary>
+    /// <returns>Danh sách voucher khả dụng của user hiện tại.</returns>
+    [HttpGet("voucher-available")]
+    public IActionResult GetAvailable()
+    {
+        try
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized(_localizer["voucher_user_not_authenticated"].Value);
+            }
+
+            var now = DateTime.UtcNow;
+            var grants = _userVoucherService
+                .GetMany(x => x.UserId == userId && !x.IsUsed && x.RevokedAt == null)
+                .AsNoTracking()
+                .ToList();
+
+            if (grants.Count == 0)
+            {
+                return Ok(new List<VoucherAvailableVM>());
+            }
+
+            var voucherIds = grants.Select(x => x.VoucherId).Distinct().ToArray();
+            var vouchers = _voucherService
+                .GetMany(x => voucherIds.Contains(x.Id)
+                    && x.Status == GeneralStatus.Active
+                    && (!x.StartDate.HasValue || x.StartDate <= now)
+                    && (!x.EndDate.HasValue || x.EndDate > now))
+                .AsNoTracking()
+                .ToDictionary(x => x.Id);
+
+            var reservedKeys = _voucherUsageService
+                .GetMany(x => voucherIds.Contains(x.VoucherId)
+                    && x.UserId == userId
+                    && x.Status == VoucherUsageStatus.Reserved
+                    && (x.ReservedUntil == null || x.ReservedUntil > now))
+                .AsNoTracking()
+                .Select(x => new { x.UserId, x.VoucherId })
+                .ToList()
+                .Select(x => (x.UserId, x.VoucherId))
+                .ToHashSet();
+
+            var result = grants
+                .Where(grant => vouchers.TryGetValue(grant.VoucherId, out var voucher)
+                    && (!grant.ExpireAt.HasValue || grant.ExpireAt > now)
+                    && !reservedKeys.Contains((grant.UserId, grant.VoucherId)))
+                .Select(grant => new VoucherAvailableVM
+                {
+                    Voucher = _mapper.Map<VoucherVM>(vouchers[grant.VoucherId]),
+                    UserId = grant.UserId,
+                    VoucherId = grant.VoucherId,
+                    ExpireAt = grant.ExpireAt,
+                    IsUsed = grant.IsUsed,
+                    UsedAt = grant.UsedAt,
+                    PaymentOrderId = grant.PaymentOrderId,
+                    CreatedAt = grant.CreatedAt,
+                    GrantedBy = grant.GrantedBy,
+                    GrantSource = grant.GrantSource,
+                    GrantCampaignId = grant.GrantCampaignId,
+                    RevokedAt = grant.RevokedAt,
+                    RevokedBy = grant.RevokedBy,
+                    RevokeReason = grant.RevokeReason
+                })
+                .ToList();
+
+            return Ok(result);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while fetching available vouchers");
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Lấy chi tiết một voucher chưa bị soft delete.
+    /// </summary>
+    /// <param name="voucherId">Id voucher cần xem.</param>
+    /// <returns>Chi tiết voucher hoặc lỗi không tìm thấy.</returns>
+    [HttpGet("{voucherId:int}")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public IActionResult GetById(int voucherId)
+    {
+        try
+        {
+            var entity = _voucherService
+                .GetMany(x => x.Id == voucherId && x.Status != GeneralStatus.Deleted)
+                .AsNoTracking()
+                .FirstOrDefault();
+
+            return entity == null
+                ? NotFound(_localizer["voucher_not_found"].Value)
+                : Ok(_mapper.Map<VoucherVM>(entity));
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while fetching VoucherId: {VoucherId}", voucherId);
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Lấy danh sách voucher quản trị theo bộ lọc và phân trang.
+    /// </summary>
+    /// <param name="request">Từ khóa, trạng thái, loại voucher và thông tin phân trang.</param>
+    /// <returns>Danh sách voucher cùng tổng số bản ghi.</returns>
+    [HttpPost("[action]")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public IActionResult Pagination([FromBody] VoucherPagingRequest request)
+    {
+        try
+        {
+            if (request == null)
+            {
+                return BadRequest(_localizer["invalid_request"].Value);
+            }
+
+            var pageNumber = Math.Max(1, request.PageNumber);
+            var query = _voucherService
+                .GetMany(x => x.Status != GeneralStatus.Deleted
+                    && (!request.Status.HasValue || x.Status == request.Status.Value)
+                    && (!request.VoucherTypeId.HasValue || x.VoucherTypeId == request.VoucherTypeId.Value))
+                .AsNoTracking();
+
+            int totalRecords;
+            List<Voucher> records;
+            if (string.IsNullOrWhiteSpace(request.Keyword))
+            {
+                totalRecords = query.Count();
+                records = query
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id)
+                    .Skip((pageNumber - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToList();
+            }
+            else
+            {
+                var keyword = request.Keyword.Trim();
+                var filtered = query
+                    .AsEnumerable()
+                    .Where(x => VietnameseStringHelper.ContainsNormalized(x.Code, keyword)
+                        || VietnameseStringHelper.ContainsNormalized(x.Name, keyword)
+                        || VietnameseStringHelper.ContainsNormalized(x.Description, keyword))
+                    .OrderByDescending(x => x.CreatedAt)
+                    .ThenByDescending(x => x.Id)
+                    .ToList();
+
+                totalRecords = filtered.Count;
+                records = filtered
+                    .Skip((pageNumber - 1) * request.PageSize)
+                    .Take(request.PageSize)
+                    .ToList();
+            }
+
+            return Ok(new PagingResponse<VoucherVM>
+            {
+                Records = _mapper.Map<List<VoucherVM>>(records),
+                TotalRecords = totalRecords,
+                PageNumber = pageNumber
+            });
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while paging vouchers");
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Tạo một voucher mới sau khi kiểm tra dữ liệu và mã trùng.
+    /// </summary>
+    /// <param name="request">Thông tin cấu hình voucher.</param>
+    /// <returns>Voucher vừa tạo.</returns>
+    [HttpPost]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public async Task<IActionResult> Create([FromBody] VoucherCreateRequest request)
+    {
+        try
+        {
+            var validationError = ValidateRequest(request);
+            if (validationError != null)
+            {
+                return BadRequest(_localizer[validationError].Value);
+            }
+
+            var code = NormalizeCode(request.Code!);
+            if (await _voucherService.IsDuplicateCode(code))
+            {
+                return BadRequest(_localizer["voucher_code_duplicate"].Value);
+            }
+
+            if (!_voucherTypeService.GetMany(x => x.Id == request.VoucherTypeId && x.Status != GeneralStatus.Deleted).Any())
+            {
+                return BadRequest(_localizer["voucher_type_not_found"].Value);
+            }
+
+            var entity = new Voucher
+            {
+                Code = code,
+                Name = request.Name!.Trim(),
+                Description = request.Description,
+                IsDefault = request.IsDefault ?? false,
+                SortOrder = request.SortOrder ?? 0,
+                VoucherTypeId = request.VoucherTypeId,
+                DiscountType = request.DiscountType,
+                DiscountValue = request.DiscountValue,
+                Condition = request.Condition,
+                MaxUsage = request.MaxUsage,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                MinOrderAmount = request.MinOrderAmount,
+                MaxDiscountAmount = request.MaxDiscountAmount,
+                Status = GeneralStatus.Active,
+                CreatedBy = User.FindFirstValue(ClaimTypes.NameIdentifier),
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            _voucherService.Add(entity);
+            _voucherService.SaveChanges();
+            return Ok(_mapper.Map<VoucherVM>(entity));
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while creating a voucher");
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Cập nhật cấu hình của một voucher chưa bị soft delete.
+    /// </summary>
+    /// <param name="id">Id voucher cần cập nhật.</param>
+    /// <param name="request">Thông tin cấu hình mới.</param>
+    /// <returns>Voucher sau khi cập nhật.</returns>
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public async Task<IActionResult> Update(int id, [FromBody] VoucherUpdateRequest request)
+    {
+        try
+        {
+            var validationError = ValidateRequest(request);
+            if (validationError != null)
+            {
+                return BadRequest(_localizer[validationError].Value);
+            }
+
+            var entity = _voucherService
+                .GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted)
+                .FirstOrDefault();
+            if (entity == null)
+            {
+                return NotFound(_localizer["voucher_not_found"].Value);
+            }
+
+            var code = NormalizeCode(request.Code!);
+            if (await _voucherService.IsDuplicateCode(code, id))
+            {
+                return BadRequest(_localizer["voucher_code_duplicate"].Value);
+            }
+
+            if (!_voucherTypeService.GetMany(x => x.Id == request.VoucherTypeId && x.Status != GeneralStatus.Deleted).Any())
+            {
+                return BadRequest(_localizer["voucher_type_not_found"].Value);
+            }
+
+            entity.Code = code;
+            entity.Name = request.Name!.Trim();
+            entity.Description = request.Description;
+            entity.IsDefault = request.IsDefault ?? false;
+            entity.SortOrder = request.SortOrder ?? 0;
+            entity.VoucherTypeId = request.VoucherTypeId;
+            entity.DiscountType = request.DiscountType;
+            entity.DiscountValue = request.DiscountValue;
+            entity.Condition = request.Condition;
+            entity.MaxUsage = request.MaxUsage;
+            entity.StartDate = request.StartDate;
+            entity.EndDate = request.EndDate;
+            entity.MinOrderAmount = request.MinOrderAmount;
+            entity.MaxDiscountAmount = request.MaxDiscountAmount;
+            entity.UpdatedAt = DateTime.UtcNow;
+
+            _voucherService.Update(entity);
+            _voucherService.SaveChanges();
+            return Ok(_mapper.Map<VoucherVM>(entity));
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while updating VoucherId: {VoucherId}", id);
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Soft delete một voucher bằng cách chuyển trạng thái sang Deleted.
+    /// </summary>
+    /// <param name="id">Id voucher cần xóa mềm.</param>
+    /// <returns>Trạng thái thành công hoặc lỗi không tìm thấy.</returns>
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public IActionResult Delete(int id)
+    {
+        try
+        {
+            var entity = _voucherService
+                .GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted)
+                .FirstOrDefault();
+            if (entity == null)
+            {
+                return NotFound(_localizer["voucher_not_found"].Value);
+            }
+
+            entity.Status = GeneralStatus.Deleted;
+            entity.UpdatedAt = DateTime.UtcNow;
+            _voucherService.Update(entity);
+            _voucherService.SaveChanges();
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while deleting VoucherId: {VoucherId}", id);
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Thu hồi hàng loạt quyền chưa dùng của voucher.
+    /// Quyền đã dùng, đã thu hồi hoặc đang reservation sẽ được giữ nguyên.
+    /// </summary>
+    /// <param name="voucherId">Id voucher cần thu hồi quyền.</param>
+    /// <param name="request">Lý do thu hồi.</param>
+    /// <returns>Counters kết quả thu hồi.</returns>
+    [HttpPost("revoke/{voucherId:int}")]
+    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    public IActionResult Revoke(int voucherId, [FromBody] VoucherRevokeRequest request)
+    {
+        try
+        {
+            if (request == null)
+            {
+                return BadRequest(_localizer["invalid_request"].Value);
+            }
+
+            var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(actorUserId))
+            {
+                return Unauthorized(_localizer["voucher_user_not_authenticated"].Value);
+            }
+
+            if (!_voucherService.GetMany(x => x.Id == voucherId && x.Status != GeneralStatus.Deleted).Any())
+            {
+                return NotFound(_localizer["voucher_not_found"].Value);
+            }
+
+            return Ok(_voucherService.RevokeAllUserVouchers(voucherId, actorUserId, request.Reason));
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error occurred while revoking VoucherId: {VoucherId}", voucherId);
+            return StatusCode(500, _localizer["internal_server_error"].Value);
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra dữ liệu cấu hình voucher trước khi tạo hoặc cập nhật.
+    /// </summary>
+    /// <param name="request">Request cần kiểm tra.</param>
+    /// <returns>Localization key của lỗi hoặc null nếu hợp lệ.</returns>
+    private string? ValidateRequest(VoucherCreateRequest? request)
+    {
+        if (request == null)
+        {
+            return "invalid_request";
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Trim().Length > 50
+            || string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 255)
+        {
+            return "voucher_fields_invalid";
+        }
+
+        if (request.DiscountType is not 0 and not 1)
+        {
+            return "voucher_discount_type_invalid";
+        }
+
+        if (request.DiscountType == 0
+            && (request.DiscountValue <= 0 || request.DiscountValue > 100))
+        {
+            return "voucher_discount_value_invalid";
+        }
+
+        if (request.DiscountType == 1
+            && (request.DiscountValue <= 0 || request.MaxDiscountAmount.HasValue))
+        {
+            return "voucher_discount_value_invalid";
+        }
+
+        if (request.MaxUsage < 0)
+        {
+            return "voucher_max_usage_invalid";
+        }
+
+        if (request.MaxDiscountAmount.HasValue && request.MaxDiscountAmount <= 0)
+        {
+            return "voucher_amount_or_date_invalid";
+        }
+
+        if (request.MinOrderAmount < 0
+            || request.MaxDiscountAmount < 0
+            || (request.StartDate.HasValue && request.EndDate.HasValue && request.StartDate >= request.EndDate))
+        {
+            return "voucher_amount_or_date_invalid";
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Chuẩn hóa mã voucher theo quy tắc lưu trữ của hệ thống.
+    /// </summary>
+    /// <param name="code">Mã voucher đầu vào.</param>
+    /// <returns>Mã đã trim và chuyển thành chữ in hoa.</returns>
+    private static string NormalizeCode(string code) => code.Trim().ToUpperInvariant();
 }

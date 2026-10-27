@@ -61,6 +61,7 @@ namespace Presentation.Extensions.AutoMapper
             CreateMap<CAT_VoucherType, VoucherTypeCreate>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ReverseMap();
+            CreateMap<Voucher, VoucherVM>();
 
             CreateMap<CAT_NotificationType, CatNotificationTypeVM>().ReverseMap();
             CreateMap<CAT_NotificationType, NotificationTypeCreate>()
