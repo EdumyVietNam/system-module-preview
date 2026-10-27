@@ -1,10 +1,30 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Presentation.Model.Interfaces;
+
 namespace Presentation.Models
 {
     /// <summary>
     /// Bộ điều kiện typed dùng để chọn người nhận voucher theo campaign.
     /// </summary>
-    public class VoucherGrantRules
+    [Table("VoucherGrantRules")]
+    public class VoucherGrantRules : BaseEntity
     {
+        /// <summary>
+        /// Khóa ngoại đến campaign sở hữu bộ điều kiện.
+        /// </summary>
+        public int CampaignId { get; set; }
+
+        /// <summary>
+        /// Campaign sở hữu bộ điều kiện.
+        /// </summary>
+        [ForeignKey(nameof(CampaignId))]
+        public virtual VoucherGrantCampaign? Campaign { get; set; }
+
+        /// <summary>
+        /// Phiên bản cấu trúc điều kiện được lưu trữ.
+        /// </summary>
+        public int RulesVersion { get; set; } = 1;
+
         /// <summary>
         /// Cận dưới thời điểm tạo tài khoản theo UTC, thuộc khoảng bao gồm.
         /// </summary>

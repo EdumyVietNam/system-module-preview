@@ -3434,13 +3434,6 @@ namespace Presentation.Context.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("varchar(255)");
 
-                    b.Property<string>("Rules")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("RulesVersion")
-                        .HasColumnType("integer");
-
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
@@ -3494,6 +3487,63 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("Status", "CampaignId");
 
                     b.ToTable("VoucherGrantCampaignResults");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRules", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("RegisteredFromUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RegisteredToUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampaignId")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("VoucherGrantRules");
                 });
 
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
@@ -4306,6 +4356,209 @@ namespace Presentation.Context.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Presentation.Models.VoucherGrantRules", b =>
+                {
+                    b.HasOne("Presentation.Models.VoucherGrantCampaign", "Campaign")
+                        .WithOne("Rules")
+                        .HasForeignKey("Presentation.Models.VoucherGrantRules", "CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantPaidAmountRule", "PaidAmount", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<decimal?>("Max")
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("PaidAmount_Max");
+
+                            b1.Property<decimal?>("Min")
+                                .HasColumnType("numeric(18,2)")
+                                .HasColumnName("PaidAmount_Min");
+
+                            b1.Property<DateTime?>("PaidFromUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("PaidAmount_PaidFromUtc");
+
+                            b1.Property<DateTime?>("PaidToUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("PaidAmount_PaidToUtc");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "CertificateCount", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("CertificateCount_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("CertificateCount_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "EnrolledCourses", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledCourses_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledCourses_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "EnrolledExams", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledExams_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledExams_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "EnrolledProductsTotal", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledProductsTotal_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("EnrolledProductsTotal_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "PublishedCourses", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedCourses_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedCourses_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "PublishedExams", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedExams_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedExams_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.OwnsOne("Presentation.Models.VoucherGrantRange", "PublishedProductsTotal", b1 =>
+                        {
+                            b1.Property<int>("VoucherGrantRulesId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int?>("Max")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedProductsTotal_Max");
+
+                            b1.Property<int?>("Min")
+                                .HasColumnType("integer")
+                                .HasColumnName("PublishedProductsTotal_Min");
+
+                            b1.HasKey("VoucherGrantRulesId");
+
+                            b1.ToTable("VoucherGrantRules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("VoucherGrantRulesId");
+                        });
+
+                    b.Navigation("Campaign");
+
+                    b.Navigation("CertificateCount");
+
+                    b.Navigation("EnrolledCourses");
+
+                    b.Navigation("EnrolledExams");
+
+                    b.Navigation("EnrolledProductsTotal");
+
+                    b.Navigation("PaidAmount");
+
+                    b.Navigation("PublishedCourses");
+
+                    b.Navigation("PublishedExams");
+
+                    b.Navigation("PublishedProductsTotal");
+                });
+
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
                 {
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
@@ -4533,6 +4786,8 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
                 {
                     b.Navigation("Results");
+
+                    b.Navigation("Rules");
 
                     b.Navigation("UserVouchers");
                 });

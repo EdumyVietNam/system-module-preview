@@ -22,17 +22,6 @@ namespace Presentation.Models
         public virtual Voucher? Voucher { get; set; }
 
         /// <summary>
-        /// Phiên bản schema của rules JSON.
-        /// </summary>
-        public int RulesVersion { get; set; } = 1;
-
-        /// <summary>
-        /// Điều kiện cấp voucher dạng JSONB đã được validate.
-        /// </summary>
-        [Column(TypeName = "jsonb")]
-        public string Rules { get; set; } = "{}";
-
-        /// <summary>
         /// Trạng thái nghiệp vụ của đợt: Draft là khởi tạo, Published là đã hoàn thành.
         /// </summary>
         public BusinessStatus BusinessStatus { get; set; } = BusinessStatus.Draft;
@@ -42,6 +31,11 @@ namespace Presentation.Models
         /// </summary>
         [Column(TypeName = "varchar(36)")]
         public string? UpdatedBy { get; set; }
+
+        /// <summary>
+        /// Bộ điều kiện cấp voucher duy nhất của campaign.
+        /// </summary>
+        public virtual VoucherGrantRules? Rules { get; set; }
 
         /// <summary>
         /// Kết quả xử lý theo từng user trong đợt.
