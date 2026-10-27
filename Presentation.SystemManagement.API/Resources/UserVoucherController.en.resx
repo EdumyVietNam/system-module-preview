@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="voucher_grant_unauthorized" xml:space="preserve"><value>Unable to identify the user performing the grant.</value></data>
+  <data name="voucher_grant_invalid_request" xml:space="preserve"><value>Invalid voucher grant request.</value></data>
+  <data name="voucher_grant_campaign_not_found" xml:space="preserve"><value>Voucher grant campaign was not found.</value></data>
+  <data name="voucher_grant_campaign_not_published" xml:space="preserve"><value>Voucher grant campaign is not published.</value></data>
+  <data name="voucher_grant_campaign_already_processed" xml:space="preserve"><value>Voucher grant campaign has already been processed.</value></data>
+  <data name="voucher_grant_voucher_not_found" xml:space="preserve"><value>The voucher configured for this campaign was not found.</value></data>
+  <data name="voucher_grant_voucher_inactive" xml:space="preserve"><value>The voucher configured for this campaign is inactive.</value></data>
+  <data name="voucher_grant_voucher_expired" xml:space="preserve"><value>The voucher configured for this campaign has expired.</value></data>
+  <data name="voucher_grant_rules_not_found" xml:space="preserve"><value>Voucher grant rules were not found.</value></data>
+  <data name="voucher_grant_engine_unavailable" xml:space="preserve"><value>Voucher grant processing is temporarily unavailable.</value></data>
+</root>
