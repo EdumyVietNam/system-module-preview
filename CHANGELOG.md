@@ -1,5 +1,27 @@
 # Changelog
 
+## [4.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.5.0...v4.6.0) (2026-10-27)
+
+
+### Features
+
+* **ai:** add AI index status service ([a024ea9](https://github.com/EdumyVietNam/SystemManagementModule/commit/a024ea9f536538c302a05134aea1d3905a174ef9))
+* **ai:** add assistant readiness service ([fa1a9f3](https://github.com/EdumyVietNam/SystemManagementModule/commit/fa1a9f3394fedcdba5124313a000b92570c25ea9))
+* **ai:** add chat session and history schema ([6917066](https://github.com/EdumyVietNam/SystemManagementModule/commit/6917066852b69edd1fdc66e16ea2936a0e778bd2))
+* **ai:** add course assistant history endpoint ([1314eeb](https://github.com/EdumyVietNam/SystemManagementModule/commit/1314eeb5bfd33c4b32a009e967ff9f67c6319698))
+* **ai:** add course reindex backfill service ([c9aaa25](https://github.com/EdumyVietNam/SystemManagementModule/commit/c9aaa2515b15b04da30038da347dcd2c7e29af17))
+* **ai:** add course reindex outbox entity ([7a77c1a](https://github.com/EdumyVietNam/SystemManagementModule/commit/7a77c1af00f8281bb4ca34efc0e84eeb9846d96d))
+* **ai:** expose admin AI index status endpoints ([75ab512](https://github.com/EdumyVietNam/SystemManagementModule/commit/75ab51282e7a593d8aae2c004f9083c7d576764a))
+* **ai:** expose admin reindex backfill endpoint ([10165e0](https://github.com/EdumyVietNam/SystemManagementModule/commit/10165e078c6e86d73786eec8035091f49d591185))
+* **ai:** expose assistant readiness endpoint ([ffd2c59](https://github.com/EdumyVietNam/SystemManagementModule/commit/ffd2c59862049e9e116edf200f32de1475485682))
+* **ai:** map reindex outbox and add migration ([e814b9a](https://github.com/EdumyVietNam/SystemManagementModule/commit/e814b9a2432fa2ee9ddb43dd904cf37ba5c1b8a0))
+
+
+### Bug Fixes
+
+* **ai:** normalize index unavailable error code ([18ab57e](https://github.com/EdumyVietNam/SystemManagementModule/commit/18ab57ec01a9252d9919c1d9705a92f1000a5fe2))
+* đơn giản hóa luồn voucher ([c10f288](https://github.com/EdumyVietNam/SystemManagementModule/commit/c10f28888181d649225dfa1af6415814b9794486))
+
 ## [4.5.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.4.0...v4.5.0) (2026-10-26)
 
 
