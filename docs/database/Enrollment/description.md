@@ -47,4 +47,4 @@ Ghi danh người dùng vào khóa học.
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027031816_SimplifyVoucherGrantCampaignSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`

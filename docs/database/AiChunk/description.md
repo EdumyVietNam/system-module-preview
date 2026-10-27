@@ -61,4 +61,4 @@ Lưu các đoạn nội dung đã chunk cùng embedding vector để truy hồi 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Configurations/AiModelConfiguration.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027031816_SimplifyVoucherGrantCampaignSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`

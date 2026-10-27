@@ -57,4 +57,4 @@ Không có foreign key được cấu hình trong EF model.
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Configurations/AiModelConfiguration.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027031816_SimplifyVoucherGrantCampaignSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`
