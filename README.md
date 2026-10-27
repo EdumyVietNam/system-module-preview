@@ -139,6 +139,8 @@ Học viên               System                 Admin
 
 Migration đánh giá/bình luận: [Feedback migration](docs/feedback-migration.md).
 
+Voucher detail authorization and isolated tests: [VoucherController](docs/controllers/VoucherController.md).
+
 ## AI RAG schema
 
 Model, migration, runtime-role script and isolated test evidence: [AI RAG schema](docs/ai-rag-schema.md). The shared EDUMY database has not been migrated.

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Presentation.Common.Constants;
+using Presentation.Common.Extensions;
 using Presentation.Common.Helpers;
 using Presentation.Context.DTOs.Pagination;
 using Presentation.Context.DTOs.Voucher;
@@ -99,44 +100,14 @@ public class VoucherController : ControllerBase
                 return Unauthorized(_localizer["voucher_user_not_authenticated"].Value);
             }
 
-            var now = DateTime.UtcNow;
-            var grants = _userVoucherService
-                .GetMany(x => x.UserId == userId && !x.IsUsed && x.RevokedAt == null)
-                .AsNoTracking()
+            var grants = GetAvailableGrants(userId, DateTime.UtcNow)
+                .Include(grant => grant.Voucher)
                 .ToList();
 
-            if (grants.Count == 0)
-            {
-                return Ok(new List<VoucherAvailableVM>());
-            }
-
-            var voucherIds = grants.Select(x => x.VoucherId).Distinct().ToArray();
-            var vouchers = _voucherService
-                .GetMany(x => voucherIds.Contains(x.Id)
-                    && x.Status == GeneralStatus.Active
-                    && (!x.StartDate.HasValue || x.StartDate <= now)
-                    && (!x.EndDate.HasValue || x.EndDate > now))
-                .AsNoTracking()
-                .ToDictionary(x => x.Id);
-
-            var reservedKeys = _voucherUsageService
-                .GetMany(x => voucherIds.Contains(x.VoucherId)
-                    && x.UserId == userId
-                    && x.Status == VoucherUsageStatus.Reserved
-                    && (x.ReservedUntil == null || x.ReservedUntil > now))
-                .AsNoTracking()
-                .Select(x => new { x.UserId, x.VoucherId })
-                .ToList()
-                .Select(x => (x.UserId, x.VoucherId))
-                .ToHashSet();
-
             var result = grants
-                .Where(grant => vouchers.TryGetValue(grant.VoucherId, out var voucher)
-                    && (!grant.ExpireAt.HasValue || grant.ExpireAt > now)
-                    && !reservedKeys.Contains((grant.UserId, grant.VoucherId)))
                 .Select(grant => new VoucherAvailableVM
                 {
-                    Voucher = _mapper.Map<VoucherVM>(vouchers[grant.VoucherId]),
+                    Voucher = _mapper.Map<VoucherVM>(grant.Voucher),
                     UserId = grant.UserId,
                     VoucherId = grant.VoucherId,
                     ExpireAt = grant.ExpireAt,
@@ -163,20 +134,39 @@ public class VoucherController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy chi tiết một voucher chưa bị soft delete.
+    /// Admin/maintainer xem voucher chưa bị soft delete; user khác chỉ xem voucher
+    /// thuộc quyền sử dụng hiện còn khả dụng của chính mình.
     /// </summary>
     /// <param name="voucherId">Id voucher cần xem.</param>
     /// <returns>Chi tiết voucher hoặc lỗi không tìm thấy.</returns>
     [HttpGet("{voucherId:int}")]
-    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    [Authorize]
     public IActionResult GetById(int voucherId)
     {
         try
         {
-            var entity = _voucherService
-                .GetMany(x => x.Id == voucherId && x.Status != GeneralStatus.Deleted)
-                .AsNoTracking()
-                .FirstOrDefault();
+            Voucher? entity;
+            if (User.IsInRole(SystemRole.Admin.ToRoleName())
+                || User.IsInRole(SystemRole.Maintainer.ToRoleName()))
+            {
+                entity = _voucherService
+                    .GetMany(x => x.Id == voucherId && x.Status != GeneralStatus.Deleted)
+                    .AsNoTracking()
+                    .FirstOrDefault();
+            }
+            else
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return NotFound(_localizer["voucher_not_found"].Value);
+                }
+
+                entity = GetAvailableGrants(userId, DateTime.UtcNow)
+                    .Where(grant => grant.VoucherId == voucherId)
+                    .Select(grant => grant.Voucher)
+                    .FirstOrDefault();
+            }
 
             return entity == null
                 ? NotFound(_localizer["voucher_not_found"].Value)
@@ -187,6 +177,31 @@ public class VoucherController : ControllerBase
             _logger.LogError(e, "Error occurred while fetching VoucherId: {VoucherId}", voucherId);
             return StatusCode(500, _localizer["internal_server_error"].Value);
         }
+    }
+
+    /// <summary>
+    /// Cùng một predicate cho danh sách và quyền xem chi tiết của user.
+    /// Các subquery được thực thi trong database, không truy vấn riêng từng grant.
+    /// </summary>
+    private IQueryable<UserVoucher> GetAvailableGrants(string userId, DateTime now)
+    {
+        var vouchers = _voucherService.GetMany(voucher =>
+            voucher.Status == GeneralStatus.Active
+            && (!voucher.StartDate.HasValue || voucher.StartDate <= now)
+            && (!voucher.EndDate.HasValue || voucher.EndDate > now));
+        var reservations = _voucherUsageService.GetMany(usage =>
+            usage.UserId == userId
+            && usage.Status == VoucherUsageStatus.Reserved
+            && (!usage.ReservedUntil.HasValue || usage.ReservedUntil > now));
+
+        return _userVoucherService
+            .GetMany(grant => grant.UserId == userId
+                && !grant.IsUsed
+                && grant.RevokedAt == null
+                && (!grant.ExpireAt.HasValue || grant.ExpireAt > now))
+            .Where(grant => vouchers.Any(voucher => voucher.Id == grant.VoucherId)
+                && !reservations.Any(usage => usage.VoucherId == grant.VoucherId))
+            .AsNoTracking();
     }
 
     /// <summary>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="internal_server_error" xml:space="preserve"><value>An internal server error occurred.</value></data>
+  <data name="invalid_request" xml:space="preserve"><value>Invalid request.</value></data>
+  <data name="voucher_grant_campaign_not_found" xml:space="preserve"><value>Voucher grant campaign was not found.</value></data>
+  <data name="voucher_grant_campaign_invalid" xml:space="preserve"><value>Voucher grant campaign data is invalid.</value></data>
+  <data name="voucher_grant_campaign_code_duplicate" xml:space="preserve"><value>Voucher grant campaign code already exists.</value></data>
+  <data name="voucher_grant_campaign_locked" xml:space="preserve"><value>Voucher grant campaign is locked after publication or processing.</value></data>
+  <data name="voucher_grant_voucher_not_found" xml:space="preserve"><value>Configured voucher was not found.</value></data>
+  <data name="voucher_grant_voucher_inactive" xml:space="preserve"><value>The voucher must be active when the campaign is published.</value></data>
+  <data name="voucher_grant_rules_required" xml:space="preserve"><value>Published campaign must have valid grant rules.</value></data>
+  <data name="voucher_grant_rule_invalid" xml:space="preserve"><value>Voucher grant rules are invalid.</value></data>
+  <data name="voucher_grant_rule_required" xml:space="preserve"><value>At least one voucher grant rule is required.</value></data>
+</root>
