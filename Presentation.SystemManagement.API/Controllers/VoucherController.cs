@@ -168,7 +168,7 @@ public class VoucherController : ControllerBase
     /// <param name="voucherId">Id voucher cần xem.</param>
     /// <returns>Chi tiết voucher hoặc lỗi không tìm thấy.</returns>
     [HttpGet("{voucherId:int}")]
-    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    // [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
     public IActionResult GetById(int voucherId)
     {
         try
