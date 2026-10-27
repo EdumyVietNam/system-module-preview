@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="invalid_request" xml:space="preserve"><value>Invalid request.</value></data>
+  <data name="internal_server_error" xml:space="preserve"><value>Internal server error. Please try again later.</value></data>
+  <data name="voucher_grant_rule_not_found" xml:space="preserve"><value>Voucher grant rule was not found.</value></data>
+  <data name="voucher_grant_campaign_not_found" xml:space="preserve"><value>Voucher grant campaign was not found.</value></data>
+  <data name="voucher_grant_rule_duplicate" xml:space="preserve"><value>The campaign already has a voucher grant rule.</value></data>
+  <data name="voucher_grant_rule_invalid" xml:space="preserve"><value>Voucher grant rule values are invalid.</value></data>
+  <data name="voucher_grant_rule_required" xml:space="preserve"><value>At least one grant condition is required.</value></data>
+  <data name="voucher_grant_rule_locked" xml:space="preserve"><value>The voucher grant rule is locked by the campaign lifecycle.</value></data>
+  <data name="voucher_grant_rule_campaign_immutable" xml:space="preserve"><value>A rule cannot be moved to another campaign.</value></data>
+</root>
