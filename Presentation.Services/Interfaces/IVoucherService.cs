@@ -9,6 +9,15 @@ namespace Presentation.Services.Interfaces
     public interface IVoucherService : IEntityServices<Voucher>
     {
         /// <summary>
+        /// Kiểm tra voucher, quyền sở hữu, quota và điều kiện giá trị đơn hàng.
+        /// </summary>
+        /// <param name="voucher">Voucher cần kiểm tra.</param>
+        /// <param name="userId">Id user đang áp dụng voucher.</param>
+        /// <param name="subTotal">Tổng tiền trước giảm giá.</param>
+        /// <returns>Kết quả kiểm tra và discount nếu hợp lệ.</returns>
+        VoucherValidationResultVM ValidateVoucher(Voucher? voucher, string userId, decimal subTotal);
+
+        /// <summary>
         /// Thu hồi hàng loạt các quyền chưa dùng của một voucher.
         /// Quyền đã dùng, đã thu hồi hoặc đang được reservation sẽ được giữ nguyên.
         /// </summary>
