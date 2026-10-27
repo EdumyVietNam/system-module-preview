@@ -16,6 +16,7 @@ GRANT CONNECT ON DATABASE :DBNAME TO edumy_ai_runtime;
 GRANT USAGE ON SCHEMA public, ai TO edumy_ai_runtime;
 GRANT SELECT ON public."Courses", public."CourseSections", public."Lessons", public."Articles" TO edumy_ai_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ai.course_indexes, ai.chunks, ai.reindex_jobs TO edumy_ai_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai.chat_sessions, ai.chat_history TO edumy_ai_runtime;
 ALTER ROLE edumy_ai_runtime SET search_path = pg_catalog, public, ai;
 DO $$
 BEGIN
@@ -27,7 +28,7 @@ BEGIN
         SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         WHERE c.relkind IN ('r','p','v','m','f') AND n.nspname NOT IN ('pg_catalog','information_schema')
           AND n.nspname NOT LIKE 'pg_toast%%' AND n.nspname NOT LIKE 'pg_temp%%'
-          AND NOT (n.nspname='ai' AND c.relname IN ('course_indexes','chunks','reindex_jobs'))
+          AND NOT (n.nspname='ai' AND c.relname IN ('course_indexes','chunks','reindex_jobs','chat_sessions','chat_history'))
           AND ((n.nspname='public' AND c.relname IN ('Courses','CourseSections','Lessons','Articles')
                 AND has_table_privilege('edumy_ai_runtime',c.oid,'INSERT,UPDATE,DELETE,TRUNCATE'))
             OR (NOT (n.nspname='public' AND c.relname IN ('Courses','CourseSections','Lessons','Articles'))

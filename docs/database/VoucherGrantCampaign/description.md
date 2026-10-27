@@ -44,10 +44,6 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 | `IX_VoucherGrantCampaigns_Status` | `Status` | Không | — |
 | `IX_VoucherGrantCampaigns_VoucherId` | `VoucherId` | Không | — |
 
-## Ghi chú audit
-
-- Mapping, khóa, index và constraint được lấy từ model runtime hiện tại; không có phát hiện đặc biệt trong phạm vi tài liệu này.
-
 ## Nguồn đối chiếu
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`

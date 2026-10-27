@@ -17,6 +17,8 @@ public static class AiModelConfiguration
         if (!postgres)
         {
             builder.Ignore<AiCourseIndex>(); builder.Ignore<AiChunk>(); builder.Ignore<AiReindexJob>();
+            builder.Ignore<AiReindexOutbox>();
+            builder.Ignore<AiChatSession>(); builder.Ignore<AiChatHistory>();
             return;
         }
         builder.HasPostgresExtension("vector");
@@ -78,7 +80,56 @@ public static class AiModelConfiguration
         job.HasIndex(x => new { x.CourseId, x.GenerationId }).HasDatabaseName("ix_reindex_jobs_course_generation");
         job.HasIndex(x => new { x.Status, x.CreatedAt }).HasDatabaseName("ix_reindex_jobs_status_created");
 
-        foreach (var type in new[] { typeof(AiCourseIndex), typeof(AiChunk), typeof(AiReindexJob) })
+        var outbox = builder.Entity<AiReindexOutbox>();
+        outbox.ToTable("course_reindex_outbox", "ai", t =>
+        {
+            t.HasCheckConstraint("ck_course_reindex_outbox_course", "course_id > 0");
+            t.HasCheckConstraint("ck_course_reindex_outbox_status", "status IN ('pending','processing','succeeded','failed')");
+            t.HasCheckConstraint("ck_course_reindex_outbox_attempts", "attempt_count >= 0");
+        });
+        outbox.HasKey(x => x.Id);
+        outbox.Property(x => x.Id).ValueGeneratedOnAdd();
+        outbox.Property(x => x.Reason).HasMaxLength(64).IsRequired();
+        outbox.Property(x => x.Status).HasMaxLength(16).IsRequired();
+        outbox.Property(x => x.LastError).HasMaxLength(2000);
+        outbox.Property(x => x.NextAttemptAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        outbox.Property(x => x.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        outbox.HasIndex(x => new { x.Status, x.NextAttemptAt, x.Id })
+            .HasDatabaseName("ix_course_reindex_outbox_claim");
+        outbox.HasIndex(x => new { x.CourseId, x.Status })
+            .HasDatabaseName("ix_course_reindex_outbox_course_status");
+
+        var session = builder.Entity<AiChatSession>();
+        session.ToTable("chat_sessions", "ai", t =>
+        {
+            t.HasCheckConstraint("ck_chat_sessions_course", "course_id > 0");
+            t.HasCheckConstraint("ck_chat_sessions_user", "length(btrim(user_id)) > 0");
+        });
+        session.HasKey(x => x.Id);
+        session.Property(x => x.Id).ValueGeneratedNever();
+        session.Property(x => x.UserId).HasMaxLength(128).IsRequired();
+        session.Property(x => x.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        session.Property(x => x.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        session.HasIndex(x => new { x.UserId, x.CourseId }).IsUnique().HasDatabaseName("ux_chat_sessions_user_course");
+
+        var history = builder.Entity<AiChatHistory>();
+        history.ToTable("chat_history", "ai", t =>
+        {
+            t.HasCheckConstraint("ck_chat_history_question", "length(btrim(question)) > 0");
+            t.HasCheckConstraint("ck_chat_history_answer", "length(btrim(answer)) > 0");
+            t.HasCheckConstraint("ck_chat_history_basis", "answer_basis IN ('course','model_knowledge','course_and_model_knowledge')");
+        });
+        history.HasKey(x => x.Id);
+        history.Property(x => x.Id).ValueGeneratedNever();
+        history.Property(x => x.Question).IsRequired();
+        history.Property(x => x.Answer).IsRequired();
+        history.Property(x => x.AnswerBasis).HasMaxLength(32).IsRequired();
+        history.Property(x => x.Sources).HasColumnType("jsonb").IsRequired();
+        history.Property(x => x.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        history.HasOne(x => x.Session).WithMany(x => x.History).HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
+        history.HasIndex(x => new { x.SessionId, x.CreatedAt, x.Id }).HasDatabaseName("ix_chat_history_session_created");
+
+        foreach (var type in new[] { typeof(AiCourseIndex), typeof(AiChunk), typeof(AiReindexJob), typeof(AiReindexOutbox), typeof(AiChatSession), typeof(AiChatHistory) })
         foreach (var property in builder.Model.FindEntityType(type)!.GetProperties())
             property.SetColumnName(Regex.Replace(property.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant());
     }
