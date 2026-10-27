@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.7.0...v4.8.0) (2026-10-27)
+
+
+### Features
+
+* **voucher:** add voucher grant campaign DTOs and view models ([57aaed8](https://github.com/EdumyVietNam/SystemManagementModule/commit/57aaed8b35748ef0c6da383d0f902f58e1462a9c))
+* **voucher:** expose voucher grant campaign endpoints ([af9d9e8](https://github.com/EdumyVietNam/SystemManagementModule/commit/af9d9e8b3d01cb4b5e65c9242842d69bfe9c8981))
+
+
+### Bug Fixes
+
+* authorize policy for get voucher detail ([bc95b2b](https://github.com/EdumyVietNam/SystemManagementModule/commit/bc95b2b74d3c11b93e9ea791c6a29b813fd6392b))
+* **voucher:** secure user voucher detail access with ownership validation ([8c1e881](https://github.com/EdumyVietNam/SystemManagementModule/commit/8c1e881a94680b928d9f1f45588d101a646387c0))
+
 ## [4.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.6.0...v4.7.0) (2026-10-27)
 
 
