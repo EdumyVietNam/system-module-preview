@@ -1,5 +1,31 @@
 # Changelog
 
+## [4.7.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.6.0...v4.7.0) (2026-10-27)
+
+
+### Features
+
+* **ai:** add AI repositories and services ([e3cf641](https://github.com/EdumyVietNam/SystemManagementModule/commit/e3cf641d29ce9fb5b4fb502d7ed964112ce6538c))
+* **chat:** add conversation service ([6888478](https://github.com/EdumyVietNam/SystemManagementModule/commit/68884789baf45e3283d88154e0cc9d26f4c2aa8a))
+* **enrollment:** add cart endpoints ([1574e03](https://github.com/EdumyVietNam/SystemManagementModule/commit/1574e03cb95ea8a0bfb5fa613069db8aaa3c0964))
+* **enrollment:** add section completion repository and service ([2ba058e](https://github.com/EdumyVietNam/SystemManagementModule/commit/2ba058e35f1afe8a826982816c8006ebb7ec512d))
+* **notification:** add outbox repository and service ([8143715](https://github.com/EdumyVietNam/SystemManagementModule/commit/81437159dc75c11adb635de50d0301a830f6fa2a))
+* **payment:** add order item repository and service ([10eeba3](https://github.com/EdumyVietNam/SystemManagementModule/commit/10eeba3579beeb041c4322049562d62b4d438271))
+* **voucher:** add bulk grant engine ([9f1fb93](https://github.com/EdumyVietNam/SystemManagementModule/commit/9f1fb930d954380bc27b96066dd4cab25eb71d57))
+* **voucher:** add bulk revoke for voucher grants ([fda1563](https://github.com/EdumyVietNam/SystemManagementModule/commit/fda1563de2ab7a8231f39e9b661b977fe78582fc))
+* **voucher:** add voucher grant rules repository and service ([a79cda8](https://github.com/EdumyVietNam/SystemManagementModule/commit/a79cda8eff965c81f34e75270d9b1b078a9ab53b))
+* **voucher:** add voucher repositories and services ([93546d5](https://github.com/EdumyVietNam/SystemManagementModule/commit/93546d5175365a8467949fda855afd147a937272))
+* **voucher:** add voucher request DTOs and view models ([468cc2d](https://github.com/EdumyVietNam/SystemManagementModule/commit/468cc2d557d07e7610c267bb74f5969f3bce8113))
+* **voucher:** expose bulk grant endpoint ([64d2dd4](https://github.com/EdumyVietNam/SystemManagementModule/commit/64d2dd48914a34fb8d722fbb58ff274250ba6e49))
+* **voucher:** expose voucher grant rules endpoints ([e2186d9](https://github.com/EdumyVietNam/SystemManagementModule/commit/e2186d9a65f0cbfd5a994e2ecd65e8ab6695e396))
+* **voucher:** implement voucher management endpoints ([e88d1e6](https://github.com/EdumyVietNam/SystemManagementModule/commit/e88d1e63977f36e6091cec3e1416f7d032b560d0))
+* **voucher:** validate voucher for checkout ([7cc06c8](https://github.com/EdumyVietNam/SystemManagementModule/commit/7cc06c8a6ebb702dbe1af7c002dbebd5936ec884))
+
+
+### Bug Fixes
+
+* **voucher:** make voucher grant migration idempotent ([0e4d213](https://github.com/EdumyVietNam/SystemManagementModule/commit/0e4d2130e2360e3e19ad960bba0f86a766ce2759))
+
 ## [4.6.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.5.0...v4.6.0) (2026-10-27)
 
 
