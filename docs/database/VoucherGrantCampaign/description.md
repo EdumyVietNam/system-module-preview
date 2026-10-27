@@ -6,7 +6,7 @@
 
 ## Chức năng
 
-Một đợt cấp voucher cụ thể và rule JSON do admin/maintainer khởi tạo.
+Một đợt cấp voucher cụ thể do admin/maintainer khởi tạo. Điều kiện cấp voucher được lưu ở bảng `VoucherGrantRules` với quan hệ 1-1.
 
 Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `Description`, `IsDefault`, `SortOrder`, `CreatedAt`, `CreatedBy`, `UpdatedAt`, `Status`) được liệt kê cùng các field riêng.
 
@@ -22,8 +22,6 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 | `Description` | `Description` | `string` | `text` | Có | — | Mô tả chi tiết. |
 | `IsDefault` | `IsDefault` | `bool?` | `boolean` | Có | — | Đánh dấu giá trị mặc định. |
 | `Name` | `Name` | `string` | `varchar(255)` | Có | — | Tên hiển thị. |
-| `Rules` | `Rules` | `string` | `jsonb` | Không | — | Rule JSON. |
-| `RulesVersion` | `RulesVersion` | `int` | `integer` | Không | — | Phiên bản rule. |
 | `SortOrder` | `SortOrder` | `int?` | `integer` | Có | — | Thứ tự sắp xếp. |
 | `Status` | `Status` | `GeneralStatus` | `integer` | Không | — | Trạng thái bản ghi/soft-delete. |
 | `UpdatedAt` | `UpdatedAt` | `DateTime?` | `timestamp with time zone` | Có | — | Thời điểm cập nhật. |
@@ -39,6 +37,7 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 | `VoucherId` | `Vouchers` | `Id` | `Voucher` | N:1 | `Restrict` |
 | `Id` | `VoucherGrantCampaignResults` | `CampaignId` | `Results` | 1:N | `Restrict` |
 | `Id` | `UserVouchers` | `GrantCampaignId` | `UserVouchers` | 1:N | `Restrict` |
+| `Id` | `VoucherGrantRules` | `CampaignId` | `Rules` | 1:1 | `Restrict` |
 
 ## Index và ràng buộc
 
@@ -52,4 +51,4 @@ Entity kế thừa `BaseEntity`; các field dùng chung (`Id`, `Code`, `Name`, `
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027031816_SimplifyVoucherGrantCampaignSchema`
+- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`

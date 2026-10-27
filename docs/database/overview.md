@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và nguồn sự thật
 
-Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261027031816_SimplifyVoucherGrantCampaignSchema`**.
+Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261027075554_RefactorVoucherGrantRules`**.
 
 Nguồn đối chiếu theo thứ tự:
 
@@ -11,7 +11,7 @@ Nguồn đối chiếu theo thứ tự:
 3. `Presentation.Context/Configurations/AiModelConfiguration.cs` — schema `ai`, pgvector và mapping AI.
 4. `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs` và các migration — schema đã được EF ghi nhận, migration-only SQL, index và trigger.
 
-Phạm vi đặc tả entity là 54 lớp được EF map: `ApplicationUser` và 53 `DbSet`. DTO/value object như `ResultModel`, `VoucherGrantRules`, `VoucherGrantRange` và `VoucherGrantPaidAmountRule` không có bảng riêng; chúng được mô tả tại entity sử dụng chúng.
+Phạm vi đặc tả entity là 55 lớp được EF map: `ApplicationUser` và 54 `DbSet`. Các value object `VoucherGrantRange` và `VoucherGrantPaidAmountRule` không có bảng riêng; chúng được map vào bảng `VoucherGrantRules`.
 
 ## 2. Inventory schema
 
@@ -19,11 +19,11 @@ Phạm vi đặc tả entity là 54 lớp được EF map: `ApplicationUser` và
 | ---------------------------- | -------------: | -------- | -------------------------------------------------------- |
 | ASP.NET Identity             |         7 bảng | `public` | `AspNetUsers` dùng `ApplicationUser` và 6 bảng framework |
 | Catalog `CAT_*`              |             12 | `public` | Danh mục phẳng hoặc cây                                  |
-| Core business/operational    |             34 | `public` | Course, exam, payment, voucher, notification, chat       |
+| Core business/operational    |             35 | `public` | Course, exam, payment, voucher, notification, chat       |
 | Auth custom                  |              1 | `public` | `UserActionTokens`                                       |
 | AI RAG                       |              6 | `ai`     | PostgreSQL-only, pgvector                                |
-| **Tổng bảng trong snapshot** |         **60** | —        | Chưa tính `__EFMigrationsHistory`                        |
-| EF migration history         |              1 | `public` | Tổng hệ thống: 61 bảng                                   |
+| **Tổng bảng trong snapshot** |         **61** | —        | Chưa tính `__EFMigrationsHistory`                        |
+| EF migration history         |              1 | `public` | Tổng hệ thống: 62 bảng                                   |
 
 ### 2.1 Danh mục đặc tả
 
@@ -90,6 +90,7 @@ Phạm vi đặc tả entity là 54 lớp được EF map: `ApplicationUser` và
 - [`Video`](Video/description.md)
 - [`Voucher`](Voucher/description.md)
 - [`VoucherGrantCampaign`](VoucherGrantCampaign/description.md)
+- [`VoucherGrantRules`](VoucherGrantRules/description.md)
 - [`VoucherGrantCampaignResult`](VoucherGrantCampaignResult/description.md)
 - [`VoucherUsage`](VoucherUsage/description.md)
 
@@ -138,8 +139,8 @@ Các đặc tả entity liệt kê index thực tế từ runtime model. Những
 
 | Mức        | Phát hiện                                                                                                                                   | Bằng chứng                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Cao        | Migration đơn giản hóa campaign và loại bỏ mô hình worker đã được tạo nhưng chưa áp dụng vào database thật. | `20261027031816_SimplifyVoucherGrantCampaignSchema`; cần review SQL và chạy theo quy trình release. |
-| Trung bình | Overview cũ ghi 48 bảng/41 DbSet và thiếu AI, voucher grant, payment item, completion, outbox.                                              | Đối chiếu 53 `DbSet`, 54 entity EF và 60 bảng snapshot.                                                        |
+| Cao        | Migration đơn giản hóa campaign, tách rules sang bảng riêng và loại bỏ mô hình worker đã được tạo nhưng chưa áp dụng vào database thật. | `20261027031816_SimplifyVoucherGrantCampaignSchema` (SQL idempotent), `20261027075554_RefactorVoucherGrantRules`; cần review SQL và chạy theo quy trình release. |
+| Trung bình | Overview cũ ghi 48 bảng/41 DbSet và thiếu AI, voucher grant, payment item, completion, outbox.                                              | Đối chiếu 54 `DbSet`, 55 entity EF và 61 bảng snapshot.                                                        |
 | Trung bình | Một số tài liệu cũ ghi sai delete behavior/index, gồm `ExamQuestion`, `UserVoucher`, `Conversation.Course`, `ChatMessage`.                  | Đối chiếu Fluent API và snapshot hiện tại.                                                                     |
 | Trung bình | Tài liệu cũ mô tả global query filter nhưng code hiện tại không có `HasQueryFilter`.                                                        | `ApplicationDbContext.cs` không chứa cấu hình query filter.                                                    |
 | Thấp       | Một số index/trigger được tạo bằng SQL migration nên không thể suy ra chỉ từ EF snapshot.                                                   | `AddUniqueFeedbackRatings`, `AddNotificationOutboxWakeup`, `AddVoucherGrantSchema`.                            |
@@ -169,6 +170,6 @@ Migration không được áp dụng tự động khi API khởi động. Trư�
 
 ## 8. Kiểm tra tài liệu
 
-- 54 entity phải có đúng một `docs/database/<EntityName>/description.md`.
+- 55 entity phải có đúng một `docs/database/<EntityName>/description.md`.
 - Mỗi file phải có chức năng, cột, khóa, quan hệ/delete behavior, index, constraint và audit note.
 - Khi model hoặc migration thay đổi, cập nhật đặc tả entity tương ứng và inventory trong file này.

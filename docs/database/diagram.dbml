@@ -1139,8 +1139,6 @@ Table public.VoucherGrantCampaigns {
   Description text
   IsDefault boolean
   Name varchar(255)
-  Rules jsonb [not null]
-  RulesVersion integer [not null]
   SortOrder integer
   Status integer [not null]
   UpdatedAt "timestamp with time zone"
@@ -1150,6 +1148,45 @@ Table public.VoucherGrantCampaigns {
     (Status) [name: 'IX_VoucherGrantCampaigns_Status']
     (BusinessStatus) [name: 'IX_VoucherGrantCampaigns_BusinessStatus']
     (VoucherId) [name: 'IX_VoucherGrantCampaigns_VoucherId']
+  }
+}
+
+Table public.VoucherGrantRules {
+  Id integer [pk, increment]
+  CampaignId integer [not null, unique]
+  RulesVersion integer [not null]
+  RegisteredFromUtc "timestamp with time zone"
+  RegisteredToUtc "timestamp with time zone"
+  EnrolledCourses_Min integer
+  EnrolledCourses_Max integer
+  EnrolledExams_Min integer
+  EnrolledExams_Max integer
+  EnrolledProductsTotal_Min integer
+  EnrolledProductsTotal_Max integer
+  CertificateCount_Min integer
+  CertificateCount_Max integer
+  PaidAmount_Min numeric(18,2)
+  PaidAmount_Max numeric(18,2)
+  PaidAmount_PaidFromUtc "timestamp with time zone"
+  PaidAmount_PaidToUtc "timestamp with time zone"
+  PublishedCourses_Min integer
+  PublishedCourses_Max integer
+  PublishedExams_Min integer
+  PublishedExams_Max integer
+  PublishedProductsTotal_Min integer
+  PublishedProductsTotal_Max integer
+  Code varchar(50)
+  Name varchar(255)
+  Description text
+  IsDefault boolean
+  SortOrder integer
+  CreatedAt "timestamp with time zone" [not null]
+  CreatedBy varchar(255)
+  UpdatedAt "timestamp with time zone"
+  Status integer [not null]
+  indexes {
+    (CampaignId) [unique, name: 'IX_VoucherGrantRules_CampaignId']
+    (Status) [name: 'IX_VoucherGrantRules_Status']
   }
 }
 
@@ -1303,6 +1340,7 @@ Ref: public.UserVouchers.VoucherId > public.Vouchers.Id [delete: restrict]
 Ref: public.Videos.LessonId > public.Lessons.Id [delete: cascade]
 Ref: public.Vouchers.VoucherTypeId > public.CAT_VoucherTypes.Id [delete: restrict]
 Ref: public.VoucherGrantCampaigns.VoucherId > public.Vouchers.Id [delete: restrict]
+Ref: public.VoucherGrantRules.CampaignId > public.VoucherGrantCampaigns.Id [delete: restrict]
 Ref: public.VoucherGrantCampaignResults.CampaignId > public.VoucherGrantCampaigns.Id [delete: restrict]
 Ref: public.VoucherGrantCampaignResults.UserId > public.AspNetUsers.Id [delete: restrict]
 Ref: public.VoucherUsages.PaymentOrderId > public.PaymentOrders.Id [delete: restrict]
@@ -1365,6 +1403,7 @@ TableGroup payment_voucher {
   public.Vouchers
   public.UserVouchers
   public.VoucherGrantCampaigns
+  public.VoucherGrantRules
   public.VoucherGrantCampaignResults
   public.VoucherUsages
 }
