@@ -13,8 +13,8 @@ using Presentation.Context.CoreDBModelContext;
 namespace Presentation.Context.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261026145134_RemoveVoucherGrantExecutionTables")]
-    partial class RemoveVoucherGrantExecutionTables
+    [Migration("20261027031816_SimplifyVoucherGrantCampaignSchema")]
+    partial class SimplifyVoucherGrantCampaignSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -3158,6 +3158,9 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("ExpireAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("GrantCampaignId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("GrantSource")
                         .HasColumnType("integer");
 
@@ -3183,6 +3186,8 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId", "VoucherId");
+
+                    b.HasIndex("GrantCampaignId");
 
                     b.HasIndex("PaymentOrderId");
 
@@ -3411,6 +3416,9 @@ namespace Presentation.Context.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BusinessStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Code")
                         .HasColumnType("varchar(50)");
 
@@ -3453,11 +3461,42 @@ namespace Presentation.Context.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BusinessStatus");
+
                     b.HasIndex("Status");
 
                     b.HasIndex("VoucherId");
 
                     b.ToTable("VoucherGrantCampaigns");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaignResult", b =>
+                {
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("GrantedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReasonCode")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CampaignId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "CampaignId");
+
+                    b.ToTable("VoucherGrantCampaignResults");
                 });
 
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
@@ -4187,6 +4226,11 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
+                    b.HasOne("Presentation.Models.VoucherGrantCampaign", "GrantCampaign")
+                        .WithMany("UserVouchers")
+                        .HasForeignKey("GrantCampaignId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Presentation.Models.PaymentOrder", "PaymentOrder")
                         .WithMany()
                         .HasForeignKey("PaymentOrderId")
@@ -4203,6 +4247,8 @@ namespace Presentation.Context.Migrations
                         .HasForeignKey("VoucherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("GrantCampaign");
 
                     b.Navigation("PaymentOrder");
 
@@ -4242,6 +4288,25 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaignResult", b =>
+                {
+                    b.HasOne("Presentation.Models.VoucherGrantCampaign", "Campaign")
+                        .WithMany("Results")
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Presentation.Models.VoucherUsage", b =>
@@ -4464,6 +4529,13 @@ namespace Presentation.Context.Migrations
                     b.Navigation("GrantCampaigns");
 
                     b.Navigation("Usages");
+
+                    b.Navigation("UserVouchers");
+                });
+
+            modelBuilder.Entity("Presentation.Models.VoucherGrantCampaign", b =>
+                {
+                    b.Navigation("Results");
 
                     b.Navigation("UserVouchers");
                 });

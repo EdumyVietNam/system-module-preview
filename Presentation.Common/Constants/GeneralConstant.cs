@@ -127,6 +127,18 @@ namespace Presentation.Common.Constants
     }
 
     /// <summary>
+    /// Kết quả xử lý một người dùng trong một đợt cấp voucher.
+    /// </summary>
+    public enum VoucherGrantCampaignResultStatus
+    {
+        Pending = 0,
+        Granted = 1,
+        AlreadyGranted = 2,
+        Skipped = 3,
+        Failed = 4
+    }
+
+    /// <summary>
     /// Trạng thái một lượt sử dụng voucher trong ledger.
     /// </summary>
     public enum VoucherUsageStatus

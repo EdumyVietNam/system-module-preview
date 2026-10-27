@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Presentation.Context.Migrations
 {
     /// <inheritdoc />
-    public partial class RemoveVoucherGrantExecutionTables : Migration
+    public partial class SimplifyVoucherGrantCampaignSchema : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -32,11 +32,103 @@ namespace Presentation.Context.Migrations
             migrationBuilder.DropColumn(
                 name: "GrantRunId",
                 table: "UserVouchers");
+
+            migrationBuilder.AddColumn<int>(
+                name: "GrantCampaignId",
+                table: "UserVouchers",
+                type: "integer",
+                nullable: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserVouchers_GrantCampaignId",
+                table: "UserVouchers",
+                column: "GrantCampaignId");
+
+            migrationBuilder.AddColumn<int>(
+                name: "BusinessStatus",
+                table: "VoucherGrantCampaigns",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
+            migrationBuilder.CreateTable(
+                name: "VoucherGrantCampaignResults",
+                columns: table => new
+                {
+                    CampaignId = table.Column<int>(type: "integer", nullable: false),
+                    UserId = table.Column<string>(type: "varchar(36)", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    ReasonCode = table.Column<string>(type: "varchar(100)", nullable: true),
+                    ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    GrantedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VoucherGrantCampaignResults", x => new { x.CampaignId, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_VoucherGrantCampaignResults_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_VoucherGrantCampaignResults_VoucherGrantCampaigns_CampaignId",
+                        column: x => x.CampaignId,
+                        principalTable: "VoucherGrantCampaigns",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VoucherGrantCampaigns_BusinessStatus",
+                table: "VoucherGrantCampaigns",
+                column: "BusinessStatus");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VoucherGrantCampaignResults_Status_CampaignId",
+                table: "VoucherGrantCampaignResults",
+                columns: new[] { "Status", "CampaignId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VoucherGrantCampaignResults_UserId",
+                table: "VoucherGrantCampaignResults",
+                column: "UserId");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_UserVouchers_VoucherGrantCampaigns_GrantCampaignId",
+                table: "UserVouchers",
+                column: "GrantCampaignId",
+                principalTable: "VoucherGrantCampaigns",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_UserVouchers_VoucherGrantCampaigns_GrantCampaignId",
+                table: "UserVouchers");
+
+            migrationBuilder.DropTable(
+                name: "VoucherGrantCampaignResults");
+
+            migrationBuilder.DropIndex(
+                name: "IX_VoucherGrantCampaigns_BusinessStatus",
+                table: "VoucherGrantCampaigns");
+
+            migrationBuilder.DropColumn(
+                name: "BusinessStatus",
+                table: "VoucherGrantCampaigns");
+
+            migrationBuilder.DropIndex(
+                name: "IX_UserVouchers_GrantCampaignId",
+                table: "UserVouchers");
+
+            migrationBuilder.DropColumn(
+                name: "GrantCampaignId",
+                table: "UserVouchers");
+
             migrationBuilder.AddColumn<int>(
                 name: "GrantRunId",
                 table: "UserVouchers",
@@ -138,11 +230,6 @@ namespace Presentation.Context.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserVouchers_GrantRunId",
-                table: "UserVouchers",
-                column: "GrantRunId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_VoucherAdminAudits_ActorUserId_CreatedAt",
                 table: "VoucherAdminAudits",
                 columns: new[] { "ActorUserId", "CreatedAt" });
@@ -172,6 +259,11 @@ namespace Presentation.Context.Migrations
                 name: "IX_VoucherGrantRuns_Status_LeaseUntil_Id",
                 table: "VoucherGrantRuns",
                 columns: new[] { "Status", "LeaseUntil", "Id" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserVouchers_GrantRunId",
+                table: "UserVouchers",
+                column: "GrantRunId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_UserVouchers_VoucherGrantRuns_GrantRunId",

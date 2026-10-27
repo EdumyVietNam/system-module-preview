@@ -130,6 +130,11 @@ namespace Presentation.Context.CoreDBModelContext
         public DbSet<VoucherGrantCampaign> VoucherGrantCampaigns { get; set; }
 
         /// <summary>
+        /// Kết quả cấp voucher theo từng user trong campaign.
+        /// </summary>
+        public DbSet<VoucherGrantCampaignResult> VoucherGrantCampaignResults { get; set; }
+
+        /// <summary>
         /// Ledger reservation, consume và release voucher.
         /// </summary>
         public DbSet<VoucherUsage> VoucherUsages { get; set; }
@@ -684,6 +689,7 @@ namespace Presentation.Context.CoreDBModelContext
 
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.PaymentOrderId);
+                entity.HasIndex(e => e.GrantCampaignId);
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.UserVouchers)
@@ -699,6 +705,11 @@ namespace Presentation.Context.CoreDBModelContext
                     .WithMany()
                     .HasForeignKey(e => e.PaymentOrderId)
                     .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.GrantCampaign)
+                    .WithMany(e => e.UserVouchers)
+                    .HasForeignKey(e => e.GrantCampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
             });
 
@@ -738,11 +749,30 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.Status);
+                entity.HasIndex(e => e.BusinessStatus);
                 entity.Property(e => e.Rules).HasColumnType("jsonb");
 
                 entity.HasOne(e => e.Voucher)
                     .WithMany(e => e.GrantCampaigns)
                     .HasForeignKey(e => e.VoucherId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // === VoucherGrantCampaignResult ===
+            builder.Entity<VoucherGrantCampaignResult>(entity =>
+            {
+                entity.HasKey(e => new { e.CampaignId, e.UserId });
+                entity.HasIndex(e => new { e.Status, e.CampaignId });
+                entity.HasIndex(e => e.UserId);
+
+                entity.HasOne(e => e.Campaign)
+                    .WithMany(e => e.Results)
+                    .HasForeignKey(e => e.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 

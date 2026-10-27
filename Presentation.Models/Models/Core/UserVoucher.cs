@@ -80,6 +80,17 @@ namespace Presentation.Models
         public VoucherGrantSource GrantSource { get; set; } = VoucherGrantSource.Legacy;
 
         /// <summary>
+        /// Campaign đã tạo quyền voucher này, nếu được cấp theo đợt.
+        /// </summary>
+        public int? GrantCampaignId { get; set; }
+
+        /// <summary>
+        /// Đợt cấp voucher liên quan.
+        /// </summary>
+        [ForeignKey(nameof(GrantCampaignId))]
+        public virtual VoucherGrantCampaign? GrantCampaign { get; set; }
+
+        /// <summary>
         /// Thời điểm quyền bị thu hồi.
         /// </summary>
         [Column(TypeName = "timestamp with time zone")]
