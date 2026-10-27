@@ -119,10 +119,10 @@ public sealed class VoucherGrantCampaignResultController : ControllerBase
                 .ThenBy(x => x.UserId)
                 .ToList();
 
-            var users = LoadUsers(records);
             if (!string.IsNullOrWhiteSpace(request.Keyword))
             {
                 var keyword = request.Keyword.Trim();
+                var users = LoadUsers(records);
                 records = records
                     .Where(x => MatchesKeyword(x, users, keyword))
                     .ToList();
