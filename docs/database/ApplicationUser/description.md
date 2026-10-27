@@ -72,4 +72,4 @@ Mở rộng ASP.NET Identity user với hồ sơ, liên kết catalog và các q
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261023025120_AddVoucherGrantSchema`
+- Migration gần nhất: `20261027031816_SimplifyVoucherGrantCampaignSchema`
