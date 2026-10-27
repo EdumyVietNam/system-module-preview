@@ -22,6 +22,17 @@ namespace Presentation.Common.Constants
         PendingReview = 3
     }
 
+    /// <summary>
+    /// Loại vật phẩm có thể nằm trong giỏ hàng.
+    /// </summary>
+    public enum CartItemType
+    {
+        /// <summary>Khóa học.</summary>
+        Course = 0,
+        /// <summary>Đề thi standalone.</summary>
+        Exam = 1
+    }
+
     public enum TokenType : byte
     {
         RefreshToken = 0,
