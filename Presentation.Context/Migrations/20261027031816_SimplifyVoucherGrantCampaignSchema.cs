@@ -12,95 +12,70 @@ namespace Presentation.Context.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_UserVouchers_VoucherGrantRuns_GrantRunId",
-                table: "UserVouchers");
+            migrationBuilder.Sql(@"
+                ALTER TABLE IF EXISTS ""UserVouchers""
+                    DROP CONSTRAINT IF EXISTS ""FK_UserVouchers_VoucherGrantRuns_GrantRunId"";
+                DROP INDEX IF EXISTS ""IX_UserVouchers_GrantRunId"";
+                ALTER TABLE IF EXISTS ""UserVouchers"" DROP COLUMN IF EXISTS ""GrantRunId"";
+                DROP TABLE IF EXISTS ""VoucherGrantRecipients"" CASCADE;
+                DROP TABLE IF EXISTS ""VoucherGrantRuns"" CASCADE;
+                DROP TABLE IF EXISTS ""VoucherAdminAudits"" CASCADE;
 
-            migrationBuilder.DropTable(
-                name: "VoucherAdminAudits");
+                ALTER TABLE ""UserVouchers""
+                    ADD COLUMN IF NOT EXISTS ""GrantCampaignId"" integer NULL;
+                CREATE INDEX IF NOT EXISTS ""IX_UserVouchers_GrantCampaignId""
+                    ON ""UserVouchers"" (""GrantCampaignId"");
 
-            migrationBuilder.DropTable(
-                name: "VoucherGrantRecipients");
+                ALTER TABLE ""VoucherGrantCampaigns""
+                    ADD COLUMN IF NOT EXISTS ""BusinessStatus"" integer NOT NULL DEFAULT 0;
+                CREATE INDEX IF NOT EXISTS ""IX_VoucherGrantCampaigns_BusinessStatus""
+                    ON ""VoucherGrantCampaigns"" (""BusinessStatus"");
 
-            migrationBuilder.DropTable(
-                name: "VoucherGrantRuns");
+                CREATE TABLE IF NOT EXISTS ""VoucherGrantCampaignResults""
+                (
+                    ""CampaignId"" integer NOT NULL,
+                    ""UserId"" varchar(36) NOT NULL,
+                    ""Status"" integer NOT NULL,
+                    ""ReasonCode"" varchar(100),
+                    ""ProcessedAt"" timestamp with time zone,
+                    ""GrantedAt"" timestamp with time zone,
+                    CONSTRAINT ""PK_VoucherGrantCampaignResults"" PRIMARY KEY (""CampaignId"", ""UserId"")
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_VoucherGrantCampaignResults_Status_CampaignId""
+                    ON ""VoucherGrantCampaignResults"" (""Status"", ""CampaignId"");
+                CREATE INDEX IF NOT EXISTS ""IX_VoucherGrantCampaignResults_UserId""
+                    ON ""VoucherGrantCampaignResults"" (""UserId"");
 
-            migrationBuilder.DropIndex(
-                name: "IX_UserVouchers_GrantRunId",
-                table: "UserVouchers");
-
-            migrationBuilder.DropColumn(
-                name: "GrantRunId",
-                table: "UserVouchers");
-
-            migrationBuilder.AddColumn<int>(
-                name: "GrantCampaignId",
-                table: "UserVouchers",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserVouchers_GrantCampaignId",
-                table: "UserVouchers",
-                column: "GrantCampaignId");
-
-            migrationBuilder.AddColumn<int>(
-                name: "BusinessStatus",
-                table: "VoucherGrantCampaigns",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.CreateTable(
-                name: "VoucherGrantCampaignResults",
-                columns: table => new
-                {
-                    CampaignId = table.Column<int>(type: "integer", nullable: false),
-                    UserId = table.Column<string>(type: "varchar(36)", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    ReasonCode = table.Column<string>(type: "varchar(100)", nullable: true),
-                    ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    GrantedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VoucherGrantCampaignResults", x => new { x.CampaignId, x.UserId });
-                    table.ForeignKey(
-                        name: "FK_VoucherGrantCampaignResults_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_VoucherGrantCampaignResults_VoucherGrantCampaigns_CampaignId",
-                        column: x => x.CampaignId,
-                        principalTable: "VoucherGrantCampaigns",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_VoucherGrantCampaigns_BusinessStatus",
-                table: "VoucherGrantCampaigns",
-                column: "BusinessStatus");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_VoucherGrantCampaignResults_Status_CampaignId",
-                table: "VoucherGrantCampaignResults",
-                columns: new[] { "Status", "CampaignId" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_VoucherGrantCampaignResults_UserId",
-                table: "VoucherGrantCampaignResults",
-                column: "UserId");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_UserVouchers_VoucherGrantCampaigns_GrantCampaignId",
-                table: "UserVouchers",
-                column: "GrantCampaignId",
-                principalTable: "VoucherGrantCampaigns",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conname = 'FK_UserVouchers_VoucherGrantCampaigns_GrantCampaignId'
+                    ) THEN
+                        ALTER TABLE ""UserVouchers""
+                            ADD CONSTRAINT ""FK_UserVouchers_VoucherGrantCampaigns_GrantCampaignId""
+                            FOREIGN KEY (""GrantCampaignId"")
+                            REFERENCES ""VoucherGrantCampaigns"" (""Id"")
+                            ON DELETE RESTRICT;
+                    END IF;
+                    IF NOT EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conname = 'FK_VoucherGrantCampaignResults_AspNetUsers_UserId'
+                    ) THEN
+                        ALTER TABLE ""VoucherGrantCampaignResults""
+                            ADD CONSTRAINT ""FK_VoucherGrantCampaignResults_AspNetUsers_UserId""
+                            FOREIGN KEY (""UserId"") REFERENCES ""AspNetUsers"" (""Id"") ON DELETE RESTRICT;
+                    END IF;
+                    IF NOT EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conname = 'FK_VoucherGrantCampaignResults_VoucherGrantCampaigns_CampaignId'
+                    ) THEN
+                        ALTER TABLE ""VoucherGrantCampaignResults""
+                            ADD CONSTRAINT ""FK_VoucherGrantCampaignResults_VoucherGrantCampaigns_CampaignId""
+                            FOREIGN KEY (""CampaignId"") REFERENCES ""VoucherGrantCampaigns"" (""Id"") ON DELETE RESTRICT;
+                    END IF;
+                END $$;
+            ");
         }
 
         /// <inheritdoc />
