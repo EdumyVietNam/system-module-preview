@@ -60,4 +60,91 @@ public sealed class VoucherServiceTests
         userVoucherService.Verify(x => x.Update(It.Is<IEnumerable<UserVoucher>>(items => items.Single() == grants[0])), Times.Once);
         userVoucherService.Verify(x => x.SaveChanges(), Times.Once);
     }
+
+    /// <summary>
+    /// Đảm bảo voucher được cấp hợp lệ trả đúng số tiền giảm theo phần trăm và trần giảm.
+    /// </summary>
+    [Fact]
+    public void ValidateVoucher_ReturnsDiscountForEligibleUserVoucher()
+    {
+        var userVouchers = new List<UserVoucher>
+        {
+            new() { UserId = "user-1", VoucherId = 12 }
+        };
+        var usages = new List<VoucherUsage>();
+        var userVoucherService = CreateUserVoucherService(userVouchers);
+        var usageService = CreateUsageService(usages);
+        var service = new VoucherService(
+            new Mock<IVoucherRepository>().Object,
+            userVoucherService.Object,
+            usageService.Object);
+
+        var result = service.ValidateVoucher(
+            new Voucher
+            {
+                Id = 12,
+                Status = GeneralStatus.Active,
+                DiscountType = 0,
+                DiscountValue = 20,
+                MaxDiscountAmount = 15,
+                MinOrderAmount = 50
+            },
+            "user-1",
+            100);
+
+        Assert.True(result.IsValid);
+        Assert.Equal(12, result.VoucherId);
+        Assert.Equal(15m, result.DiscountAmount);
+        Assert.Null(result.ErrorCode);
+    }
+
+    /// <summary>
+    /// Đảm bảo voucher đã bị thu hồi trả mã lỗi ổn định để controller localize.
+    /// </summary>
+    [Fact]
+    public void ValidateVoucher_ReturnsRevokedError()
+    {
+        var userVouchers = new List<UserVoucher>
+        {
+            new() { UserId = "user-1", VoucherId = 12, RevokedAt = DateTime.UtcNow }
+        };
+        var userVoucherService = CreateUserVoucherService(userVouchers);
+        var usageService = CreateUsageService([]);
+        var service = new VoucherService(
+            new Mock<IVoucherRepository>().Object,
+            userVoucherService.Object,
+            usageService.Object);
+
+        var result = service.ValidateVoucher(
+            new Voucher { Id = 12, Status = GeneralStatus.Active },
+            "user-1",
+            100);
+
+        Assert.False(result.IsValid);
+        Assert.Equal("voucher_revoked", result.ErrorCode);
+    }
+
+    private static Mock<IUserVoucherService> CreateUserVoucherService(IEnumerable<UserVoucher> userVouchers)
+    {
+        var mock = new Mock<IUserVoucherService>();
+        mock.Setup(x => x.GetMany(
+                It.IsAny<Expression<Func<UserVoucher, bool>>>(),
+                It.IsAny<Func<IQueryable<UserVoucher>, IOrderedQueryable<UserVoucher>>>()))
+            .Returns((Expression<Func<UserVoucher, bool>> predicate,
+                Func<IQueryable<UserVoucher>, IOrderedQueryable<UserVoucher>> _) =>
+                userVouchers.AsQueryable().Where(predicate));
+        return mock;
+    }
+
+    private static Mock<IVoucherUsageService> CreateUsageService(IEnumerable<VoucherUsage> usages)
+    {
+        var mock = new Mock<IVoucherUsageService>();
+        mock.Setup(x => x.GetMany(
+                It.IsAny<Expression<Func<VoucherUsage, bool>>>(),
+                It.IsAny<Func<IQueryable<VoucherUsage>, IOrderedQueryable<VoucherUsage>>>()))
+            .Returns((Expression<Func<VoucherUsage, bool>> predicate,
+                Func<IQueryable<VoucherUsage>, IOrderedQueryable<VoucherUsage>> _) =>
+                usages.AsQueryable().Where(predicate));
+        return mock;
+    }
 }
