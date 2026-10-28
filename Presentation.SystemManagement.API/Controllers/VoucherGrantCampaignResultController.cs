@@ -211,9 +211,12 @@ public sealed class VoucherGrantCampaignResultController : ControllerBase
             .AsNoTracking()
             .ToDictionary(x => x.Id, StringComparer.Ordinal);
         var grants = _userVoucherService
-            .GetMany(x => x.VoucherId == campaign.VoucherId && userIds.Contains(x.UserId))
+            .GetMany(x => x.VoucherId == campaign.VoucherId && userIds.Contains(x.UserId),
+                query => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id))
             .AsNoTracking()
-            .ToDictionary(x => x.UserId, StringComparer.Ordinal);
+            .ToList()
+            .GroupBy(x => x.UserId, StringComparer.Ordinal)
+            .ToDictionary(x => x.Key, x => x.First(), StringComparer.Ordinal);
 
         return results
             .Select(x => VoucherGrantCampaignResultMapper.MapResult(x, users, grants))

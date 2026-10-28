@@ -435,9 +435,13 @@ public sealed class VoucherGrantCampaignController : ControllerBase
             users = _userService.GetMany(x => userIds.Contains(x.Id))
                 .AsNoTracking()
                 .ToDictionary(x => x.Id, StringComparer.Ordinal);
-            grants = _userVoucherService.GetMany(x => x.VoucherId == campaign.VoucherId && userIds.Contains(x.UserId))
+            grants = _userVoucherService
+                .GetMany(x => x.VoucherId == campaign.VoucherId && userIds.Contains(x.UserId),
+                    query => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id))
                 .AsNoTracking()
-                .ToDictionary(x => x.UserId, StringComparer.Ordinal);
+                .ToList()
+                .GroupBy(x => x.UserId, StringComparer.Ordinal)
+                .ToDictionary(x => x.Key, x => x.First(), StringComparer.Ordinal);
         }
 
         return new VoucherGrantCampaignVM
