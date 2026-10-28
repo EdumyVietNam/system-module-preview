@@ -36,7 +36,7 @@ namespace Presentation.Services.Services
         }
 
         /// <summary>
-        /// Thu hồi tất cả quyền chưa dùng của voucher và giữ nguyên các quyền không thể thu hồi.
+        /// Thu hồi tất cả quyền voucher không còn reservation đang hoạt động.
         /// </summary>
         /// <param name="voucherId">Id voucher cần xử lý.</param>
         /// <param name="actorUserId">Id người thực hiện thao tác.</param>
@@ -71,12 +71,6 @@ namespace Presentation.Services.Services
                 if (grant.RevokedAt.HasValue)
                 {
                     result.AlreadyRevoked++;
-                    continue;
-                }
-
-                if (grant.IsUsed)
-                {
-                    result.SkippedUsed++;
                     continue;
                 }
 
@@ -144,17 +138,18 @@ namespace Presentation.Services.Services
             }
 
             var userVoucher = _userVoucherService
-                .GetMany(x => x.UserId == userId && x.VoucherId == voucher.Id)
+                .GetMany(x => x.UserId == userId
+                    && x.VoucherId == voucher.Id
+                    && x.RevokedAt == null,
+                    query => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id))
                 .FirstOrDefault();
 
             if (userVoucher == null)
             {
-                return Invalid("voucher_not_assigned");
-            }
-
-            if (userVoucher.RevokedAt.HasValue)
-            {
-                return Invalid("voucher_revoked");
+                var hasRevokedGrant = _userVoucherService
+                    .GetMany(x => x.UserId == userId && x.VoucherId == voucher.Id && x.RevokedAt != null)
+                    .Any();
+                return Invalid(hasRevokedGrant ? "voucher_revoked" : "voucher_not_assigned");
             }
 
             if (userVoucher.IsUsed)
@@ -170,6 +165,7 @@ namespace Presentation.Services.Services
             var hasActiveUsage = _voucherUsageService.GetMany(x =>
                 x.VoucherId == voucher.Id
                 && x.UserId == userId
+                && (x.UserVoucherId == userVoucher.Id || x.UserVoucherId == null)
                 && (x.Status == VoucherUsageStatus.Consumed
                     || (x.Status == VoucherUsageStatus.Reserved
                         && (x.ReservedUntil == null || x.ReservedUntil > now)))).Any();

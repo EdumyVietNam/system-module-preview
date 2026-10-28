@@ -15,10 +15,10 @@ namespace Presentation.Services.Tests;
 public sealed class VoucherServiceTests
 {
     /// <summary>
-    /// Đảm bảo revoke chỉ cập nhật quyền chưa dùng và chưa reservation.
+    /// Đảm bảo revoke cập nhật cả quyền đã dùng, nhưng không đụng reservation đang hoạt động.
     /// </summary>
     [Fact]
-    public void RevokeAllUserVouchers_RevokesEligibleAndSkipsUsedOrReserved()
+    public void RevokeAllUserVouchers_RevokesEligibleAndUsedAndSkipsReserved()
     {
         var grants = new List<UserVoucher>
         {
@@ -51,13 +51,15 @@ public sealed class VoucherServiceTests
         var result = service.RevokeAllUserVouchers(10, "admin", "expired campaign");
 
         Assert.Equal(4, result.Total);
-        Assert.Equal(1, result.Revoked);
-        Assert.Equal(1, result.SkippedUsed);
+        Assert.Equal(2, result.Revoked);
+        Assert.Equal(0, result.SkippedUsed);
         Assert.Equal(1, result.SkippedReserved);
         Assert.Equal(1, result.AlreadyRevoked);
         Assert.Equal("admin", grants[0].RevokedBy);
         Assert.Equal("expired campaign", grants[0].RevokeReason);
-        userVoucherService.Verify(x => x.Update(It.Is<IEnumerable<UserVoucher>>(items => items.Single() == grants[0])), Times.Once);
+        userVoucherService.Verify(x => x.Update(It.Is<IEnumerable<UserVoucher>>(items => items.Count() == 2
+            && items.Contains(grants[0])
+            && items.Contains(grants[1]))), Times.Once);
         userVoucherService.Verify(x => x.SaveChanges(), Times.Once);
     }
 
@@ -122,6 +124,33 @@ public sealed class VoucherServiceTests
 
         Assert.False(result.IsValid);
         Assert.Equal("voucher_revoked", result.ErrorCode);
+    }
+
+    [Fact]
+    public void ValidateVoucher_AllowsNewGrantAfterOlderGrantWasConsumedAndRevoked()
+    {
+        var userVouchers = new List<UserVoucher>
+        {
+            new() { Id = 1, UserId = "user-1", VoucherId = 12, IsUsed = true, RevokedAt = DateTime.UtcNow.AddMinutes(-1) },
+            new() { Id = 2, UserId = "user-1", VoucherId = 12 }
+        };
+        var usages = new List<VoucherUsage>
+        {
+            new() { UserId = "user-1", VoucherId = 12, UserVoucherId = 1, Status = VoucherUsageStatus.Consumed }
+        };
+        var userVoucherService = CreateUserVoucherService(userVouchers);
+        var usageService = CreateUsageService(usages);
+        var voucherService = new VoucherService(
+            new Mock<IVoucherRepository>().Object,
+            userVoucherService.Object,
+            usageService.Object);
+
+        var result = voucherService.ValidateVoucher(
+            new Voucher { Id = 12, Status = GeneralStatus.Active, EndDate = DateTime.UtcNow.AddDays(1) },
+            "user-1",
+            100m);
+
+        Assert.True(result.IsValid);
     }
 
     private static Mock<IUserVoucherService> CreateUserVoucherService(IEnumerable<UserVoucher> userVouchers)
