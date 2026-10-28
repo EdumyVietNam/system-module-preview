@@ -15,44 +15,24 @@ namespace Presentation.Services.Services;
 /// </summary>
 public sealed class VoucherGrantEngineService : IVoucherGrantEngineService
 {
-    /// <summary>Số lần retry tối đa sau lần xử lý đầu tiên.</summary>
     private const int MaxRetries = 3;
-    /// <summary>Mã kết quả user không đạt rules.</summary>
     private const string RuleNotMatched = "grant_rule_not_matched";
-    /// <summary>Mã kết quả user không còn active.</summary>
     private const string UserInactive = "user_inactive";
-    /// <summary>Mã kết quả user đã có quyền voucher.</summary>
     private const string VoucherAlreadyGranted = "voucher_already_granted";
-    /// <summary>Mã kết quả lỗi sau khi hết retry.</summary>
     private const string ProcessingFailed = "grant_processing_failed";
-
-    /// <summary>DbContext dùng để clear tracking sau lỗi retry.</summary>
     private readonly ApplicationDbContext _dbContext;
-    /// <summary>Logger của engine.</summary>
     private readonly ILogger<VoucherGrantEngineService> _logger;
-    /// <summary>Service truy vấn user.</summary>
     private readonly IUserService _userService;
-    /// <summary>Service truy vấn voucher.</summary>
     private readonly IVoucherService _voucherService;
-    /// <summary>Service ghi quyền voucher.</summary>
     private readonly IUserVoucherService _userVoucherService;
-    /// <summary>Service truy vấn campaign.</summary>
     private readonly IVoucherGrantCampaignService _campaignService;
-    /// <summary>Service truy vấn rules.</summary>
     private readonly IVoucherGrantRulesService _rulesService;
-    /// <summary>Service ghi kết quả campaign.</summary>
     private readonly IVoucherGrantCampaignResultService _resultService;
-    /// <summary>Service truy vấn ghi danh khóa học.</summary>
     private readonly IEnrollmentService _enrollmentService;
-    /// <summary>Service truy vấn ghi danh đề thi.</summary>
     private readonly IExamEnrollmentService _examEnrollmentService;
-    /// <summary>Service truy vấn chứng chỉ.</summary>
     private readonly ICertificateService _certificateService;
-    /// <summary>Service truy vấn đơn thanh toán.</summary>
     private readonly IPaymentOrderService _paymentOrderService;
-    /// <summary>Service truy vấn khóa học đã Published.</summary>
     private readonly ICourseService _courseService;
-    /// <summary>Service truy vấn đề thi đã Published.</summary>
     private readonly IExamService _examService;
 
     /// <summary>
@@ -176,7 +156,7 @@ public sealed class VoucherGrantEngineService : IVoucherGrantEngineService
         var users = _userService.GetMany(_ => true).ToList();
         var metrics = LoadMetrics(rules, now);
         var existingVoucherUserIds = _userVoucherService
-            .GetMany(x => x.VoucherId == voucher.Id)
+            .GetMany(x => x.VoucherId == voucher.Id && x.RevokedAt == null)
             .Select(x => x.UserId)
             .ToHashSet(StringComparer.Ordinal);
 

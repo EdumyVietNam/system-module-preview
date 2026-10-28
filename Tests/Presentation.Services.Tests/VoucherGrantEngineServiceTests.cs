@@ -94,6 +94,44 @@ public sealed class VoucherGrantEngineServiceTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_RegrantsVoucherWhenPreviousGrantWasRevokedAfterUse()
+    {
+        await using var db = CreateDbContext();
+        var voucher = CreateVoucher();
+        var campaign = CreateCampaign(voucher.Id);
+        var previousGrant = new UserVoucher
+        {
+            UserId = "user",
+            VoucherId = voucher.Id,
+            IsUsed = true,
+            RevokedAt = DateTime.UtcNow.AddMinutes(-1)
+        };
+        var granted = new List<UserVoucher>();
+        var userVoucherService = CreateService<IUserVoucherService, UserVoucher>([previousGrant]);
+        userVoucherService.Setup(x => x.Add(It.IsAny<UserVoucher>()))
+            .Callback<UserVoucher>(granted.Add);
+
+        var engine = CreateEngine(
+            db,
+            [new ApplicationUser { Id = "user", Status = GeneralStatus.Active }],
+            voucher,
+            campaign,
+            new VoucherGrantRules { CampaignId = campaign.Id },
+            userVoucherService,
+            CreateService<IVoucherGrantCampaignResultService, VoucherGrantCampaignResult>([]));
+
+        var result = await engine.ExecuteAsync(campaign.Id, "admin");
+
+        Assert.Equal(1, result.GrantedCount);
+        Assert.Empty(result.FailedUserIds);
+        var newGrant = Assert.Single(granted);
+        Assert.Equal("user", newGrant.UserId);
+        Assert.False(newGrant.IsUsed);
+        Assert.Null(newGrant.RevokedAt);
+        Assert.NotSame(previousGrant, newGrant);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_RetriesOnlyTransientUserFailureAndSucceedsOnFourthAttempt()
     {
         await using var db = CreateDbContext();
