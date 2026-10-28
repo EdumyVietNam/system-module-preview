@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 using Presentation.Common.Constants;
 
 namespace Presentation.Models
@@ -10,6 +11,14 @@ namespace Presentation.Models
     [Table("UserVouchers")]
     public class UserVoucher
     {
+        /// <summary>
+        /// Khóa riêng của từng lần cấp voucher. Cho phép lưu nhiều lần cấp lại
+        /// cho cùng một user và voucher mà vẫn giữ nguyên lịch sử cũ.
+        /// </summary>
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
         /// <summary>
         /// FK đến người dùng nhận voucher.
         /// </summary>

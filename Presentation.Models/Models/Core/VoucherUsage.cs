@@ -29,6 +29,11 @@ namespace Presentation.Models
         public int VoucherId { get; set; }
 
         /// <summary>
+        /// Grant cụ thể đã tạo ra lượt sử dụng này.
+        /// </summary>
+        public long? UserVoucherId { get; set; }
+
+        /// <summary>
         /// Voucher được sử dụng trong usage ledger.
         /// </summary>
         [ForeignKey(nameof(VoucherId))]

@@ -12,6 +12,7 @@ Quyền voucher được cấp cho người dùng.
 
 | Property | Cột DB | Kiểu CLR | Kiểu PostgreSQL | Nullable | Default DB | Ý nghĩa |
 |---|---|---|---|---:|---|---|
+| `Id` | `Id` | `long` | `bigint` | Không | Identity | Khóa riêng của từng lần cấp voucher. |
 | `UserId` | `UserId` | `string` | `varchar(36)` | Không | — | Người dùng liên quan. |
 | `VoucherId` | `VoucherId` | `int` | `integer` | Không | — | Voucher liên quan. |
 | `CreatedAt` | `CreatedAt` | `DateTime` | `timestamp with time zone` | Không | — | Thời điểm tạo. |
@@ -26,7 +27,10 @@ Quyền voucher được cấp cho người dùng.
 | `RevokedBy` | `RevokedBy` | `string` | `varchar(36)` | Có | — | Người thu hồi. |
 | `UsedAt` | `UsedAt` | `DateTime?` | `timestamp with time zone` | Có | — | Thời điểm sử dụng. |
 
-**Primary key:** `UserId, VoucherId`.
+**Primary key:** `Id`.
+
+Mỗi user có thể có nhiều bản ghi cho cùng một voucher. Grant bị thu hồi hoặc đã dùng
+được giữ lại để audit; một lần cấp lại tạo bản ghi mới.
 
 ## Quan hệ và delete behavior
 
@@ -44,9 +48,10 @@ Quyền voucher được cấp cho người dùng.
 | `IX_UserVouchers_GrantCampaignId` | `GrantCampaignId` | Không | — |
 | `IX_UserVouchers_PaymentOrderId` | `PaymentOrderId` | Không | — |
 | `IX_UserVouchers_VoucherId` | `VoucherId` | Không | — |
+| `IX_UserVouchers_UserId_VoucherId` | `UserId, VoucherId` | Không | — |
 
 ## Nguồn đối chiếu
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`
+- Migration thay đổi grant: `20261028033533_AllowMultipleVoucherGrants`

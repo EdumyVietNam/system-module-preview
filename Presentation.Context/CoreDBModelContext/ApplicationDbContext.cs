@@ -690,8 +690,9 @@ namespace Presentation.Context.CoreDBModelContext
             // === UserVoucher ===
             builder.Entity<UserVoucher>(entity =>
             {
-                entity.HasKey(e => new { e.UserId, e.VoucherId });
+                entity.HasKey(e => e.Id);
 
+                entity.HasIndex(e => new { e.UserId, e.VoucherId });
                 entity.HasIndex(e => e.VoucherId);
                 entity.HasIndex(e => e.PaymentOrderId);
                 entity.HasIndex(e => e.GrantCampaignId);
@@ -838,14 +839,14 @@ namespace Presentation.Context.CoreDBModelContext
             {
                 entity.HasIndex(e => e.PaymentOrderId).IsUnique();
                 entity.HasIndex(e => new { e.VoucherId, e.Status, e.ReservedUntil });
-                entity.HasIndex(e => new { e.UserId, e.VoucherId, e.Status })
+                entity.HasIndex(e => new { e.UserVoucherId, e.Status })
                     .IsUnique()
                     .HasFilter("\"Status\" IN (0, 1)");
                 entity.HasCheckConstraint("CK_VoucherUsages_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
 
                 entity.HasOne(e => e.UserVoucher)
                     .WithMany(e => e.Usages)
-                    .HasForeignKey(e => new { e.UserId, e.VoucherId })
+                    .HasForeignKey(e => e.UserVoucherId)
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Voucher)
