@@ -1,8 +1,15 @@
 # Database Overview — SystemManagementModule
 
+```bash
+dotnet ef database update \
+  --project Presentation.Context \
+  --startup-project Presentation.SystemManagement.API \
+  --context ApplicationDbContext
+```
+
 ## 1. Phạm vi và nguồn sự thật
 
-Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261027075554_RefactorVoucherGrantRules`**.
+Tài liệu này mô tả model database hiện tại của `SystemManagementModule` tại migration cuối trong repository: **`20261028033533_AllowMultipleVoucherGrants`**.
 
 Nguồn đối chiếu theo thứ tự:
 

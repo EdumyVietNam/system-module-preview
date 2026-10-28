@@ -3143,11 +3143,11 @@ namespace Presentation.Context.Migrations
 
             modelBuilder.Entity("Presentation.Models.UserVoucher", b =>
                 {
-                    b.Property<string>("UserId")
-                        .HasColumnType("varchar(36)");
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
 
-                    b.Property<int>("VoucherId")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -3182,13 +3182,22 @@ namespace Presentation.Context.Migrations
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("UserId", "VoucherId");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("VoucherId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("GrantCampaignId");
 
                     b.HasIndex("PaymentOrderId");
 
                     b.HasIndex("VoucherId");
+
+                    b.HasIndex("UserId", "VoucherId");
 
                     b.ToTable("UserVouchers");
                 });
@@ -3582,6 +3591,9 @@ namespace Presentation.Context.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(36)");
 
+                    b.Property<long?>("UserVoucherId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("VoucherId")
                         .HasColumnType("integer");
 
@@ -3590,7 +3602,7 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("PaymentOrderId")
                         .IsUnique();
 
-                    b.HasIndex("UserId", "VoucherId", "Status")
+                    b.HasIndex("UserVoucherId", "Status")
                         .IsUnique()
                         .HasFilter("\"Status\" IN (0, 1)");
 
@@ -4567,15 +4579,14 @@ namespace Presentation.Context.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Presentation.Models.UserVoucher", "UserVoucher")
+                        .WithMany("Usages")
+                        .HasForeignKey("UserVoucherId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Presentation.Models.Voucher", "Voucher")
                         .WithMany("Usages")
                         .HasForeignKey("VoucherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Presentation.Models.UserVoucher", "UserVoucher")
-                        .WithMany("Usages")
-                        .HasForeignKey("UserId", "VoucherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

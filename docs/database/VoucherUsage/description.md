@@ -22,6 +22,7 @@ Ledger reserve/consume/release quota voucher.
 | `ReservedUntil` | `ReservedUntil` | `DateTime?` | `timestamp with time zone` | Có | — | Thuộc tính nghiệp vụ của entity. |
 | `Status` | `Status` | `VoucherUsageStatus` | `integer` | Không | — | Trạng thái bản ghi/soft-delete. |
 | `UserId` | `UserId` | `string` | `varchar(36)` | Không | — | Người dùng liên quan. |
+| `UserVoucherId` | `UserVoucherId` | `long?` | `bigint` | Có | — | Grant cụ thể đã tạo lượt usage. |
 | `VoucherId` | `VoucherId` | `int` | `integer` | Không | — | Voucher liên quan. |
 
 **Primary key:** `Id`.
@@ -32,14 +33,14 @@ Ledger reserve/consume/release quota voucher.
 |---|---|---|---|---|---|
 | `PaymentOrderId` | `PaymentOrders` | `Id` | `PaymentOrder` | N:1 | `Restrict` |
 | `VoucherId` | `Vouchers` | `Id` | `Voucher` | N:1 | `Restrict` |
-| `UserId, VoucherId` | `UserVouchers` | `UserId, VoucherId` | `UserVoucher` | N:1 | `Restrict` |
+| `UserVoucherId` | `UserVouchers` | `Id` | `UserVoucher` | N:1 | `Restrict` |
 
 ## Index và ràng buộc
 
 | Tên | Cột | Unique | Filter |
 |---|---|---:|---|
 | `IX_VoucherUsages_PaymentOrderId` | `PaymentOrderId` | Có | — |
-| `IX_VoucherUsages_UserId_VoucherId_Status` | `UserId, VoucherId, Status` | Có | `"Status" IN (0, 1)` |
+| `IX_VoucherUsages_UserVoucherId_Status` | `UserVoucherId, Status` | Có | `"Status" IN (0, 1)` |
 | `IX_VoucherUsages_VoucherId_Status_ReservedUntil` | `VoucherId, Status, ReservedUntil` | Không | — |
 
 ### Check constraint
@@ -56,4 +57,4 @@ Ledger reserve/consume/release quota voucher.
 
 - `Presentation.Context/CoreDBModelContext/ApplicationDbContext.cs`
 - `Presentation.Context/Migrations/ApplicationDbContextModelSnapshot.cs`
-- Migration gần nhất: `20261027075554_RefactorVoucherGrantRules`
+- Migration thay đổi grant: `20261028033533_AllowMultipleVoucherGrants`

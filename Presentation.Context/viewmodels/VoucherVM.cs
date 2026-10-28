@@ -170,7 +170,7 @@ public class VoucherRevokeResultVM
     /// </summary>
     public int Revoked { get; set; }
     /// <summary>
-    /// Số quyền đã sử dụng nên được giữ nguyên.
+    /// Giữ lại để tương thích response cũ; quyền đã dùng hiện vẫn được thu hồi.
     /// </summary>
     public int SkippedUsed { get; set; }
     /// <summary>
