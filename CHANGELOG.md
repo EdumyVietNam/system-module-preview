@@ -1,5 +1,25 @@
 # Changelog
 
+## [4.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.8.0...v4.9.0) (2026-10-28)
+
+
+### Features
+
+* **voucher:** add voucher grant campaign result endpoints ([dec1dd7](https://github.com/EdumyVietNam/SystemManagementModule/commit/dec1dd783fbb75482c756b1b4220c72618323a40))
+* **voucher:** allow regranting after revoked grant ([82fdcc4](https://github.com/EdumyVietNam/SystemManagementModule/commit/82fdcc479118cf2a72b9196c29c7413233e98e46))
+* **voucher:** support multiple grants per user and voucher ([7d33973](https://github.com/EdumyVietNam/SystemManagementModule/commit/7d33973c9e53faf43db21214a7602ce6fa6c2b52))
+
+
+### Bug Fixes
+
+* **voucher:** map campaign results to latest grant ([95a26a6](https://github.com/EdumyVietNam/SystemManagementModule/commit/95a26a67b273edf337eea6988b00f4d42315983c))
+* **voucher:** revoke used grants and validate active grant ([070645d](https://github.com/EdumyVietNam/SystemManagementModule/commit/070645d371d9a1e7c07c297b81994ac02dff6728))
+
+
+### Performance Improvements
+
+* **voucher:** skip user load without keyword filter ([e7befe1](https://github.com/EdumyVietNam/SystemManagementModule/commit/e7befe17b36497889f853aec7132f39c6e2a7bd4))
+
 ## [4.8.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.7.0...v4.8.0) (2026-10-27)
 
 
