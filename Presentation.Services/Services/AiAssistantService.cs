@@ -36,6 +36,7 @@ public sealed class AiAssistantService : IAiAssistantService
             .OrderByDescending(item => item.Id)
             .Select(item => new { item.Status, item.CreatedAt })
             .FirstOrDefaultAsync(cancellationToken);
+        var aiModuleAvailable = await _client.CheckReadinessAsync(cancellationToken);
 
         var status = outbox?.Status?.ToLowerInvariant() switch
         {
@@ -49,7 +50,9 @@ public sealed class AiAssistantService : IAiAssistantService
         return new AiAssistantReadinessResponse
         {
             CourseId = courseId,
-            CanChat = index?.IsActive == true && index.Status == AiIndexStatus.Ready,
+            CanChat = index?.IsActive == true
+                && index.Status == AiIndexStatus.Ready
+                && aiModuleAvailable,
             Status = status,
             UpdatedAt = index?.UpdatedAt ?? outbox?.CreatedAt
         };
