@@ -13,6 +13,8 @@ namespace Presentation.Services.Clients;
 /// </summary>
 public interface IAiModuleClient
 {
+    Task<bool> CheckReadinessAsync(CancellationToken cancellationToken = default);
+
     Task<AiModuleAnswerResponse> AnswerAsync(
         int courseId,
         AiModuleAnswerRequest request,
@@ -44,6 +46,36 @@ public sealed class AiModuleClient : IAiModuleClient
         if (Uri.TryCreate(_configuration.BaseUrl, UriKind.Absolute, out var baseAddress))
             _httpClient.BaseAddress = baseAddress;
         _httpClient.Timeout = TimeSpan.FromSeconds(Math.Clamp(_configuration.TimeoutSeconds, 1, 180));
+    }
+
+    public async Task<bool> CheckReadinessAsync(CancellationToken cancellationToken = default)
+    {
+        if (_httpClient.BaseAddress is null || string.IsNullOrWhiteSpace(_configuration.ServiceKey))
+            return false;
+
+        using var message = new HttpRequestMessage(HttpMethod.Get, "health/ready");
+        message.Headers.TryAddWithoutValidation("X-Edumy-Service-Key", _configuration.ServiceKey);
+        AddOptionalHeader(message, "CF-Access-Client-Id", _configuration.AccessClientId);
+        AddOptionalHeader(message, "CF-Access-Client-Secret", _configuration.AccessClientSecret);
+
+        try
+        {
+            using var response = await _httpClient.SendAsync(
+                message,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+            return response.StatusCode == HttpStatusCode.OK;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning("AIModule readiness check timed out");
+            return false;
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogWarning(exception, "AIModule readiness check failed");
+            return false;
+        }
     }
 
     public async Task<AiModuleAnswerResponse> AnswerAsync(
