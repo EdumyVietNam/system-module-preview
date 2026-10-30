@@ -1996,6 +1996,11 @@ namespace Presentation.Context.Migrations
 
                     b.HasIndex("AssignmentId", "GradingResult");
 
+                    b.HasIndex("AssignmentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseEssaySubmissions_OnePending")
+                        .HasFilter("\"GradingResult\" = 0 AND \"Status\" <> -1");
+
                     b.HasIndex("AssignmentId", "StudentId", "CreatedAt");
 
                     b.ToTable("CourseEssaySubmissions", null, t =>
