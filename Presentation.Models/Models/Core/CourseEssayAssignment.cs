@@ -23,7 +23,13 @@ public class CourseEssayAssignment : BaseEntity
     /// URL công khai của tài liệu đề tự luận.
     /// </summary>
     [Column(TypeName = "varchar(1000)")]
-    public string PublicUrl { get; set; } = string.Empty;
+    public string? PublicUrl { get; set; }
+
+    /// <summary>
+    /// Đường dẫn tệp đề trong Supabase Storage.
+    /// </summary>
+    [Column(TypeName = "varchar(1000)")]
+    public string? StoragePath { get; set; }
 
     /// <summary>
     /// Các bài nộp cho đề tự luận.
