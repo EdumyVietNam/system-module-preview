@@ -163,6 +163,9 @@ namespace Presentation.Context.CoreDBModelContext
 
         public DbSet<Report> Reports { get; set; }
 
+        public DbSet<CourseEssayAssignment> CourseEssayAssignments { get; set; }
+        public DbSet<CourseEssaySubmission> CourseEssaySubmissions { get; set; }
+
         /// <summary>Danh mục loại thông báo</summary>
         public DbSet<CAT_NotificationType> CAT_NotificationTypes { get; set; }
 
@@ -186,6 +189,34 @@ namespace Presentation.Context.CoreDBModelContext
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            builder.Entity<CourseEssayAssignment>(entity =>
+            {
+                entity.ToTable("CourseEssayAssignments", table => table.HasCheckConstraint(
+                    "CK_CourseEssayAssignments_PublicUrl", "length(trim(\"PublicUrl\")) > 0"));
+                entity.HasIndex(e => e.CourseId).IsUnique()
+                    .HasFilter("\"Status\" <> -1");
+                entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            builder.Entity<CourseEssaySubmission>(entity =>
+            {
+                entity.ToTable("CourseEssaySubmissions", table =>
+                {
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Url", "length(trim(\"SubmissionUrl\")) > 0");
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Score", "\"Score\" IS NULL OR (\"Score\" >= 0 AND \"Score\" <= 10)");
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Grading", "(\"GradingResult\" = 0 AND \"GradedBy\" IS NULL AND \"GradedAt\" IS NULL AND \"Score\" IS NULL) OR (\"GradingResult\" IN (1, 2) AND \"GradedBy\" IS NOT NULL AND \"GradedAt\" IS NOT NULL)");
+                });
+                entity.Property(e => e.GradingResult).HasDefaultValue(EssayGradingResult.Pending);
+                entity.HasIndex(e => new { e.AssignmentId, e.StudentId, e.CreatedAt });
+                entity.HasIndex(e => new { e.AssignmentId, e.GradingResult });
+                entity.HasOne(e => e.Assignment).WithMany(e => e.Submissions).HasForeignKey(e => e.AssignmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Student).WithMany().HasForeignKey(e => e.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Grader).WithMany().HasForeignKey(e => e.GradedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
             builder.Entity<Report>(entity =>
             {
                 entity.ToTable("Reports", table => table.HasCheckConstraint(
