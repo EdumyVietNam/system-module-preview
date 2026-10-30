@@ -30,6 +30,27 @@ namespace Presentation.Common.Constants
         Resolved = 1
     }
 
+    /// <summary>
+    /// Kết luận chấm bài tự luận.
+    /// </summary>
+    public enum EssayGradingResult
+    {
+        /// <summary>
+        /// Chưa được chấm.
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Đạt yêu cầu.
+        /// </summary>
+        Passed = 1,
+
+        /// <summary>
+        /// Không đạt yêu cầu.
+        /// </summary>
+        Failed = 2
+    }
+
     public enum BusinessStatus
     {
         Draft = 0,
