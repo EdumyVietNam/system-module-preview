@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Presentation.Context.Initialization;
 using Presentation.Model.Interfaces;
 using Presentation.Models;
+using Presentation.Common.Constants;
 
 namespace Presentation.Context.CoreDBModelContext
 {
@@ -160,6 +161,8 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Bình luận đánh giá đề thi</summary>
         public DbSet<ExamComment> ExamComments { get; set; }
 
+        public DbSet<Report> Reports { get; set; }
+
         /// <summary>Danh mục loại thông báo</summary>
         public DbSet<CAT_NotificationType> CAT_NotificationTypes { get; set; }
 
@@ -183,6 +186,21 @@ namespace Presentation.Context.CoreDBModelContext
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            builder.Entity<Report>(entity =>
+            {
+                entity.ToTable("Reports", table => table.HasCheckConstraint(
+                    "CK_Reports_ExactlyOneTarget",
+                    "(\"CourseId\" IS NOT NULL AND \"ExamId\" IS NULL) OR (\"CourseId\" IS NULL AND \"ExamId\" IS NOT NULL)"));
+                entity.Property(e => e.ReportStatus).HasDefaultValue(ReportStatus.Pending);
+                entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+                entity.HasIndex(e => new { e.CourseId, e.ReportStatus });
+                entity.HasIndex(e => new { e.ExamId, e.ReportStatus });
+                entity.HasIndex(e => new { e.ReportStatus, e.CreatedAt });
+                entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Resolver).WithMany().HasForeignKey(e => e.ResolvedBy).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Exam).WithMany().HasForeignKey(e => e.ExamId).OnDelete(DeleteBehavior.Restrict);
+            });
             Presentation.Context.Configurations.AiModelConfiguration.Configure(builder, Database.IsNpgsql());
 
             builder.Entity<NotificationOutbox>(entity =>
