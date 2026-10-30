@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="invalid_target" xml:space="preserve"><value>Provide exactly one positive courseId or examId.</value></data>
+  <data name="invalid_content" xml:space="preserve"><value>Report content must contain 1 to 5000 characters.</value></data>
+  <data name="invalid_note" xml:space="preserve"><value>Resolution note must contain 1 to 2000 characters.</value></data>
+  <data name="invalid_filter" xml:space="preserve"><value>Report pagination or filter is invalid.</value></data>
+  <data name="target_not_found" xml:space="preserve"><value>Course or exam was not found or is unavailable.</value></data>
+  <data name="access_denied" xml:space="preserve"><value>You do not have access to this course or exam.</value></data>
+  <data name="report_not_found" xml:space="preserve"><value>Report was not found.</value></data>
+  <data name="already_resolved" xml:space="preserve"><value>Report has already been resolved.</value></data>
+  <data name="internal_server_error" xml:space="preserve"><value>Internal server error. Please try again later.</value></data>
+</root>
