@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="interal_server_error" xml:space="preserve"><value>Đã xảy ra lỗi trong quá trình xử lý.</value></data>
+  <data name="invalid_request" xml:space="preserve"><value>Yêu cầu không hợp lệ.</value></data>
+  <data name="assignment_not_found" xml:space="preserve"><value>Không tìm thấy đề tự luận.</value></data>
+  <data name="course_not_eligible" xml:space="preserve"><value>Khóa học không tồn tại hoặc không đủ điều kiện cấp chứng chỉ.</value></data>
+  <data name="assignment_exists" xml:space="preserve"><value>Khóa học đã có đề tự luận.</value></data>
+  <data name="assignment_has_submissions" xml:space="preserve"><value>Không thể thay hoặc xóa đề đã có bài nộp.</value></data>
+  <data name="invalid_document_file" xml:space="preserve"><value>Định dạng tệp không hợp lệ.</value></data>
+  <data name="document_too_large" xml:space="preserve"><value>Tệp vượt quá dung lượng cho phép.</value></data>
+  <data name="upload_failed" xml:space="preserve"><value>Không thể tải đề tự luận lên. Vui lòng thử lại.</value></data>
+</root>
