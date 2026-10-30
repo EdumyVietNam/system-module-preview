@@ -192,7 +192,7 @@ namespace Presentation.Context.CoreDBModelContext
             builder.Entity<CourseEssayAssignment>(entity =>
             {
                 entity.ToTable("CourseEssayAssignments", table => table.HasCheckConstraint(
-                    "CK_CourseEssayAssignments_PublicUrl", "length(trim(\"PublicUrl\")) > 0"));
+                    "CK_CourseEssayAssignments_PublicUrl", "\"PublicUrl\" IS NULL OR length(trim(\"PublicUrl\")) > 0"));
                 entity.HasIndex(e => e.CourseId).IsUnique()
                     .HasFilter("\"Status\" <> -1");
                 entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId)
