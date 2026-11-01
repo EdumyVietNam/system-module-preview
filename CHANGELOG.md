@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.10.0...v4.11.0) (2026-11-01)
+
+
+### Features
+
+* add field hasEssay into course model ([ff32e16](https://github.com/EdumyVietNam/SystemManagementModule/commit/ff32e16026681270439a00bfeda3b784f91242ec))
+* **course:** add proposal endpoint for subject categories ([4326c38](https://github.com/EdumyVietNam/SystemManagementModule/commit/4326c38a9a89d497bfa5efdb9ba544413cea997a))
+* **course:** add proposed course repository query ([8d64105](https://github.com/EdumyVietNam/SystemManagementModule/commit/8d6410500ac4e6c3fddb7f79dfadee09ad0ccac7))
+
+
+### Bug Fixes
+
+* iform type ([c9dd8cf](https://github.com/EdumyVietNam/SystemManagementModule/commit/c9dd8cfefa0ef2ebfda6833061e5a5a051b63f0a))
+
 ## [4.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.9.0...v4.10.0) (2026-11-01)
 
 
