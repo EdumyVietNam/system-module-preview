@@ -23,6 +23,19 @@ namespace Presentation.SystemManagement.API.Tests;
 
 public sealed class FlatPaginationQueryTests
 {
+    [Fact]
+    public void ProposeAllowsAuthenticatedUsersWithoutOpeningManagementActions()
+    {
+        var controller = typeof(CourseController);
+        var authorize = Assert.Single(controller.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute), true)
+            .Cast<Microsoft.AspNetCore.Authorization.AuthorizeAttribute>());
+        Assert.Null(authorize.Policy);
+        foreach (var action in new[] { "GetActive", "Pagination", "GetById", "Delete" })
+            Assert.Equal(AuthorizePolicies.AdminOrMaintainer, Assert.Single(controller.GetMethod(action)!
+                .GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute), true)
+                .Cast<Microsoft.AspNetCore.Authorization.AuthorizeAttribute>()).Policy);
+    }
+
     [Theory]
     [InlineData(null, 3, 9003)]
     [InlineData(" LAP   TRINH ", 2, 9002)]

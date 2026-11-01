@@ -18,7 +18,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    [Authorize]
     public class CourseController : ControllerBase
     {
         private readonly ILogger<CourseController> _logger;
@@ -64,6 +64,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy tất cả khóa học đang hoạt động
         /// </summary>
         [HttpGet]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult GetActive()
         {
             try
@@ -95,6 +96,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy danh sách khóa học phân trang, hỗ trợ tìm kiếm theo từ khóa
         /// </summary>
         [HttpPost("[action]")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult Pagination([FromBody] PagingRequest request)
         {
             try
@@ -145,6 +147,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy thông tin chi tiết một khóa học
         /// </summary>
         [HttpGet("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult GetById(int id)
         {
             try
@@ -176,6 +179,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Chặn xóa nếu khóa học đã có học viên ghi danh hoặc đang bị tham chiếu.
         /// </summary>
         [HttpDelete("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Delete(int id)
         {
             try
