@@ -1869,6 +1869,150 @@ namespace Presentation.Context.Migrations
                     b.ToTable("CourseComments");
                 });
 
+            modelBuilder.Entity("Presentation.Models.CourseEssayAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PublicUrl")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StoragePath")
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" <> -1");
+
+                    b.ToTable("CourseEssayAssignments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseEssayAssignments_PublicUrl", "\"PublicUrl\" IS NULL OR length(trim(\"PublicUrl\")) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseEssaySubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssignmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("GradedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GradedBy")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("GradingNote")
+                        .HasColumnType("text");
+
+                    b.Property<int>("GradingResult")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<decimal?>("Score")
+                        .HasColumnType("decimal(4,2)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("SubmissionUrl")
+                        .IsRequired()
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GradedBy");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("AssignmentId", "GradingResult");
+
+                    b.HasIndex("AssignmentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseEssaySubmissions_OnePending")
+                        .HasFilter("\"GradingResult\" = 0 AND \"Status\" <> -1");
+
+                    b.HasIndex("AssignmentId", "StudentId", "CreatedAt");
+
+                    b.ToTable("CourseEssaySubmissions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseEssaySubmissions_Grading", "(\"GradingResult\" = 0 AND \"GradedBy\" IS NULL AND \"GradedAt\" IS NULL AND \"Score\" IS NULL) OR (\"GradingResult\" IN (1, 2) AND \"GradedBy\" IS NOT NULL AND \"GradedAt\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_CourseEssaySubmissions_Score", "\"Score\" IS NULL OR (\"Score\" >= 0 AND \"Score\" <= 10)");
+
+                            t.HasCheckConstraint("CK_CourseEssaySubmissions_Url", "length(trim(\"SubmissionUrl\")) > 0");
+                        });
+                });
+
             modelBuilder.Entity("Presentation.Models.CourseSection", b =>
                 {
                     b.Property<int>("Id")
@@ -2928,6 +3072,87 @@ namespace Presentation.Context.Migrations
                     b.ToTable("QuestionOptions");
                 });
 
+            modelBuilder.Entity("Presentation.Models.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ExamId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("ReportStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("ResolutionNote")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResolvedBy")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolvedBy");
+
+                    b.HasIndex("CourseId", "ReportStatus");
+
+                    b.HasIndex("ExamId", "ReportStatus");
+
+                    b.HasIndex("ReportStatus", "CreatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("Reports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_ExactlyOneTarget", "(\"CourseId\" IS NOT NULL AND \"ExamId\" IS NULL) OR (\"CourseId\" IS NULL AND \"ExamId\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Presentation.Models.Resource", b =>
                 {
                     b.Property<int>("Id")
@@ -3948,6 +4173,43 @@ namespace Presentation.Context.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Presentation.Models.CourseEssayAssignment", b =>
+                {
+                    b.HasOne("Presentation.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseEssaySubmission", b =>
+                {
+                    b.HasOne("Presentation.Models.CourseEssayAssignment", "Assignment")
+                        .WithMany("Submissions")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Grader")
+                        .WithMany()
+                        .HasForeignKey("GradedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("Grader");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("Presentation.Models.CourseSection", b =>
                 {
                     b.HasOne("Presentation.Models.Course", "Course")
@@ -4214,6 +4476,38 @@ namespace Presentation.Context.Migrations
                         .IsRequired();
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("Presentation.Models.Report", b =>
+                {
+                    b.HasOne("Presentation.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.Exam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "Resolver")
+                        .WithMany()
+                        .HasForeignKey("ResolvedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Presentation.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Resolver");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Presentation.Models.Resource", b =>
@@ -4723,6 +5017,11 @@ namespace Presentation.Context.Migrations
             modelBuilder.Entity("Presentation.Models.CourseComment", b =>
                 {
                     b.Navigation("Replies");
+                });
+
+            modelBuilder.Entity("Presentation.Models.CourseEssayAssignment", b =>
+                {
+                    b.Navigation("Submissions");
                 });
 
             modelBuilder.Entity("Presentation.Models.CourseSection", b =>

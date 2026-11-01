@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Presentation.Context.Initialization;
 using Presentation.Model.Interfaces;
 using Presentation.Models;
+using Presentation.Common.Constants;
 
 namespace Presentation.Context.CoreDBModelContext
 {
@@ -160,6 +161,11 @@ namespace Presentation.Context.CoreDBModelContext
         /// <summary>Bình luận đánh giá đề thi</summary>
         public DbSet<ExamComment> ExamComments { get; set; }
 
+        public DbSet<Report> Reports { get; set; }
+
+        public DbSet<CourseEssayAssignment> CourseEssayAssignments { get; set; }
+        public DbSet<CourseEssaySubmission> CourseEssaySubmissions { get; set; }
+
         /// <summary>Danh mục loại thông báo</summary>
         public DbSet<CAT_NotificationType> CAT_NotificationTypes { get; set; }
 
@@ -183,6 +189,52 @@ namespace Presentation.Context.CoreDBModelContext
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            builder.Entity<CourseEssayAssignment>(entity =>
+            {
+                entity.ToTable("CourseEssayAssignments", table => table.HasCheckConstraint(
+                    "CK_CourseEssayAssignments_PublicUrl", "\"PublicUrl\" IS NULL OR length(trim(\"PublicUrl\")) > 0"));
+                entity.HasIndex(e => e.CourseId).IsUnique()
+                    .HasFilter("\"Status\" <> -1");
+                entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            builder.Entity<CourseEssaySubmission>(entity =>
+            {
+                entity.ToTable("CourseEssaySubmissions", table =>
+                {
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Url", "length(trim(\"SubmissionUrl\")) > 0");
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Score", "\"Score\" IS NULL OR (\"Score\" >= 0 AND \"Score\" <= 10)");
+                    table.HasCheckConstraint("CK_CourseEssaySubmissions_Grading", "(\"GradingResult\" = 0 AND \"GradedBy\" IS NULL AND \"GradedAt\" IS NULL AND \"Score\" IS NULL) OR (\"GradingResult\" IN (1, 2) AND \"GradedBy\" IS NOT NULL AND \"GradedAt\" IS NOT NULL)");
+                });
+                entity.Property(e => e.GradingResult).HasDefaultValue(EssayGradingResult.Pending);
+                entity.HasIndex(e => new { e.AssignmentId, e.StudentId, e.CreatedAt });
+                entity.HasIndex(e => new { e.AssignmentId, e.StudentId })
+                    .IsUnique().HasDatabaseName("UX_CourseEssaySubmissions_OnePending")
+                    .HasFilter("\"GradingResult\" = 0 AND \"Status\" <> -1");
+                entity.HasIndex(e => new { e.AssignmentId, e.GradingResult });
+                entity.HasOne(e => e.Assignment).WithMany(e => e.Submissions).HasForeignKey(e => e.AssignmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Student).WithMany().HasForeignKey(e => e.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Grader).WithMany().HasForeignKey(e => e.GradedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+            builder.Entity<Report>(entity =>
+            {
+                entity.ToTable("Reports", table => table.HasCheckConstraint(
+                    "CK_Reports_ExactlyOneTarget",
+                    "(\"CourseId\" IS NOT NULL AND \"ExamId\" IS NULL) OR (\"CourseId\" IS NULL AND \"ExamId\" IS NOT NULL)"));
+                entity.Property(e => e.ReportStatus).HasDefaultValue(ReportStatus.Pending);
+                entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+                entity.HasIndex(e => new { e.CourseId, e.ReportStatus });
+                entity.HasIndex(e => new { e.ExamId, e.ReportStatus });
+                entity.HasIndex(e => new { e.ReportStatus, e.CreatedAt });
+                entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Resolver).WithMany().HasForeignKey(e => e.ResolvedBy).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Exam).WithMany().HasForeignKey(e => e.ExamId).OnDelete(DeleteBehavior.Restrict);
+            });
             Presentation.Context.Configurations.AiModelConfiguration.Configure(builder, Database.IsNpgsql());
 
             builder.Entity<NotificationOutbox>(entity =>

@@ -14,6 +14,43 @@ namespace Presentation.Common.Constants
         Active = 1
     }
 
+    /// <summary>
+    /// Trạng thái xử lý báo cáo khóa học hoặc đề thi.
+    /// </summary>
+    public enum ReportStatus
+    {
+        /// <summary>
+        /// Đang chờ xử lý.
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Đã xử lý.
+        /// </summary>
+        Resolved = 1
+    }
+
+    /// <summary>
+    /// Kết luận chấm bài tự luận.
+    /// </summary>
+    public enum EssayGradingResult
+    {
+        /// <summary>
+        /// Chưa được chấm.
+        /// </summary>
+        Pending = 0,
+
+        /// <summary>
+        /// Đạt yêu cầu.
+        /// </summary>
+        Passed = 1,
+
+        /// <summary>
+        /// Không đạt yêu cầu.
+        /// </summary>
+        Failed = 2
+    }
+
     public enum BusinessStatus
     {
         Draft = 0,
