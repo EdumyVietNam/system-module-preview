@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.10.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.9.0...v4.10.0) (2026-11-01)
+
+
+### Features
+
+* **database:** add migration for course and exam reports ([4297452](https://github.com/EdumyVietNam/SystemManagementModule/commit/42974528bc1a56b150d5e40a1b3cd550eb149041))
+* **database:** add migration for course essay certification ([c104005](https://github.com/EdumyVietNam/SystemManagementModule/commit/c10400519203729d906a29c8b2f3735433f54b9f))
+* **database:** add migration to allow essay assignment draft ([4cacb50](https://github.com/EdumyVietNam/SystemManagementModule/commit/4cacb50690159d274aeea4a98d3421cba3f64dbd))
+* **database:** add migration to prevent concurrent pending essay submissions ([a43aec2](https://github.com/EdumyVietNam/SystemManagementModule/commit/a43aec23793f9feebab41d3cecf7ec19564191a9))
+* **essay:** add course essay assignment and submission models ([abb01f4](https://github.com/EdumyVietNam/SystemManagementModule/commit/abb01f4c7f2208ea4aae282246861f1784b0ce13))
+* **essay:** add course essay submission controller skeleton ([091ac86](https://github.com/EdumyVietNam/SystemManagementModule/commit/091ac864c5809da132f67571e2e4fb2cc2b09a0a))
+* **essay:** add DTOs, view model and mapping for course essay assignment ([df34fc5](https://github.com/EdumyVietNam/SystemManagementModule/commit/df34fc53c0cb7a6d10b616cff312c81589bdf444))
+* **essay:** add DTOs, view model and mapping for course essay submission ([845042a](https://github.com/EdumyVietNam/SystemManagementModule/commit/845042ac70a943758235ff2011da79a703b8384c))
+* **essay:** add EssayGradingResult enum ([c653cd3](https://github.com/EdumyVietNam/SystemManagementModule/commit/c653cd3929800c9d15b8166687633abb1e61f36c))
+* **essay:** add localization resources for course essay assignment ([6ab6edf](https://github.com/EdumyVietNam/SystemManagementModule/commit/6ab6edf788741008573abe53618ea1fb7518ac02))
+* **essay:** add localization resources for course essay submission ([cbee7e2](https://github.com/EdumyVietNam/SystemManagementModule/commit/cbee7e2825b99abe56f8866fd82729990e3ae1d1))
+* **essay:** configure essay entities in ApplicationDbContext ([b37de89](https://github.com/EdumyVietNam/SystemManagementModule/commit/b37de89f70c82473dd07b0c76d332198b4a698be))
+* **essay:** implement course essay assignment controller endpoints ([dc5b512](https://github.com/EdumyVietNam/SystemManagementModule/commit/dc5b512d42cf295f92aca32cb2df92ec198824e7))
+* **essay:** implement course essay submission controller endpoints ([c01909a](https://github.com/EdumyVietNam/SystemManagementModule/commit/c01909a8a4d804cd7a08afe138d99690c8cc5abd))
+* **essay:** update CourseEssayAssignment model to support drafts ([f9e8184](https://github.com/EdumyVietNam/SystemManagementModule/commit/f9e8184cbf7b8f51c17d1e8158a0de431a4f2dd6))
+* **report:** add Report entity model ([2cbcc51](https://github.com/EdumyVietNam/SystemManagementModule/commit/2cbcc5117db6089c1a193337fcbdb75d3e177d49))
+* **report:** add ReportStatus enum ([f1af4dd](https://github.com/EdumyVietNam/SystemManagementModule/commit/f1af4dd486db8bf35273a65b98f4197aa59278aa))
+* **report:** configure Report entity in ApplicationDbContext ([c30f601](https://github.com/EdumyVietNam/SystemManagementModule/commit/c30f601c4727b6a2a54cee85870e3b413e052f54))
+* **report:** implement course and exam reporting APIs with admin resolution ([878f509](https://github.com/EdumyVietNam/SystemManagementModule/commit/878f5095f0355217d42585f19b5fc9431d867e24))
+
 ## [4.9.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.8.0...v4.9.0) (2026-10-28)
 
 
