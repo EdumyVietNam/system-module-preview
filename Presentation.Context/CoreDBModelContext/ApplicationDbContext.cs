@@ -396,6 +396,8 @@ namespace Presentation.Context.CoreDBModelContext
             builder.Entity<Course>(entity =>
             {
                 entity.Property(e => e.HasCertificate).HasDefaultValue(false);
+                // Gửi cả null khi được gán rõ; default false vẫn áp dụng cho INSERT bỏ qua cột.
+                entity.Property(e => e.HasEssay).HasDefaultValue(false).ValueGeneratedNever();
                 entity.HasIndex(e => e.CourseTypeId);
                 entity.HasIndex(e => e.CreatorId);
                 entity.HasIndex(e => e.TagId);
