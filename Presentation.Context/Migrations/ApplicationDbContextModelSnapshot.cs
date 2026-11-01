@@ -1899,7 +1899,6 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("varchar(255)");
 
                     b.Property<string>("PublicUrl")
-                        .IsRequired()
                         .HasColumnType("varchar(1000)");
 
                     b.Property<int?>("SortOrder")
@@ -1907,6 +1906,9 @@ namespace Presentation.Context.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<string>("StoragePath")
+                        .HasColumnType("varchar(1000)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1919,7 +1921,7 @@ namespace Presentation.Context.Migrations
 
                     b.ToTable("CourseEssayAssignments", null, t =>
                         {
-                            t.HasCheckConstraint("CK_CourseEssayAssignments_PublicUrl", "length(trim(\"PublicUrl\")) > 0");
+                            t.HasCheckConstraint("CK_CourseEssayAssignments_PublicUrl", "\"PublicUrl\" IS NULL OR length(trim(\"PublicUrl\")) > 0");
                         });
                 });
 
@@ -1993,6 +1995,11 @@ namespace Presentation.Context.Migrations
                     b.HasIndex("StudentId");
 
                     b.HasIndex("AssignmentId", "GradingResult");
+
+                    b.HasIndex("AssignmentId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CourseEssaySubmissions_OnePending")
+                        .HasFilter("\"GradingResult\" = 0 AND \"Status\" <> -1");
 
                     b.HasIndex("AssignmentId", "StudentId", "CreatedAt");
 

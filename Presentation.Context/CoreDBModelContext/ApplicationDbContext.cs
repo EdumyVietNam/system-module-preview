@@ -192,7 +192,7 @@ namespace Presentation.Context.CoreDBModelContext
             builder.Entity<CourseEssayAssignment>(entity =>
             {
                 entity.ToTable("CourseEssayAssignments", table => table.HasCheckConstraint(
-                    "CK_CourseEssayAssignments_PublicUrl", "length(trim(\"PublicUrl\")) > 0"));
+                    "CK_CourseEssayAssignments_PublicUrl", "\"PublicUrl\" IS NULL OR length(trim(\"PublicUrl\")) > 0"));
                 entity.HasIndex(e => e.CourseId).IsUnique()
                     .HasFilter("\"Status\" <> -1");
                 entity.HasOne(e => e.Course).WithMany().HasForeignKey(e => e.CourseId)
@@ -209,6 +209,9 @@ namespace Presentation.Context.CoreDBModelContext
                 });
                 entity.Property(e => e.GradingResult).HasDefaultValue(EssayGradingResult.Pending);
                 entity.HasIndex(e => new { e.AssignmentId, e.StudentId, e.CreatedAt });
+                entity.HasIndex(e => new { e.AssignmentId, e.StudentId })
+                    .IsUnique().HasDatabaseName("UX_CourseEssaySubmissions_OnePending")
+                    .HasFilter("\"GradingResult\" = 0 AND \"Status\" <> -1");
                 entity.HasIndex(e => new { e.AssignmentId, e.GradingResult });
                 entity.HasOne(e => e.Assignment).WithMany(e => e.Submissions).HasForeignKey(e => e.AssignmentId)
                     .OnDelete(DeleteBehavior.Restrict);
