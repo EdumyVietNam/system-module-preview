@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Linq;
 using AutoMapper;
 using CommonLibrary.Interfaces;
@@ -18,7 +19,7 @@ namespace Presentation.SystemManagement.API.Controllers
 
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
+    [Authorize]
     public class CourseController : ControllerBase
     {
         private readonly ILogger<CourseController> _logger;
@@ -64,6 +65,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy tất cả khóa học đang hoạt động
         /// </summary>
         [HttpGet]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult GetActive()
         {
             try
@@ -95,6 +97,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy danh sách khóa học phân trang, hỗ trợ tìm kiếm theo từ khóa
         /// </summary>
         [HttpPost("[action]")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult Pagination([FromBody] PagingRequest request)
         {
             try
@@ -145,6 +148,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Lấy thông tin chi tiết một khóa học
         /// </summary>
         [HttpGet("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public IActionResult GetById(int id)
         {
             try
@@ -176,6 +180,7 @@ namespace Presentation.SystemManagement.API.Controllers
         /// Chặn xóa nếu khóa học đã có học viên ghi danh hoặc đang bị tham chiếu.
         /// </summary>
         [HttpDelete("{id}")]
+        [Authorize(Policy = AuthorizePolicies.AdminOrMaintainer)]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -219,6 +224,48 @@ namespace Presentation.SystemManagement.API.Controllers
             catch (Exception e)
             {
                 _logger.LogError(e.Message);
+                return StatusCode(500, _localizer["interal_server_error"].Value);
+            }
+        }
+
+        /// <summary>
+        /// Đề xuất random danh sách 7 khóa học ngãu nhiên thuộc danh mục môn học.
+        /// Không lấy những khóa học đã mua/trong giỏ hàng
+        /// </summary>
+        /// <param name="subjectCategoryId"></param>
+        /// <returns></returns>
+        [HttpGet("[action]/{subjectCategoryId:int}")]
+        public async Task<IActionResult> Propose(int subjectCategoryId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+            try
+            {
+                var items = await _courseService.GetProposedAsync(subjectCategoryId, userId);
+                var views = _mapper.Map<List<CourseVM>>(items);
+                var ids = items.Select(x => x.Id).ToList();
+                var counts = await _examService.GetMany(x => x.CourseId.HasValue && ids.Contains(x.CourseId.Value)
+                        && x.Status == GeneralStatus.Active).AsNoTracking()
+                    .GroupBy(x => x.CourseId!.Value).Select(x => new { CourseId = x.Key, Count = x.Count() })
+                    .ToDictionaryAsync(x => x.CourseId, x => x.Count);
+                foreach (var view in views)
+                {
+                    view.Sections = new List<CourseSectionVM>();
+                    view.TotalExams = counts.GetValueOrDefault(view.Id);
+                }
+                return Ok(views);
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(_localizer[exception.Message].Value);
+            }
+            catch (KeyNotFoundException exception)
+            {
+                return NotFound(_localizer[exception.Message].Value);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Could not propose courses for subject category {SubjectCategoryId}", subjectCategoryId);
                 return StatusCode(500, _localizer["interal_server_error"].Value);
             }
         }

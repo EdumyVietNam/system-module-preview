@@ -33,6 +33,11 @@ namespace Presentation.Models
         public bool HasCertificate { get; set; } = false;
 
         /// <summary>
+        /// Khóa học có bài kiểm tra tự luận hay không; null khi chưa xác định.
+        /// </summary>
+        public bool? HasEssay { get; set; } = false;
+
+        /// <summary>
         /// URL ảnh thumbnail đại diện khóa học
         /// </summary>
         [Column(TypeName = "varchar(500)")]

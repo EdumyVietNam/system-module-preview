@@ -177,8 +177,9 @@ public sealed class CourseEssayAssignmentController : ControllerBase
     /// Upload hoặc thay tệp đề khi chưa có bài nộp.
     /// </summary>
     [HttpPost("{id:int}/upload")]
+    [Consumes("multipart/form-data")]
     [Authorize(Policy = AuthorizePolicies.InstructorOnly)]
-    public async Task<IActionResult> UploadEssay(int id, [FromForm] IFormFile file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadEssay(int id, IFormFile file, CancellationToken cancellationToken)
     {
         string? uploadedPath = null;
         try

@@ -52,4 +52,6 @@
   <data name="course_is_inuse" xml:space="preserve">
     <value>Cannot disable a course that has enrolled students or related constraints.</value>
   </data>
+  <data name="subject_category_not_found" xml:space="preserve"><value>Active subject category not found.</value></data>
+  <data name="subject_category_parent_invalid" xml:space="preserve"><value>The subject category tree must have at most two levels.</value></data>
 </root>

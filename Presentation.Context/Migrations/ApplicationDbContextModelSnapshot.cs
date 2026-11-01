@@ -1740,6 +1740,11 @@ namespace Presentation.Context.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool?>("HasEssay")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .ValueGeneratedNever();
+
                     b.Property<bool?>("IsDefault")
                         .HasColumnType("boolean");
 
