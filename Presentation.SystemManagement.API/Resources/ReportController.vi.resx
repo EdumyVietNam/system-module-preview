@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="invalid_target" xml:space="preserve"><value>Chỉ truyền một courseId hoặc examId là số dương.</value></data>
+  <data name="invalid_content" xml:space="preserve"><value>Nội dung báo cáo phải có từ 1 đến 5000 ký tự.</value></data>
+  <data name="invalid_note" xml:space="preserve"><value>Ghi chú xử lý phải có từ 1 đến 2000 ký tự.</value></data>
+  <data name="invalid_filter" xml:space="preserve"><value>Thông tin phân trang hoặc bộ lọc báo cáo không hợp lệ.</value></data>
+  <data name="target_not_found" xml:space="preserve"><value>Không tìm thấy khóa học hoặc đề thi khả dụng.</value></data>
+  <data name="access_denied" xml:space="preserve"><value>Bạn không có quyền truy cập khóa học hoặc đề thi này.</value></data>
+  <data name="report_not_found" xml:space="preserve"><value>Không tìm thấy báo cáo.</value></data>
+  <data name="already_resolved" xml:space="preserve"><value>Báo cáo đã được xử lý.</value></data>
+  <data name="internal_server_error" xml:space="preserve"><value>Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.</value></data>
+</root>
