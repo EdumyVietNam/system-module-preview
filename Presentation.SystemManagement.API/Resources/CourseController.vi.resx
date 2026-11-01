@@ -52,4 +52,6 @@
   <data name="course_is_inuse" xml:space="preserve">
     <value>Không thể vô hiệu hóa khóa học đang có sinh viên tham gia hoặc dữ liệu ràng buộc.</value>
   </data>
+  <data name="subject_category_not_found" xml:space="preserve"><value>Không tìm thấy danh mục môn học đang hoạt động.</value></data>
+  <data name="subject_category_parent_invalid" xml:space="preserve"><value>Cây danh mục môn học không đúng cấu trúc hai cấp.</value></data>
 </root>

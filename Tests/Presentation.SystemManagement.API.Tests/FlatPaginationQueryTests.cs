@@ -37,6 +37,50 @@ public sealed class FlatPaginationQueryTests
     }
 
     [Theory]
+    [InlineData(9100)]
+    [InlineData(9101)]
+    public async Task ProposeIncludesSiblingCategoryAndExcludesPurchasedAndCart(int categoryId)
+    {
+        await using var test = await Fixture.Create();
+        test.Db.CAT_SubjectCategories.AddRange(
+            new CAT_SubjectCategory { Id = 9100, Code = "it", Name = "IT" },
+            new CAT_SubjectCategory { Id = 9101, Code = "ai", Name = "AI", ParentId = 9100 },
+            new CAT_SubjectCategory { Id = 9102, Code = "web", Name = "Web", ParentId = 9100 });
+        foreach (var course in test.Db.Courses)
+        {
+            course.SubjectCategoryId = course.Id == 9003 ? 9102 : 9101;
+            course.BusinessStatus = BusinessStatus.Published;
+        }
+        test.Db.Enrollments.AddRange(
+            new Enrollment { CourseId = 9001, UserId = "query-owner", Status = GeneralStatus.Active },
+            new Enrollment { CourseId = 9002, UserId = "query-owner", Status = GeneralStatus.InActive });
+        await test.Db.SaveChangesAsync();
+        test.Db.ChangeTracker.Clear();
+        test.Commands.Sql.Clear();
+        test.Commands.CaptureAsync = true;
+        var repository = new Presentation.Repository.Repositories.CourseRepository(test.Db);
+        var result = await repository.GetProposedAsync(categoryId, "query-owner");
+        Assert.Equal(9003, Assert.Single(result).Id);
+        Assert.Contains(test.Commands.Sql, sql => sql.Contains("LIMIT") && sql.Contains("random", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(test.Db.ChangeTracker.Entries<Course>());
+    }
+
+    [Fact]
+    public async Task ProposeLimitsToSevenUniqueCourses()
+    {
+        await using var test = await Fixture.Create();
+        test.Db.CAT_SubjectCategories.Add(new CAT_SubjectCategory { Id = 9100, Code = "it", Name = "IT" });
+        for (var id = 9200; id < 9212; id++)
+            test.Db.Courses.Add(new Course { Id = id, Title = "Course", CourseTypeId = 9001,
+                CreatorId = "query-owner", SubjectCategoryId = 9100, BusinessStatus = BusinessStatus.Published });
+        await test.Db.SaveChangesAsync();
+        var result = await new Presentation.Repository.Repositories.CourseRepository(test.Db)
+            .GetProposedAsync(9100, "query-owner");
+        Assert.Equal(7, result.Count);
+        Assert.Equal(7, result.Select(x => x.Id).Distinct().Count());
+    }
+
+    [Theory]
     [InlineData(null, 3, 9003)]
     [InlineData(" LAP   TRINH ", 2, 9002)]
     [InlineData("không tồn tại", 0, 0)]
@@ -114,6 +158,13 @@ public sealed class FlatPaginationQueryTests
     private sealed class Commands : DbCommandInterceptor
     {
         public List<string> Sql { get; } = [];
+        public bool CaptureAsync { get; set; }
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (CaptureAsync) Sql.Add(command.CommandText);
+            return ValueTask.FromResult(result);
+        }
         public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData,
             InterceptionResult<DbDataReader> result) { Sql.Add(command.CommandText); return result; }
     }
