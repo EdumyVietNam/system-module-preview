@@ -65,7 +65,7 @@ public sealed class CourseEssaySubmissionController : ControllerBase
     {
         try
         {
-            var submission = _submissions.GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted).FirstOrDefault();
+            var submission = _submissions.GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted).Include(x => x.Student).Include(x => x.Assignment).FirstOrDefault();
             if (submission is null) return NotFound(_localizer["submission_not_found"].Value);
             var assignment = FindAssignment(submission.AssignmentId);
             if (assignment is null) return NotFound(_localizer["assignment_not_found"].Value);
@@ -123,7 +123,7 @@ public sealed class CourseEssaySubmissionController : ControllerBase
             _submissions.Add(submission);
             _submissions.SaveChanges();
             uploadedPath = null;
-            return CreatedAtAction(nameof(GetById), new { id = submission.Id }, _mapper.Map<CourseEssaySubmissionVM>(submission));
+            return CreatedAtAction(nameof(GetById), new { id = submission.Id }, _mapper.Map<CourseEssaySubmissionVM>(ReadSubmission(submission.Id)));
         }
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException postgres
             && postgres.SqlState == PostgresErrorCodes.UniqueViolation)
@@ -206,7 +206,7 @@ public sealed class CourseEssaySubmissionController : ControllerBase
         {
             if (request is null || request.GradingResult is not (EssayGradingResult.Passed or EssayGradingResult.Failed)
                 || request.Score is < 0 or > 10) return BadRequest(_localizer["invalid_grade"].Value);
-            var submission = _submissions.GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted).FirstOrDefault();
+            var submission = _submissions.GetMany(x => x.Id == id && x.Status != GeneralStatus.Deleted).Include(x => x.Student).Include(x => x.Assignment).FirstOrDefault();
             if (submission is null) return NotFound(_localizer["submission_not_found"].Value);
             var assignment = FindAssignment(submission.AssignmentId);
             if (assignment is null) return NotFound(_localizer["assignment_not_found"].Value);
@@ -225,7 +225,7 @@ public sealed class CourseEssaySubmissionController : ControllerBase
                     .SetProperty(x => x.GradedAt, gradedAt)
                     .SetProperty(x => x.UpdatedAt, gradedAt));
             if (changed == 0) return Conflict(_localizer["already_graded"].Value);
-            var graded = _submissions.GetMany(x => x.Id == id).AsNoTracking().First();
+            var graded = ReadSubmission(id);
             return Ok(_mapper.Map<CourseEssaySubmissionVM>(graded));
         }
         catch (Exception exception)
@@ -234,6 +234,9 @@ public sealed class CourseEssaySubmissionController : ControllerBase
             return ServerError();
         }
     }
+
+    private CourseEssaySubmission ReadSubmission(int id) => _submissions.GetMany(x => x.Id == id)
+        .AsNoTracking().Include(x => x.Student).Include(x => x.Assignment).First();
 
     private CourseEssayAssignment? FindAssignment(int id) => _assignments.GetMany(x => x.Id == id
         && x.Status != GeneralStatus.Deleted).FirstOrDefault();
@@ -250,7 +253,7 @@ public sealed class CourseEssaySubmissionController : ControllerBase
     {
         Records = _mapper.Map<List<CourseEssaySubmissionVM>>(query.OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id).Skip((request.PageNumber - 1) * request.PageSize)
-            .Take(request.PageSize).ToList()),
+            .Take(request.PageSize).Include(x => x.Student).Include(x => x.Assignment).ToList()),
         TotalRecords = query.Count(),
         PageNumber = request.PageNumber
     };
