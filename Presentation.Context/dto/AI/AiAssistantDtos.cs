@@ -52,7 +52,7 @@ public sealed class AiAssistantResponse
 
     /// <summary>
     /// Căn cứ của câu trả lời.
-    /// Một trong các giá trị: course, model_knowledge hoặc course_and_model_knowledge.
+    /// Một trong các giá trị: course, model_knowledge, course_and_model_knowledge hoặc out_of_scope.
     /// </summary>
     public string AnswerBasis { get; set; } = string.Empty;
 
@@ -63,7 +63,7 @@ public sealed class AiAssistantResponse
 }
 
 /// <summary>
-/// Lịch sử tối đa năm cặp hỏi–đáp của user trong một khóa học.
+/// Lịch sử tối đa 100 cặp hỏi–đáp của user trong một khóa học.
 /// </summary>
 public sealed class AiAssistantHistoryResponse
 {
@@ -189,7 +189,7 @@ public sealed class AiModuleAnswerResponse
 
     /// <summary>
     /// Căn cứ của câu trả lời.
-    /// Một trong các giá trị: course, model_knowledge hoặc course_and_model_knowledge.
+    /// Một trong các giá trị: course, model_knowledge, course_and_model_knowledge hoặc out_of_scope.
     /// </summary>
     public string AnswerBasis { get; set; } = string.Empty;
 
