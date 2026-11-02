@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.12.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.11.0...v4.12.0) (2026-11-02)
+
+
+### Features
+
+* **ai:** add migration for out_of_scope answer basis constraint ([6633698](https://github.com/EdumyVietNam/SystemManagementModule/commit/66336984856e8531ced09c0cfe615d76b0dddd23))
+* **ai:** allow out_of_scope in chat history check constraint ([c41734c](https://github.com/EdumyVietNam/SystemManagementModule/commit/c41734ce64612a450ba1d5e9e77788d9325a6a87))
+* **essay:** include student and assignment details in submission responses ([40ce87b](https://github.com/EdumyVietNam/SystemManagementModule/commit/40ce87bdf2adde986dd91f3e5b6c03ea468c9422))
+
 ## [4.11.0](https://github.com/EdumyVietNam/SystemManagementModule/compare/v4.10.0...v4.11.0) (2026-11-01)
 
 
