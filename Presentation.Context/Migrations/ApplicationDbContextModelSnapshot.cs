@@ -235,7 +235,7 @@ namespace Presentation.Context.Migrations
                         {
                             t.HasCheckConstraint("ck_chat_history_answer", "length(btrim(answer)) > 0");
 
-                            t.HasCheckConstraint("ck_chat_history_basis", "answer_basis IN ('course','model_knowledge','course_and_model_knowledge')");
+                            t.HasCheckConstraint("ck_chat_history_basis", "answer_basis IN ('course','model_knowledge','course_and_model_knowledge','out_of_scope')");
 
                             t.HasCheckConstraint("ck_chat_history_question", "length(btrim(question)) > 0");
                         });

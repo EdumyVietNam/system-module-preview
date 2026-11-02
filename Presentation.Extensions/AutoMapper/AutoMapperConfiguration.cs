@@ -126,7 +126,10 @@ namespace Presentation.Extensions.AutoMapper
                 .ForMember(dest => dest.ApplicationType, opt => opt.Ignore());
             CreateMap<Course, CourseVM>().ReverseMap();
             CreateMap<CourseEssayAssignment, CourseEssayAssignmentVM>();
-            CreateMap<CourseEssaySubmission, CourseEssaySubmissionVM>();
+            CreateMap<CourseEssaySubmission, CourseEssaySubmissionVM>()
+                .ForMember(d => d.StudentName, o => o.MapFrom(s => s.Student != null ? s.Student.FullName : null))
+                .ForMember(d => d.StudentEmail, o => o.MapFrom(s => s.Student != null ? s.Student.Email : null))
+                .ForMember(d => d.AssignmentName, o => o.MapFrom(s => s.Assignment != null ? s.Assignment.Name : null));
             CreateMap<Course, EnrollmentCourseVM>()
                 .ForMember(dest => dest.CourseId, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.TotalExams, opt => opt.Ignore())
