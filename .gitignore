@@ -42,3 +42,7 @@ migration.prod.md
 *.swo
 *.swn
 *.lscache
+
+# Local secrets
+**/appsettings.Development.json
+**/appsettings.*.local.json

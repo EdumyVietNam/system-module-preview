@@ -57,3 +57,7 @@ Desktop.ini
 # Docker
 Dockerfile
 .dockerignore
+
+# Local secrets
+**/appsettings.Development.json
+**/appsettings.*.local.json

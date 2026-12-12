@@ -1,0 +1,40 @@
+{
+    "Logging": {
+        "LogLevel": {
+            "Default": "Information",
+            "Microsoft.AspNetCore": "Warning"
+        }
+    },
+    "ConnectionStrings": {
+        "DbConnection": ""
+    },
+    "Jwt": {
+        "SecretKey": "",
+        "Issuer": "Edumy.AuthenticationModule",
+        "Audience": "Edumy.API",
+        "AccessTokenExpirationMinutes": 15000,
+        "RefreshTokenExpirationDays": 7,
+        "ClockSkewMinutes": 5
+    },
+    "Supabase": {
+        "Url": "https://lcmfxwrdauvzcoziyhjm.supabase.co",
+        "Key": "",
+        "BucketName": "edumy.nhathungdev",
+        "SystemAssetUrl": "private",
+        "UserAssetUrl": "public",
+        "baseImage": "images",
+        "baseFile": "files",
+        "baseVideo": "videos",
+        "MaxDocumentBytes": 20971520
+    },
+    "Cors": {
+        "AllowedOrigins": ["http://localhost:5173", "http://localhost:5011"]
+    },
+    "AiModule": {
+        "BaseUrl": "http://localhost:5011",
+        "ServiceKey": "",
+        "AccessClientId": "",
+        "AccessClientSecret": "",
+        "TimeoutSeconds": 60
+    }
+}
