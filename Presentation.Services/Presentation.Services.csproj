@@ -6,7 +6,6 @@
     <ProjectReference Include="..\Presentation.Common\Presentation.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.1.1" />
     <PackageReference Include="Google.Apis.Auth" Version="1.75.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.11" />
     <PackageReference Include="supabase-csharp" Version="0.16.2" />
