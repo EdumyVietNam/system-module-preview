@@ -64,7 +64,7 @@ Run API:
 dotnet run --project Presentation.SystemManagement.API/Presentation.SystemManagement.API.csproj
 ```
 
-Swagger được bật trong pipeline hiện tại. Sau khi chạy, mở Swagger theo URL mà `dotnet run` in ra, thường là:
+Swagger được bật trong pipeline hiện tại. Sau khi chạy, mở Swagger theo URL mà `dotnet run` in ra:
 
 ```text
 https://localhost:<port>/swagger
@@ -101,33 +101,6 @@ CommonLibrary (standalone, shared utilities)
 | Swashbuckle.AspNetCore            | 10.2.2  | Swagger/OpenAPI        |
 | Microsoft.AspNetCore.Localization | 2.3.11  | Đa ngôn ngữ            |
 
-## Chức năng dự kiến
-
-Module sẽ triển khai các chức năng sau:
-
-| Chức năng            | Mô tả                                                        |
-| -------------------- | ------------------------------------------------------------ |
-| Quản lý người dùng   | Xem, tìm kiếm, khóa/mở khóa tài khoản                        |
-| Phê duyệt giảng viên | Workflow: Gửi yêu cầu → Xét duyệt → Approve/Reject kèm lý do |
-| CRUD danh mục        | Tạo/sửa/xóa danh mục khóa học, tags                          |
-| Admin Dashboard      | Biểu đồ tổng quan: số người dùng, khóa học, doanh thu        |
-| Nhật ký hoạt động    | Audit log: ghi lại toàn bộ thao tác quan trọng               |
-| Phân quyền RBAC      | Thiết lập quyền chi tiết cho từng vai trò                    |
-| Cấu hình hệ thống    | API config, backup settings, tham số vận hành                |
-
-### Workflow phê duyệt giảng viên
-
-``` text
-Học viên               System                 Admin
-  │                      │                      │
-  │── Yêu cầu nâng cấp ──│                      │
-  │   (kèm hồ sơ)        │── Thông báo ─────────│
-  │                      │                      │
-  │                      │◄── Duyệt/Từ chối ────│
-  │                      │                      │
-  │◄── Thông báo kết quả─│                      │
-  │   (Approved/Rejected)│                      │
-```
 
 ## Quy ước phát triển
 
